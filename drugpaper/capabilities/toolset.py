@@ -102,9 +102,8 @@ class SkillTool(Tool):
         parameters = SkillInvocation.model_json_schema()
         inputs = copy.deepcopy(skill.input_schema)
         input_fields = list(inputs.get("properties", {}))
-        inputs["description"] = (
-            "Skill从target_ref自动加载当前图像与检测/识别材料；不要复制detections或识别SMILES。"
-            + ("可填写字段：" + ", ".join(input_fields) if input_fields else "没有声明输入字段时传inputs={}")
+        inputs["description"] = "Skill 输入由宿主按 target_ref 装配；不要复制完整大 JSON。" + (
+            "可填写字段：" + ", ".join(input_fields) if input_fields else "没有声明输入字段时传 inputs={}"
         )
         # Package refs are rooted at #/$defs; lift definitions to the envelope.
         parameters.setdefault("$defs", {}).update(inputs.pop("$defs", {}))
@@ -136,14 +135,6 @@ class SkillTool(Tool):
     async def run(self, ctx: ToolContext, args: BaseModel) -> ToolResult:
         request = SkillInvocation.model_validate(args)
         skill_ctx = await self.context_factory(ctx, request.target_ref)
-        if (
-            self.skill.name in {"molecule_recognize", "som_render"}
-            and skill_ctx.materials
-            and skill_ctx.materials.target.get("type") != "molecule"
-            and "available_artifact_types" in skill_ctx.extras
-            and "molecule_boxes" not in skill_ctx.extras["available_artifact_types"]
-        ):
-            raise ValueError("当前目标尚无检测产物，请先单独调用molecule_detect，再识别或生成编号图")
         import copy
 
         from drugpaper.persistence.models import ArtifactRow
@@ -157,24 +148,13 @@ class SkillTool(Tool):
                 if (
                     row is None
                     or row.user_id != ctx.user_id
-                    or row.document_id != skill_ctx.document_id
+                    or (skill_ctx.scope_id is not None and row.scope_id != skill_ctx.scope_id)
                     or row.target_ref != request.target_ref
                     or not row.is_active
                     or row.status not in {"completed", "needs_review"}
                 ):
                     raise PermissionError("产物不存在、已失效或不属于当前用户和目标")
                 value: Any = copy.deepcopy(row.payload)
-                if self.skill.name == "mol_backfill" and key == "extraction_payload":
-                    visual_types = {
-                        s.manifest.produces.artifact_type
-                        for s in await self.runtime.registry.list_visible()
-                        if s.manifest.vision_structuring
-                    }
-                    if row.artifact_type not in visual_types:
-                        raise ValueError(
-                            "extraction_payload必须引用图类结构化Skill的ID-only抽取产物，"
-                            "ocsr_result是识别候选，不能代替视觉抽取；请先调用对应图类Skill"
-                        )
                 for part in link.path:
                     if (
                         isinstance(value, dict)
@@ -188,10 +168,6 @@ class SkillTool(Tool):
                     else:
                         raise ValueError(f"产物路径不存在：{link.path}")
                 inputs[key] = value
-        if self.skill.manifest.vision_structuring:
-            prepare = skill_ctx.extras.get("prepare_vision")
-            if prepare:
-                await prepare(skill_ctx)
         outcome = await self.runtime.run(self.spec.name, request.target_ref, inputs, skill_ctx)
         artifacts = [a.model_dump(mode="json") for a in outcome.artifacts]
         needs_review = outcome.status != "completed" or any(

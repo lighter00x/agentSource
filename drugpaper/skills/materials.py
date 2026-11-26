@@ -1,4 +1,4 @@
-"""版本固定的任务材料；由调用方提供或从 Document IR 装配。"""
+"""版本固定的任务材料：由宿主或调用方提供。"""
 
 from __future__ import annotations
 
@@ -13,7 +13,8 @@ class Materials:
     target: dict[str, Any] = field(default_factory=dict)
     images: list[ImagePart] = field(default_factory=list)
     upstream_versions: dict[str, int] = field(default_factory=dict)
-    node_hash: str = ""
+    # 目标材料的内容哈希；参与缓存键，避免同一 target_ref 下材料变化时复用旧产物。
+    material_hash: str = ""
 
     def variables(self, inputs: dict[str, Any]) -> dict[str, Any]:
         return {"inputs": inputs, "target": self.target, **inputs}

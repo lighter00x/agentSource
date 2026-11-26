@@ -83,7 +83,7 @@ class DbTracer:
             if kind == "run_start":
                 self._meta[run_id] = {
                     "trace_id": payload.get("trace_id"),
-                    "document_id": payload.get("document_id"),
+                    "scope_id": payload.get("scope_id"),
                 }
                 row = await s.get(RunRow, run_id)
                 if row is None:
@@ -91,7 +91,7 @@ class DbTracer:
                         RunRow(
                             id=run_id,
                             user_id=self.user_id,
-                            document_id=payload.get("document_id"),
+                            scope_id=payload.get("scope_id"),
                             run_type="agent",
                             component=str(payload.get("agent") or "agent"),
                             component_version=COMPONENT_VERSION,
@@ -128,7 +128,7 @@ class DbTracer:
             child = RunRow(
                 id=f"{run_id}.{kind[0]}{uuid.uuid4().hex[:8]}",
                 user_id=self.user_id,
-                document_id=meta.get("document_id"),
+                scope_id=meta.get("scope_id"),
                 run_type=run_type,
                 component=str(payload.get("name") or payload.get("phase") or kind),
                 component_version=COMPONENT_VERSION,

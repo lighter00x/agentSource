@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "text": {"type": "string"},
+    "length": {"type": "integer"}
+  },
+  "required": ["text", "length"],
+  "additionalProperties": false
+}

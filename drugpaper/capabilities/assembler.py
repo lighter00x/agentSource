@@ -11,10 +11,11 @@
 from __future__ import annotations
 
 import hashlib
+from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeVar
 
 from drugpaper.agent.state import AgentState, state_messages
 from drugpaper.capabilities.tokens import estimate_tokens
@@ -104,6 +105,25 @@ def _msg_tokens(m: Message) -> int:
     return base
 
 
+def fit_history(messages: Sequence[Message], budget: int) -> list[Message]:
+    """在预算内保留最近的历史。
+
+    只从一条 `user` 消息开始保留，避免截断后出现没有对应 assistant tool_call 的
+    tool 结果（或相反）。放不下时返回空历史，而不是静默超预算。
+    """
+    if budget <= 0:
+        return []
+    if sum(_msg_tokens(m) for m in messages) <= budget:
+        return list(messages)
+    for index, message in enumerate(messages):
+        if message.role != "user":
+            continue
+        suffix = list(messages[index:])
+        if sum(_msg_tokens(m) for m in suffix) <= budget:
+            return suffix
+    return []
+
+
 def pack_capabilities(
     candidates: Sequence[CapabilityCandidate], budget: int
 ) -> tuple[list[DisclosedItem], list[str]]:
@@ -157,8 +177,13 @@ class PromptAssembler:
                 f"任务材料超出预算：系统规则 {t_system} + 任务材料 {t_task} > 可用 {available} tokens，请切片后再调用"
             )
         t_history = sum(_msg_tokens(m) for m in parts.history)
+        history_budget = max(0, available - t_system - t_task)
+        history = fit_history(parts.history, history_budget)
+        t_history = sum(_msg_tokens(m) for m in history)
         cap_budget = max(0, min(self.capability_budget, available - t_system - t_task - t_history))
         disclosed, degraded = pack_capabilities(parts.capabilities, cap_budget)
+        if len(history) < len(parts.history):
+            degraded.append("history:truncated")
         block = render_capability_block(parts.capabilities, disclosed)
         t_caps = estimate_tokens(block)
 
@@ -176,7 +201,7 @@ class PromptAssembler:
                 messages.append(Message(role="user", content=text))
             else:
                 messages.append(Message(role="user", content=user_parts))
-        messages.extend(parts.history)
+        messages.extend(history)
 
         h = hashlib.sha256()
         h.update(system_text.encode())
@@ -195,6 +220,7 @@ class PromptAssembler:
 
 
 CapabilityProvider = Callable[[AgentState], list[CapabilityCandidate]]
+_T = TypeVar("_T")
 
 
 class LayeredContextAssembler:
@@ -215,14 +241,28 @@ class LayeredContextAssembler:
         self.capability_provider = capability_provider
         self.assembler = assembler or PromptAssembler()
         self.on_disclosed = on_disclosed
-        self._caps: dict[str, list[CapabilityCandidate]] = {}
+        # 每个 run 的能力候选与组装结果；限制容量，避免长期运行进程无限增长。
+        self._caps: OrderedDict[str, list[CapabilityCandidate]] = OrderedDict()
+        self._last: OrderedDict[str, AssembledPrompt] = OrderedDict()
         self.last: AssembledPrompt | None = None
+        self._cache_size = 128
+
+    @staticmethod
+    def _remember(store: OrderedDict[str, _T], key: str, value: _T, limit: int) -> None:
+        store[key] = value
+        store.move_to_end(key)
+        while len(store) > limit:
+            store.popitem(last=False)
+
+    def last_for(self, run_id: str) -> AssembledPrompt | None:
+        return self._last.get(run_id)
 
     def build(self, state: AgentState) -> list[Message]:
         run_id = state["run_id"]
         first = run_id not in self._caps
         if first:
-            self._caps[run_id] = self.capability_provider(state) if self.capability_provider else []
+            caps = self.capability_provider(state) if self.capability_provider else []
+            self._remember(self._caps, run_id, caps, self._cache_size)
         out = self.assembler.build(
             PromptParts(
                 system_rules=[self.system_prompt],
@@ -232,6 +272,7 @@ class LayeredContextAssembler:
             )
         )
         self.last = out
+        self._remember(self._last, run_id, out, self._cache_size)
         if first and self.on_disclosed is not None:
             self.on_disclosed(state, out)
         return out.messages

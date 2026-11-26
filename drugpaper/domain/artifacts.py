@@ -1,4 +1,4 @@
-"""过程模型：Artifact 与依赖（设计文档 6.10 节）。"""
+"""过程模型：Artifact 与依赖。"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ DependencyKind = Literal["input", "context", "validation"]
 
 class Artifact(BaseModel):
     artifact_id: str
-    document_id: str
+    scope_id: str | None = None
     artifact_type: str
     target_ref: str
     work_unit_key: str
@@ -33,6 +33,6 @@ class Artifact(BaseModel):
 
 
 class ArtifactDependency(BaseModel):
-    upstream: str  # artifact_id 或 "node:<ref>@<geometry_hash>" 或 "correction:<id>"
+    upstream: str  # artifact_id 或其他上游标识
     downstream: str  # artifact_id
     kind: DependencyKind = "input"

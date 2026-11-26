@@ -1,4 +1,4 @@
-"""确定性预选：可见性 → 精确触发 → 评分 → 按预算降级。"""
+"""确定性预选：可见性 → 关键词匹配 → 评分 → 按预算降级。"""
 
 from __future__ import annotations
 
@@ -18,8 +18,6 @@ from drugpaper.capabilities.tokens import estimate_tokens
 class DisclosureContext:
     user_id: str = "default"
     audience: str = "chat"
-    failed_checks: list[str] = field(default_factory=list)
-    image_types: list[str] = field(default_factory=list)
     intents: list[str] = field(default_factory=list)
     loaded: list[str] = field(default_factory=list)
     token_budget: int = 1500
@@ -47,17 +45,9 @@ class CapabilityRouter:
                 continue
             if cap.name in ctx.loaded:
                 continue
-            triggers = cap.triggers
-            check_hits = set(ctx.failed_checks) & set(triggers.get("check_codes", []))
-            # 补救场景必须匹配失败码，避免仅凭关键词混入无关动作。
-            if ctx.failed_checks and not check_hits:
-                continue
-            score = 100 * len(check_hits) + 50 * len(
-                set(ctx.image_types) & set(triggers.get("image_types", []))
-            )
-            score += 10 * sum(
-                any(word.lower() in intent.lower() for intent in ctx.intents)
-                for word in triggers.get("intents", [])
+            keywords = cap.triggers.get("keywords", [])
+            score = 10 * sum(
+                any(word.lower() in intent.lower() for intent in ctx.intents) for word in keywords
             )
             if score:
                 candidates.append(CapabilityCandidate(cap.name, score, cap.l0, cap.l1))

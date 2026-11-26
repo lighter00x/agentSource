@@ -1,0 +1,16 @@
+name: text_echo
+version: 1.0.0
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces:
+  artifact_type: text_echo_result
+tools: []
+model_tasks: {}
+disclosure:
+  audiences: [chat, agent]
+  invocation: tool_call
+  toolkit: demo
+  triggers:
+    keywords: [text_echo, echo, 回显]

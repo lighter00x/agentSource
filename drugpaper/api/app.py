@@ -1,6 +1,7 @@
-"""FastAPI 应用（执行方案 S2.13）。前缀 `/api/v1`。
+"""FastAPI 应用。前缀 `/api/v1`。
 
-安全提示：P2 的 API **没有鉴权与用户隔离**（P7 补上），只应在本机或受信任的内网中运行。
+安全提示：当前 API **没有鉴权与多租户隔离**；`user_id` 通过 `api.principal` 预留，
+后续接入鉴权时替换该依赖即可。只应在本机或受信任的内网中运行。
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from drugpaper import __version__
-from drugpaper.api import agent_sessions, blobs, skills
+from drugpaper.api import agent_sessions, agents, blobs, skills
 from drugpaper.api.errors import install_error_handlers
 from drugpaper.services import Services
 
@@ -31,6 +32,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         app.state.services = sv
         if not sv.db.is_postgres:
             await sv.db.create_all()  # 本地 SQLite 免迁移；PostgreSQL 请先 `drugpaper db upgrade`
+        await sv.start()
         bundle = await sv.skills()
         stop = asyncio.Event()
         tasks = []
@@ -56,13 +58,13 @@ def create_app(services: Services | None = None) -> FastAPI:
     app = FastAPI(
         title="drugpaper API",
         version=__version__,
-        description="药物论文理解 Agent 基础框架：Skill 能力目录与 Blob 存取。本阶段没有鉴权，只应在受信任网络中运行。",
+        description="通用 Agent 框架：Agent 运行、Skill 能力目录、会话协作与 Blob 存取。当前没有鉴权，只应在受信任网络中运行。",
         lifespan=lifespan,
     )
     if services is not None:
         app.state.services = services
     install_error_handlers(app)
-    for r in (blobs.router, skills.router, agent_sessions.router):
+    for r in (agents.router, blobs.router, skills.router, agent_sessions.router):
         app.include_router(r, prefix=API_PREFIX)
 
     @app.get("/healthz", tags=["meta"])

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from drugpaper.api.deps import ServicesDep
 from drugpaper.api.errors import ApiError, ErrorResponse
+from drugpaper.api.principal import UserIdDep
 from drugpaper.collaboration.service import (
     CollaborationConflict,
     CollaborationError,
@@ -26,7 +27,7 @@ router = APIRouter(
 class CreateSessionRequest(BaseModel):
     goal: dict[str, Any]
     root_run_id: str | None = None
-    document_id: str | None = None
+    scope_id: str | None = None
     config: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -62,12 +63,15 @@ def _translate(exc: CollaborationError) -> ApiError:
 
 
 @router.post("")
-async def create_session(body: CreateSessionRequest, services: ServicesDep) -> dict[str, str]:
+async def create_session(
+    body: CreateSessionRequest, services: ServicesDep, user_id: UserIdDep
+) -> dict[str, str]:
     try:
         session_id = await services.collaboration().create_session(
             goal=body.goal,
+            user_id=user_id,
             root_run_id=body.root_run_id,
-            document_id=body.document_id,
+            scope_id=body.scope_id,
             config=body.config,
         )
     except CollaborationError as exc:
@@ -76,13 +80,16 @@ async def create_session(body: CreateSessionRequest, services: ServicesDep) -> d
 
 
 @router.post("/{session_id}/tasks")
-async def create_task(session_id: str, body: CreateTaskRequest, services: ServicesDep) -> dict[str, str]:
+async def create_task(
+    session_id: str, body: CreateTaskRequest, services: ServicesDep, user_id: UserIdDep
+) -> dict[str, str]:
     try:
         task_id = await services.collaboration().create_task(
             session_id=session_id,
             agent_name=body.agent_name,
             description=body.description,
             output_schema=body.output_schema,
+            user_id=user_id,
             task_type=body.task_type,
             topics=body.topics,
             input=body.input,
@@ -95,9 +102,15 @@ async def create_task(session_id: str, body: CreateTaskRequest, services: Servic
 
 
 @router.post("/{session_id}/tasks/{task_id}/start", status_code=204)
-async def start_task(session_id: str, task_id: str, body: StartTaskRequest, services: ServicesDep) -> None:
+async def start_task(
+    session_id: str,
+    task_id: str,
+    body: StartTaskRequest,
+    services: ServicesDep,
+    user_id: UserIdDep,
+) -> None:
     try:
-        await services.collaboration().start_task(session_id, task_id, run_id=body.run_id)
+        await services.collaboration().start_task(session_id, task_id, user_id=user_id, run_id=body.run_id)
     except CollaborationError as exc:
         raise _translate(exc) from exc
 
@@ -108,12 +121,14 @@ async def submit_result(
     task_id: str,
     body: SubmitTaskResultRequest,
     services: ServicesDep,
+    user_id: UserIdDep,
 ) -> dict[str, Any]:
     try:
         result = await services.collaboration().submit_task_result(
             session_id=session_id,
             task_id=task_id,
             payload=body.payload,
+            user_id=user_id,
             schema_name=body.schema_name,
             schema_version=body.schema_version,
         )
@@ -126,6 +141,7 @@ async def submit_result(
 async def search_objects(
     session_id: str,
     services: ServicesDep,
+    user_id: UserIdDep,
     query: str = "",
     topics: Annotated[list[str] | None, Query()] = None,
     schemas: Annotated[list[str] | None, Query()] = None,
@@ -137,6 +153,7 @@ async def search_objects(
     try:
         rows = await services.collaboration().search_objects(
             session_id=session_id,
+            user_id=user_id,
             query=query,
             topics=topics,
             schemas=schemas,
@@ -155,6 +172,7 @@ async def inspect_object(
     session_id: str,
     object_id: str,
     services: ServicesDep,
+    user_id: UserIdDep,
     pointers: Annotated[list[str] | None, Query()] = None,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
@@ -163,6 +181,7 @@ async def inspect_object(
         result = await services.collaboration().inspect_object(
             session_id=session_id,
             object_id=object_id,
+            user_id=user_id,
             pointers=pointers,
             offset=offset,
             limit=limit,
@@ -176,6 +195,7 @@ async def inspect_object(
 async def read_events(
     session_id: str,
     services: ServicesDep,
+    user_id: UserIdDep,
     consumer_id: str,
     topics: Annotated[list[str] | None, Query()] = None,
     after_event_id: int | None = None,
@@ -187,6 +207,7 @@ async def read_events(
         rows = await services.collaboration().read_events(
             session_id=session_id,
             consumer_id=consumer_id,
+            user_id=user_id,
             topics=topics,
             after_event_id=after_event_id,
             limit=limit,

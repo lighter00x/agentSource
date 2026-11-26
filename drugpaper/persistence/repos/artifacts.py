@@ -1,9 +1,9 @@
-"""Artifact 版本与依赖（执行方案 S3.4）。
+"""Artifact 版本与依赖。
 
 - `create_version`：同一 work_unit_key 的旧 active 版本改为 superseded，新版本 is_active=true；
   唯一索引 `artifacts(work_unit_key) WHERE is_active` 兜底——并发冲突时抛 IntegrityError，
-  由调用方（Submitter）整笔事务重试，保证任何时刻只有一个 active；
-- `downstream_of`：递归查询全部下游（供 P8 重跑规划）。
+  由调用方整笔事务重试，保证任何时刻只有一个 active；
+- `downstream_of`：递归查询全部下游。
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from drugpaper.persistence.models import ArtifactDependencyRow, ArtifactRow
 def to_domain(r: ArtifactRow) -> Artifact:
     return Artifact(
         artifact_id=r.id,
-        document_id=r.document_id,
+        scope_id=r.scope_id,
         artifact_type=r.artifact_type,
         target_ref=r.target_ref,
         work_unit_key=r.work_unit_key,
@@ -43,7 +43,7 @@ def to_domain(r: ArtifactRow) -> Artifact:
 async def create_version(
     s: AsyncSession,
     *,
-    document_id: str,
+    scope_id: str | None,
     artifact_type: str,
     target_ref: str,
     work_unit_key: str,
@@ -78,7 +78,7 @@ async def create_version(
     row = ArtifactRow(
         id=new_id("art"),
         user_id=user_id,
-        document_id=document_id,
+        scope_id=scope_id,
         artifact_type=artifact_type,
         target_ref=target_ref,
         work_unit_key=work_unit_key,
@@ -122,15 +122,15 @@ async def versions(s: AsyncSession, work_unit_key: str) -> list[ArtifactRow]:
     return list((await s.execute(stmt)).scalars())
 
 
-async def list_for_target(
+async def list_for_scope(
     s: AsyncSession,
-    document_id: str,
+    scope_id: str,
     target_ref: str | None = None,
     *,
     artifact_type: str | None = None,
     active_only: bool = True,
 ) -> list[ArtifactRow]:
-    stmt = select(ArtifactRow).where(ArtifactRow.document_id == document_id)
+    stmt = select(ArtifactRow).where(ArtifactRow.scope_id == scope_id)
     if target_ref is not None:
         stmt = stmt.where(ArtifactRow.target_ref == target_ref)
     if artifact_type is not None:
@@ -162,7 +162,7 @@ async def upstream_of(s: AsyncSession, artifact_id: str) -> list[tuple[str, str]
 
 
 async def downstream_of(s: AsyncSession, upstream: str) -> list[str]:
-    """递归查出全部下游 artifact_id（`upstream` 可以是 artifact_id 或 `node:<ref>@<hash>`）。"""
+    """递归查出全部下游 artifact_id。"""
     sql = text(
         """
         WITH RECURSIVE down(id) AS (

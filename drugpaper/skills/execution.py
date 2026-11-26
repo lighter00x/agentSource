@@ -3,27 +3,19 @@
 from __future__ import annotations
 
 import asyncio
-import base64
 import importlib
 import inspect
 import json
 import sys
 import types
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 from jsonschema import Draft202012Validator
 from pydantic import RootModel, create_model, model_validator
 
 from drugpaper.capabilities.assembler import PromptAssembler, PromptParts
-from drugpaper.gateway.base import ChatRequest, TextPart
-from drugpaper.render.images import limit_max_side
+from drugpaper.gateway.base import ChatRequest, ContentPart
 from drugpaper.skills.loader import LoadedSkill
-from drugpaper.skills.prompt_materials import (
-    check_evidence_request,
-    document_evidence_images,
-    project_target,
-    reuse_structuring_dialogue,
-)
 from drugpaper.skills.protocol import ArtifactDraft, SkillContext, SkillResult
 
 
@@ -78,7 +70,7 @@ class PackageOutput(RootModel[dict[str, Any]]):
                 return [wire(child) for child in value]
             return value
 
-        return wire(cls.package_schema)
+        return cast(dict[str, Any], wire(cls.package_schema))
 
 
 async def invoke_entry(skill: LoadedSkill, entry: str, *args: Any) -> Any:
@@ -101,88 +93,48 @@ async def invoke_entry(skill: LoadedSkill, entry: str, *args: Any) -> Any:
     return await result if inspect.isawaitable(result) else result
 
 
+def _skill_variables(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillContext) -> dict[str, Any]:
+    if ctx.materials is not None:
+        return ctx.materials.variables(inputs)
+    return {"inputs": inputs, "target": {}, **inputs}
+
+
+def _artifact_status(payload: dict[str, Any]) -> str:
+    confidence = payload.get("confidence")
+    if (
+        payload.get("needs_review")
+        or payload.get("status") in {"unclear", "failed", "needs_review"}
+        or payload.get("semantic_errors")
+        or isinstance(confidence, int | float)
+        and confidence < 0.6
+    ):
+        return "needs_review"
+    return "completed"
+
+
 async def execute(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillContext) -> SkillResult:
     manifest = skill.manifest
     assert manifest is not None
-    if manifest.vision_structuring:
-
-        def reject_chemical_inputs(value: Any, path: str) -> None:
-            if isinstance(value, dict):
-                for key, item in value.items():
-                    if key.lower() in {
-                        "smiles",
-                        "esmiles",
-                        "e_smiles_raw",
-                        "smiles_core",
-                        "canonical_smiles",
-                        "formula",
-                        "assembled_molecule",
-                    }:
-                        raise ValueError(f"视觉Skill输入只能使用mol_id，不得传入识别或计算结构：{path}.{key}")
-                    reject_chemical_inputs(item, f"{path}.{key}")
-            elif isinstance(value, list):
-                for index, item in enumerate(value):
-                    reject_chemical_inputs(item, f"{path}[{index}]")
-
-        reject_chemical_inputs(inputs, "inputs")
     if manifest.kind == "python":
+        variables = _skill_variables(skill, inputs, ctx)
         if manifest.prompts.main:
-            variables = ctx.materials.variables(inputs) if ctx.materials else {"target": {}, "inputs": inputs}
-            variables["target"] = project_target(skill.name, variables.get("target", {}))
             ctx.extras["skill_prompt"] = skill.render("main", **variables)
         assert manifest.entry is not None
         raw = await invoke_entry(skill, manifest.entry, inputs, ctx)
         return raw if isinstance(raw, SkillResult) else SkillResult.model_validate(raw)
     if manifest.kind != "prompt":
         raise ValueError("不支持的 Skill 类型")
-    variables = (
-        ctx.materials.variables(inputs) if ctx.materials else {"inputs": inputs, "target": {}, **inputs}
-    )
+
+    variables = _skill_variables(skill, inputs, ctx)
     if manifest.prepare:
         variables.update(await invoke_entry(skill, manifest.prepare, inputs, ctx))
-    if manifest.vision_structuring or skill.name in {
-        "visual_classify",
-        "visual_reclassify",
-        "figure_self_check",
-    }:
-        variables["target"] = project_target(skill.name, variables.get("target", {}))
     task_text = skill.render("main", **variables)
-    material: list[Any] = [task_text]
-    if ctx.materials:
-        for index, image in enumerate(ctx.materials.images):
-            if manifest.vision_structuring:
-                material.append(
-                    TextPart(text=f"目标编号图 · 片段 {index}：以图上的分子编号对应 mol_id，不得自行重编号。")
-                )
-            if manifest.prompts.images and image.data_b64:
-                max_side = min(spec.max_side for spec in manifest.prompts.images)
-                data, mime = limit_max_side(base64.b64decode(image.data_b64), max_side)
-                material.append(
-                    image.model_copy(update={"data_b64": base64.b64encode(data).decode(), "mime": mime})
-                )
-            else:
-                material.append(image)
-    if manifest.vision_structuring:
-        for index, image in enumerate(ctx.extras.get("reference_images", [])):
-            material.append(
-                TextPart(text=f"辅助原图 · 片段 {index}：用于核对图像细节，mol_id 仍以对应目标编号图为准。")
-            )
-            if image.data_b64:
-                data, mime = limit_max_side(base64.b64decode(image.data_b64), 1600)
-                material.append(
-                    image.model_copy(update={"data_b64": base64.b64encode(data).decode(), "mime": mime})
-                )
-    if manifest.vision_structuring and skill.name not in {"structure_audit", "reference_assignment_audit"}:
-        material.extend(await document_evidence_images(ctx))
+    material: list[str | ContentPart] = [task_text]
+    if ctx.materials is not None:
+        material.extend(ctx.materials.images)
     prompt = PromptAssembler().build(PromptParts(system_rules=[skill.system_text()], task_material=material))
-    output_model = create_model(
-        f"{manifest.name}_output",
-        __base__=PackageOutput,
-    )
+    output_model = create_model(f"{manifest.name}_output", __base__=PackageOutput)
     output_model.package_schema = skill.output_schema
-    if manifest.vision_structuring:
-        reuse_structuring_dialogue(skill, prompt, ctx, task_text)
-        check_evidence_request(ChatRequest(messages=prompt.messages, response_schema=output_model), ctx)
     response = await ctx.model.chat(
         ChatRequest(messages=prompt.messages, response_schema=output_model),
         task=manifest.main_task or "default",
@@ -198,12 +150,7 @@ async def execute(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillContext)
                 artifact_type=manifest.produces.artifact_type,
                 payload=payload,
                 confidence=payload.get("confidence"),
-                status="needs_review"
-                if payload.get("needs_review")
-                or payload.get("confidence", 1) < 0.6
-                or payload.get("status") in {"unclear", "not_a_table", "failed", "needs_review"}
-                or payload.get("semantic_errors")
-                else "completed",
+                status=_artifact_status(payload),
             )
         ]
     )

@@ -1,3 +1,3 @@
-"""drugpaper：药物论文理解 Agent。"""
+"""通用 Agent 框架：运行时、工具、Skill、能力披露与会话协作。"""
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"

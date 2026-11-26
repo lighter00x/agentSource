@@ -159,7 +159,7 @@ class CollaborationService:
         goal: dict[str, Any],
         user_id: str = "default",
         root_run_id: str | None = None,
-        document_id: str | None = None,
+        scope_id: str | None = None,
         config: dict[str, Any] | None = None,
         session_id: str | None = None,
     ) -> str:
@@ -174,7 +174,7 @@ class CollaborationService:
                     id=sid,
                     user_id=user_id,
                     root_run_id=root_run_id,
-                    document_id=document_id,
+                    scope_id=scope_id,
                     goal=goal,
                     config=config or {},
                     created_at=now,

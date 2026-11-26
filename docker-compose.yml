@@ -1,16 +1,7 @@
-# P1 只启动、不使用；P2 起接入
+# 本地依赖：PostgreSQL + Redis。应用本身用 `drugpaper serve` 或下面的 api profile 启动。
 services:
-  opsin:
-    profiles: [chemistry]
-    build:
-      context: .
-      dockerfile: services/opsin/Dockerfile
-    ports:
-      - "127.0.0.1:8088:8080"
-    restart: unless-stopped
-
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     environment:
       POSTGRES_USER: drugpaper
       POSTGRES_PASSWORD: drugpaper
@@ -35,8 +26,8 @@ services:
       timeout: 3s
       retries: 20
 
-  worker:
-    profiles: [agents]
+  api:
+    profiles: [app]
     build:
       context: .
       dockerfile: services/agent/Dockerfile
@@ -44,18 +35,14 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://drugpaper:drugpaper@postgres:5432/drugpaper
       REDIS_URL: redis://redis:6379/10
-      YOLO_BACKEND: remote
-    volumes:
-      - ./data:/app/data
-      - ./skills:/app/skills
-      - ./runs:/app/runs
+    ports:
+      - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     restart: unless-stopped
-    stop_grace_period: 240s
 
 volumes:
   pgdata:

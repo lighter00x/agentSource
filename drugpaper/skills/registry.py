@@ -146,9 +146,8 @@ class SkillRegistry:
                 assert manifest is not None
                 ctx = SkillContext(
                     "default",
-                    "doc_case",
-                    1,
-                    case.get("target", {}).get("ref", "doc_case"),
+                    "skill_case",
+                    case.get("target", {}).get("ref", "skill_case"),
                     new_id("run"),
                     new_id("tr"),
                     ReplayModel(payload),

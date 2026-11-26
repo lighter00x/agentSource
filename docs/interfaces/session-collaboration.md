@@ -61,6 +61,22 @@ Pointer 或分页读取 `session_objects.payload`。下游产物引用其他 Age
 
 ## Runtime 装配
 
+推荐通过 `AgentRunner` 装配；它会在传入 `session_id` + `task_id` 时自动挂载
+`SessionResultSink` 与 `SessionDiscoveryInjector`：
+
+```python
+runner = await services.runner()
+result = await runner.run(
+    "assistant",
+    user_input,
+    session_id=session_id,
+    task_id=task_id,
+    scope_id=scope_id,
+)
+```
+
+需要自定义 Agent 时，也可以直接装配 `AgentRuntime`：
+
 ```python
 collaboration = services.collaboration()
 runtime = AgentRuntime(
@@ -69,7 +85,7 @@ runtime = AgentRuntime(
     registry=registry,
     tracer=tracer,
     checkpointer=checkpointer,
-    result_sink=SessionResultSink(collaboration, schema_name="table_result"),
+    result_sink=SessionResultSink(collaboration, schema_name="task_result"),
     context_injector=SessionDiscoveryInjector(collaboration),
 )
 ```
@@ -83,6 +99,7 @@ ToolContext(
     task_id=task_id,
     trace_id=root_trace_id,
     parent_run_id=supervisor_run_id,
+    scope_id=scope_id,  # 可选的外部作用域
 )
 ```
 

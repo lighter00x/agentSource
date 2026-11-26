@@ -1,0 +1,5 @@
+{
+  "inputs": {"text": "hello"},
+  "target": {"ref": "demo", "type": "generic"},
+  "expect": {"payload": {"text": "hello", "length": 5}}
+}

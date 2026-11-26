@@ -144,6 +144,10 @@ class AgentRuntime:
         }
 
     async def run(self, user_input: str, ctx: ToolContext) -> AgentRunResult:
+        cfg = self._graph_config(ctx.run_id)
+        snap = await self._graph.aget_state(cfg)
+        if snap.values:
+            raise ValueError(f"run_id={ctx.run_id} 已有检查点；新运行请使用新的 run_id，恢复请使用 resume()")
         state = initial_state(ctx.run_id, user_input, ctx.model_dump())
         return await self._execute(state, ctx, user_input=user_input, resumed=False)
 
@@ -176,7 +180,7 @@ class AgentRuntime:
                 "agent": self.config.name,
                 "trace_id": ctx.trace_id,
                 "parent_run_id": ctx.parent_run_id,
-                "document_id": ctx.document_id,
+                "scope_id": ctx.scope_id,
                 "user_input": _summ(user_input),
                 "budget": budget.model_dump(),
                 "resumed": resumed,
@@ -197,6 +201,13 @@ class AgentRuntime:
         except asyncio.CancelledError:
             self.tracer.event(run_id, "cancelled", {"reason": "cancelled"})
             raise
+        except Exception as exc:  # noqa: BLE001 - 节点异常必须变成显式运行失败
+            error = f"运行异常：{type(exc).__name__}: {exc}"
+            self.tracer.event(run_id, "run_failed", {"error": _summ(error)})
+            final_state = await self._last_state(graph_config, fallback)
+            final_state["stop_reason"] = STOP_ERROR
+            final_state["error"] = error
+            final_state["final"] = None
 
         result = self._to_result(final_state, int((time.perf_counter() - started) * 1000))
         self.tracer.event(
@@ -256,7 +267,10 @@ class AgentRuntime:
             prompt_messages.extend(injected.messages)
             shared_cursor = max(shared_cursor, injected.shared_event_cursor)
         prompt = [m.model_dump() for m in prompt_messages]
-        assembled = getattr(self._assembler, "last", None)
+        last_for = getattr(self._assembler, "last_for", None)
+        assembled = (
+            last_for(state["run_id"]) if callable(last_for) else getattr(self._assembler, "last", None)
+        )
         if assembled:
             capabilities["prompt_disclosed"] = [
                 {"name": d.name, "level": d.level, "tokens": d.tokens} for d in assembled.disclosed
@@ -288,7 +302,14 @@ class AgentRuntime:
         record = getattr(self.config.toolset, "record", None)
         if record:
             observed: AgentState = {**state, "pending_calls": [c.model_dump() for c in resp.tool_calls]}
-            await record(observed)
+            try:
+                await record(observed)
+            except Exception as exc:  # noqa: BLE001 - 观测写入失败不能打断已完成模型调用
+                self.tracer.event(
+                    state["run_id"],
+                    "capability_record_failed",
+                    {"error": _summ(f"{type(exc).__name__}: {exc}")},
+                )
 
         assistant = Message(
             role="assistant",

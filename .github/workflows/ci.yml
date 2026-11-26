@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: postgres:16
         env:
           POSTGRES_USER: drugpaper
           POSTGRES_PASSWORD: drugpaper
@@ -45,5 +45,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
-      - name: Integration tests (PostgreSQL + pgvector + pg_trgm)
+      - name: Integration tests (PostgreSQL)
         run: make test-int

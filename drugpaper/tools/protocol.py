@@ -61,7 +61,9 @@ class ToolContext(BaseModel):
     session_id: str | None = None
     # task_id 是会话内一次具体分工，也是共享目录的消费身份。
     task_id: str | None = None
-    document_id: str | None = None
+    # 可选的外部作用域（文档、数据集、工作区等）；框架不解释其业务语义。
+    scope_id: str | None = None
+    # 多租户隔离的预留入口：当前默认单用户，鉴权/RLS 在后续接入。
     user_id: str = "default"
     trace_id: str
     parent_run_id: str | None = None

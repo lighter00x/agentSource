@@ -21,7 +21,7 @@ class Capability:
     l0: str
     l1: str
     scope: str = "builtin"
-    audiences: list[str] = field(default_factory=lambda: ["chat", "lookup", "figure_agent", "reader_agent"])
+    audiences: list[str] = field(default_factory=lambda: ["chat", "agent"])
     toolkit: str | None = None
     triggers: dict[str, list[str]] = field(default_factory=dict)
     invocation: str = "tool_call"
@@ -63,7 +63,7 @@ class CapabilityIndex:
                 tool.spec.description,
                 str(tool.spec.to_schema().parameters),
                 tools=[name],
-                triggers={"intents": [name, tool.spec.description]},
+                triggers={"keywords": [name, tool.spec.description]},
             )
 
     async def refresh(self) -> None:
