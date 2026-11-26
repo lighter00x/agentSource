@@ -1,9 +1,0 @@
-{
-  "inputs": {},
-  "target": {
-    "ref": "doc_case/r1/p000.g000",
-    "type": "figure"
-  },
-  "expect": {},
-  "response_file": "3.response.json"
-}

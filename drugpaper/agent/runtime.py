@@ -27,7 +27,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ValidationError
 
 from drugpaper.agent.config import AgentConfig
-from drugpaper.agent.interfaces import AnswerSanitizer, Tracer
+from drugpaper.agent.interfaces import AgentContextInjector, AgentResultSink, AnswerSanitizer, Tracer
 from drugpaper.agent.state import (
     STOP_ANSWERED,
     STOP_BUDGET_EXHAUSTED,
@@ -79,11 +79,15 @@ class AgentRuntime:
         registry: ToolRegistry,
         tracer: Tracer,
         checkpointer: BaseCheckpointSaver[Any] | None = None,
+        result_sink: AgentResultSink | None = None,
+        context_injector: AgentContextInjector | None = None,
     ) -> None:
         self.config = config
         self.model = model
         self.registry = registry
         self.tracer = tracer
+        self.result_sink = result_sink
+        self.context_injector = context_injector
         self._assembler = config.get_assembler()
         self._submit_schema = ToolSchema(
             name=SUBMIT_ANSWER,
@@ -245,7 +249,13 @@ class AgentRuntime:
         prepare = getattr(self.config.toolset, "prepare", None)
         capabilities = prepare(state) if prepare else state.get("capability_state", {})
         current: AgentState = {**state, "capability_state": capabilities}
-        prompt = [m.model_dump() for m in self._assembler.build(current)]
+        prompt_messages = self._assembler.build(current)
+        shared_cursor = state.get("shared_event_cursor", 0)
+        if self.context_injector is not None:
+            injected = await self.context_injector.load(current)
+            prompt_messages.extend(injected.messages)
+            shared_cursor = max(shared_cursor, injected.shared_event_cursor)
+        prompt = [m.model_dump() for m in prompt_messages]
         assembled = getattr(self._assembler, "last", None)
         if assembled:
             capabilities["prompt_disclosed"] = [
@@ -255,6 +265,7 @@ class AgentRuntime:
             "prompt": prompt,
             "route": None,
             "capability_state": capabilities,
+            "shared_event_cursor": shared_cursor,
         }
 
     async def _call_model(self, state: AgentState) -> dict[str, Any]:
@@ -514,6 +525,28 @@ class AgentRuntime:
             warnings.extend(issues)
         stop = base_stop or (STOP_VALIDATION_FAILED if issues else STOP_ANSWERED)
         final = self._merge_warnings(answer, warnings)
+        if not issues and self.result_sink is not None:
+            try:
+                await self.result_sink.publish(final, state)
+                self.tracer.event(
+                    state["run_id"],
+                    "result_published",
+                    {
+                        "session_id": state.get("ctx", {}).get("session_id"),
+                        "task_id": state.get("ctx", {}).get("task_id"),
+                    },
+                )
+            except Exception as exc:  # noqa: BLE001 - 持久化失败必须变成显式运行结果
+                error = f"最终 JSON 持久化失败：{type(exc).__name__}: {exc}"
+                failed_warnings = [*warnings, error]
+                self.tracer.event(state["run_id"], "result_publish_failed", {"error": _summ(error)})
+                return {
+                    "final": self._merge_warnings(answer, failed_warnings),
+                    "stop_reason": STOP_ERROR,
+                    "error": error,
+                    "warnings": failed_warnings,
+                    "route": "done",
+                }
         return {"final": final, "stop_reason": stop, "warnings": warnings, "route": "done"}
 
     # ================================================================ 辅助

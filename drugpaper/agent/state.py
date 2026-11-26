@@ -59,6 +59,8 @@ class AgentState(TypedDict):
     messages: Annotated[list[dict[str, Any]], operator.add]  # 历史消息（不含系统提示与用户问题）
     prompt: list[dict[str, Any]]  # assemble 产出：本轮发给模型的完整消息
     seen_refs: Annotated[list[str], operator.add]  # 工具结果中出现过的节点 ID；读取时转集合
+    # 自动发现层的持久化游标；与 LangGraph checkpoint 一起提交，保证公告至少投递一次。
+    shared_event_cursor: int
     steps: int
     model_calls: int
     tool_calls: int
@@ -84,6 +86,7 @@ def initial_state(run_id: str, user_input: str, ctx: dict[str, Any]) -> AgentSta
         messages=[],
         prompt=[],
         seen_refs=[],
+        shared_event_cursor=0,
         steps=0,
         model_calls=0,
         tool_calls=0,

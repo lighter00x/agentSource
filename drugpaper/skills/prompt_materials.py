@@ -86,3 +86,34 @@ async def document_evidence_images(ctx: Any) -> list:
             )
             parts.append(ImagePart(data_b64=base64.b64encode(data).decode(), mime=mime))
     return parts
+
+
+def reuse_structuring_dialogue(skill: Any, prompt: Any, ctx: Any, task_text: str) -> None:
+    """Reuse the complete pinned-target prefix; append no duplicate target/evidence images."""
+    from drugpaper.gateway.base import ImagePart, Message
+
+    dialogue = ctx.extras.get("structuring_dialogue")
+    if skill.name != "scheme_extract" or not dialogue:
+        return
+    if not any(
+        isinstance(m.content, list) and any(isinstance(p, ImagePart) for p in m.content) for m in dialogue[:2]
+    ):
+        raise ValueError("Shared structure dialogue must retain the initial numbered target image")
+    # The caller passes the completed prefix before extract_figure's assistant
+    # tool call, so no unanswered tool calls leak into this specialist request.
+    pending = set()
+    for m in dialogue:
+        pending.update(c.id for c in m.tool_calls)
+        if m.role == "tool":
+            pending.discard(m.tool_call_id)
+    if pending:
+        raise ValueError("Shared structure dialogue contains unanswered tool calls")
+    # Keep the actual task/rules in the shared conversation: later repair calls
+    # must see the same chemistry instructions as extraction, not just its image.
+    dialogue.extend(
+        [
+            Message(role="system", content=skill.system_text()),
+            Message(role="user", content=task_text),
+        ]
+    )
+    prompt.messages = [m.model_copy(deep=True) for m in dialogue]

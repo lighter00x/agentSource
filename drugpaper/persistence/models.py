@@ -462,3 +462,144 @@ class ExportRow(Base):
     blob_ref: Mapped[str] = mapped_column(String(64))
     payload: Mapped[dict[str, Any]] = mapped_column(JsonType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# ---------------------------------------------------------------- 会话内多 Agent 协作
+
+
+class AgentSessionRow(Base):
+    """一个大任务的持久化共享边界；不会跨 session 形成用户长期记忆。"""
+
+    __tablename__ = "agent_sessions"
+    __table_args__ = (
+        Index("ix_agent_sessions_user_status", "user_id", "status"),
+        Index("ix_agent_sessions_root_run", "root_run_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    root_run_id: Mapped[str | None] = mapped_column(String(96))
+    document_id: Mapped[str | None] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+    goal: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    config: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentTaskRow(Base):
+    """会话内的一次分工；output_schema 在创建任务时冻结。"""
+
+    __tablename__ = "agent_tasks"
+    __table_args__ = (
+        Index("ix_agent_tasks_session_status", "session_id", "status"),
+        Index("ix_agent_tasks_parent", "parent_task_id"),
+        Index("ix_agent_tasks_run", "run_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    parent_task_id: Mapped[str | None] = mapped_column(String(64))
+    run_id: Mapped[str | None] = mapped_column(String(96))
+    agent_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    task_type: Mapped[str] = mapped_column(String(64), nullable=False, default="general")
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    topics: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
+    input: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    output_schema: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    output_schema_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    # 不设数据库 FK，避免 task ↔ object 的建表循环；Service 在同一事务维护完整性。
+    result_object_id: Mapped[str | None] = mapped_column(String(64))
+    attempt: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    error: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SessionObjectRow(Base):
+    """会话内不可变的权威 JSON 对象；修正通过 supersedes_id 生成新版本。"""
+
+    __tablename__ = "session_objects"
+    __table_args__ = (
+        Index("ix_session_objects_session_kind", "session_id", "kind"),
+        Index("ix_session_objects_producer", "producer_task_id"),
+        Index("ix_session_objects_schema", "session_id", "schema_name", "schema_version"),
+        UniqueConstraint(
+            "session_id",
+            "producer_task_id",
+            "payload_sha256",
+            "kind",
+            "schema_hash",
+            name="uq_session_object_payload",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    producer_task_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("agent_tasks.id", ondelete="SET NULL")
+    )
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    schema_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    schema_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
+    blob_ref: Mapped[str | None] = mapped_column(String(64))
+    payload_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    descriptor: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    validation_status: Mapped[str] = mapped_column(String(32), nullable=False, default="validated")
+    validation_errors: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    supersedes_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("session_objects.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SessionEventRow(Base):
+    """追加式会话公告；只携带发现信息和 object 引用，不复制完整 payload。"""
+
+    __tablename__ = "session_events"
+    __table_args__ = (
+        Index("ix_session_events_session_id", "session_id", "id"),
+        Index("ix_session_events_recipient", "session_id", "recipient_task_id", "id"),
+        UniqueConstraint("session_id", "idempotency_key", name="uq_session_event_idempotency"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("agent_sessions.id", ondelete="CASCADE"), nullable=False
+    )
+    producer_task_id: Mapped[str | None] = mapped_column(String(64))
+    event_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    topic: Mapped[str] = mapped_column(String(128), nullable=False, default="general")
+    audience: Mapped[str] = mapped_column(String(16), nullable=False, default="all")
+    recipient_task_id: Mapped[str | None] = mapped_column(String(64))
+    object_id: Mapped[str | None] = mapped_column(String(64))
+    envelope: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    idempotency_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class SessionCursorRow(Base):
+    """每个 task/consumer 在共享公告流中的已读位置。"""
+
+    __tablename__ = "session_cursors"
+
+    session_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("agent_sessions.id", ondelete="CASCADE"), primary_key=True
+    )
+    consumer_id: Mapped[str] = mapped_column(String(96), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    last_event_id: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)

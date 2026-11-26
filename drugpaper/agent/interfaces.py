@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from drugpaper.agent.state import AgentState
 from drugpaper.gateway.base import Message
@@ -46,3 +46,20 @@ class AnswerSanitizer(Protocol):
 
 class Tracer(Protocol):
     def event(self, run_id: str, kind: str, payload: dict[str, Any]) -> None: ...
+
+
+class AgentResultSink(Protocol):
+    """Optional durable sink for a structurally and semantically validated final result."""
+
+    async def publish(self, result: dict[str, Any], state: AgentState) -> None: ...
+
+
+class InjectedAgentContext(BaseModel):
+    """Ephemeral prompt projection plus the durable event cursor it covers."""
+
+    messages: list[Message] = Field(default_factory=list)
+    shared_event_cursor: int = 0
+
+
+class AgentContextInjector(Protocol):
+    async def load(self, state: AgentState) -> InjectedAgentContext: ...

@@ -17,8 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from drugpaper.domain.artifacts import Artifact
 from drugpaper.domain.ids import new_id
 from drugpaper.domain.work_units import node_dependency, work_unit_key
-from drugpaper.facts.metric_dictionary import MetricDictionary
-from drugpaper.gateway.base import ChatRequest, ChatResponse, ModelClient
+from drugpaper.gateway.base import ChatRequest, ChatResponse, ModelClient, SchemaViolation
 from drugpaper.persistence.db import Database
 from drugpaper.persistence.models import RunRow, SkillProposalRow, utcnow
 from drugpaper.persistence.repos import artifacts as repo
@@ -34,6 +33,7 @@ class SkillOutcome:
     run_id: str
     artifacts: list[Artifact] = field(default_factory=list)
     error: str | None = None
+    error_details: dict[str, Any] | None = None
     cached: bool = False
 
 
@@ -148,9 +148,6 @@ def input_fingerprint(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillCont
         if ctx.materials
         else "",
         "target_material": target,
-        "metric_dictionary": MetricDictionary().metrics
-        if skill.name in {"measurement_map", "sar_record", "chart_measurements"}
-        else None,
         "reference_images": [i.model_dump() for i in ctx.extras.get("reference_images", [])],
         "images": [i.model_dump() for i in ctx.materials.images] if ctx.materials else [],
     }
@@ -327,6 +324,18 @@ class SkillRuntime:
                     if isinstance(exc, JsonSchemaError)
                     else str(exc)
                 )
+                error_details: dict[str, Any] = {"type": type(exc).__name__, "message": message}
+                if isinstance(exc, SchemaViolation):
+                    error_details["validation_errors"] = exc.errors
+                    if ctx.blobs is not None and exc.raw:
+                        raw = exc.raw.encode("utf-8")
+                        try:
+                            json.loads(exc.raw)
+                            content_type = "application/json"
+                        except ValueError:
+                            content_type = "text/plain"
+                        error_details["raw_response_blob_ref"] = await ctx.blobs.put(raw, content_type)
+                        error_details["raw_response_bytes"] = len(raw)
                 async with self.db.session(ctx.user_id) as s:
                     s.add(
                         RunRow(
@@ -342,12 +351,17 @@ class SkillRuntime:
                             trace_id=ctx.trace_id,
                             parent_run_id=ctx.run_id,
                             status="failed",
-                            error={"type": type(exc).__name__, "message": message},
+                            error=error_details,
                             metrics={"model_calls": budget.model_calls},
                             ended_at=utcnow(),
                         )
                     )
-                return SkillOutcome("failed", run_id, error=f"{type(exc).__name__}: {message}")
+                return SkillOutcome(
+                    "failed",
+                    run_id,
+                    error=f"{type(exc).__name__}: {message}",
+                    error_details=error_details,
+                )
             if self.event_sink:
                 try:
                     await self.event_sink(
@@ -400,27 +414,6 @@ class SkillRuntime:
                         if ctx.materials.node_hash:
                             upstreams.append(node_dependency(ctx.target_ref, ctx.materials.node_hash))
                     await repo.add_dependencies(s, row.id, sorted(set(upstreams)), user_id=ctx.user_id)
-                    from drugpaper.facts.projector import project
-
-                    await project(s, row.id, result, ctx, skill.name)
-                    from drugpaper.facts.figure_projector import project as project_figure
-
-                    await project_figure(s, row.id, result, ctx)
-                    if skill.name in {"text_extract", "name_to_structure"}:
-                        from drugpaper.facts.projector import owned_node
-                        from drugpaper.persistence.models import Document
-
-                        document = await s.get(Document, ctx.document_id)
-                        node = await owned_node(s, ctx, ctx.target_ref)
-                        if (
-                            document is None
-                            or document.active_revision != ctx.revision
-                            or node.status == "removed"
-                            or ctx.materials is None
-                            or node.text_raw != ctx.materials.target.get("text_raw")
-                            or node.section_role != ctx.materials.target.get("section_role")
-                        ):
-                            raise ValueError("正文或revision已经改变，请重新抽取")
                     for kind, proposals in (
                         ("node", result.node_proposals),
                         ("fact", result.fact_proposals),

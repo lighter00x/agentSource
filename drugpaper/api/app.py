@@ -15,19 +15,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from drugpaper import __version__
-from drugpaper.api import (
-    batches,
-    blobs,
-    compounds,
-    documents,
-    figures,
-    full_text,
-    monitoring,
-    nodes,
-    search,
-    skills,
-    workbench,
-)
+from drugpaper.api import agent_sessions, blobs, skills
 from drugpaper.api.errors import install_error_handlers
 from drugpaper.services import Services
 
@@ -68,25 +56,13 @@ def create_app(services: Services | None = None) -> FastAPI:
     app = FastAPI(
         title="drugpaper API",
         version=__version__,
-        description="药物论文理解 Agent：文档、节点、Skill、化合物、图像 Agent 与批量队列（P5）。本阶段没有鉴权，只应在受信任网络中运行。",
+        description="药物论文理解 Agent 基础框架：Skill 能力目录与 Blob 存取。本阶段没有鉴权，只应在受信任网络中运行。",
         lifespan=lifespan,
     )
     if services is not None:
         app.state.services = services
     install_error_handlers(app)
-    for r in (
-        documents.router,
-        nodes.router,
-        search.router,
-        blobs.router,
-        skills.router,
-        compounds.router,
-        figures.router,
-        batches.router,
-        full_text.router,
-        monitoring.router,
-        workbench.router,
-    ):
+    for r in (blobs.router, skills.router, agent_sessions.router):
         app.include_router(r, prefix=API_PREFIX)
 
     @app.get("/healthz", tags=["meta"])

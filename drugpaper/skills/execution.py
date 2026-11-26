@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import copy
 import importlib
 import inspect
 import json
@@ -13,13 +12,18 @@ import types
 from typing import Any, ClassVar
 
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, RootModel, create_model, model_validator
+from pydantic import RootModel, create_model, model_validator
 
 from drugpaper.capabilities.assembler import PromptAssembler, PromptParts
-from drugpaper.gateway.base import ChatRequest, SchemaViolation, TextPart
+from drugpaper.gateway.base import ChatRequest, TextPart
 from drugpaper.render.images import limit_max_side
 from drugpaper.skills.loader import LoadedSkill
-from drugpaper.skills.prompt_materials import check_evidence_request, document_evidence_images, project_target
+from drugpaper.skills.prompt_materials import (
+    check_evidence_request,
+    document_evidence_images,
+    project_target,
+    reuse_structuring_dialogue,
+)
 from drugpaper.skills.protocol import ArtifactDraft, SkillContext, SkillResult
 
 
@@ -31,7 +35,6 @@ class PackageOutput(RootModel[dict[str, Any]]):
     """
 
     package_schema: ClassVar[dict[str, Any]] = {}
-    semantic_model: ClassVar[type[BaseModel] | None] = None
 
     @model_validator(mode="before")
     @classmethod
@@ -58,15 +61,24 @@ class PackageOutput(RootModel[dict[str, Any]]):
 
             messages = list(dict.fromkeys(message for error in errors for message in details(error)))
             raise ValueError("package schema: " + "; ".join(messages[:10]))
-        if cls.semantic_model is not None:
-            from drugpaper.skills.output_integrity import validate_semantic_output
-
-            value = validate_semantic_output(value, cls.semantic_model)
         return value
 
     @classmethod
     def model_json_schema(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
-        return copy.deepcopy(cls.package_schema)
+        # Keep the complete package schema for local validation, but do not
+        # spend model context on annotations that have no validation effect.
+        def wire(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {
+                    key: wire(child)
+                    for key, child in value.items()
+                    if key not in {"title", "description", "default"}
+                }
+            if isinstance(value, list):
+                return [wire(child) for child in value]
+            return value
+
+        return wire(cls.package_schema)
 
 
 async def invoke_entry(skill: LoadedSkill, entry: str, *args: Any) -> Any:
@@ -168,38 +180,16 @@ async def execute(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillContext)
         __base__=PackageOutput,
     )
     output_model.package_schema = skill.output_schema
-    if skill.name == "scheme_extract":
-        from drugpaper.facts.figure_models import VisualExtraction
-
-        output_model.semantic_model = VisualExtraction
     if manifest.vision_structuring:
+        reuse_structuring_dialogue(skill, prompt, ctx, task_text)
         check_evidence_request(ChatRequest(messages=prompt.messages, response_schema=output_model), ctx)
-    try:
-        response = await ctx.model.chat(
-            ChatRequest(messages=prompt.messages, response_schema=output_model),
-            task=manifest.main_task or "default",
-        )
-        payload = (
-            response.parsed.model_dump()
-            if response.parsed is not None
-            else json.loads(response.content or "{}")
-        )
-    except SchemaViolation as failure:
-        if skill.name != "scheme_extract":
-            raise
-        from drugpaper.facts.reaction_semantics import quarantine_links
-        from drugpaper.gateway.openai_compat import parse_structured
-
-        schema_only = create_model("SchemeRecoveryWire", __base__=PackageOutput)
-        schema_only.package_schema = skill.output_schema
-        # Preserve only structurally valid output; never relax molecule/source constraints.
-        raw = parse_structured(failure.raw, schema_only).model_dump()
-        try:
-            payload = quarantine_links(raw)
-        except ValueError:
-            # No invalid cross-arrow link: preserve the original field/semantic error.
-            raise failure from None
-        output_model.model_validate(payload)
+    response = await ctx.model.chat(
+        ChatRequest(messages=prompt.messages, response_schema=output_model),
+        task=manifest.main_task or "default",
+    )
+    payload = (
+        response.parsed.model_dump() if response.parsed is not None else json.loads(response.content or "{}")
+    )
     if manifest.postprocess:
         payload = await invoke_entry(skill, manifest.postprocess, payload, ctx)
     return SkillResult(

@@ -63,9 +63,9 @@ def debug_request_body(kwargs: dict[str, Any]) -> dict[str, Any]:
 
 
 def normalize_base_url(base_url: str) -> str:
-    """base_url 已含 /v1 时不再拼接。"""
+    """Preserve an explicit API version, including Ark's /api/v3."""
     u = base_url.rstrip("/")
-    return u if u.endswith("/v1") else u + "/v1"
+    return u if re.search(r"/v\d+$", u) else u + "/v1"
 
 
 def _sniff_mime(data: bytes, fallback: str) -> str:

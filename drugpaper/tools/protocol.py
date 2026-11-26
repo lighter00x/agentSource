@@ -57,6 +57,10 @@ class ToolSpec(BaseModel):
 class ToolContext(BaseModel):
     capability_state: dict[str, Any] = Field(default_factory=dict)
     run_id: str
+    # 一个 session 包含 supervisor 与多个 child run。二者不能用 run_id 混用。
+    session_id: str | None = None
+    # task_id 是会话内一次具体分工，也是共享目录的消费身份。
+    task_id: str | None = None
     document_id: str | None = None
     user_id: str = "default"
     trace_id: str

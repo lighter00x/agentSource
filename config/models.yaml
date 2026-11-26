@@ -6,6 +6,16 @@
 schema_version: 1
 
 providers:
+  ark:
+    type: openai_compatible
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    auth: {type: bearer, secret_ref: env://ARK_API_KEY}
+    timeout_s: 240
+    trust_env: false
+    max_attempts: 3
+    retry_base_delay_s: 5
+    retry_max_delay_s: 60
+    retry_jitter_s: 1
   default_llm:
     type: openai_compatible
     base_url: ${LLM_BASE_URL}
@@ -36,6 +46,19 @@ providers:
     retry_jitter_s: 1
 
 models:
+  doubao_seed:
+    provider: ark
+    model_name: doubao-seed-2-1-lite-260915
+    family: doubao
+    api: responses
+    modalities: [text, image]
+    capabilities:
+      structured_output: json_schema
+      tool_calling: true
+      thinking: {toggle: none}
+    limits: {max_context_tokens: 32768, max_output_tokens: 8192, max_image_pixels: 2500000}
+    concurrency: 8
+    extra_body: {thinking: {type: enabled}, reasoning: {effort: medium}}
   text_llm:
     provider: default_llm
     model_name: ${LLM_MODEL}
@@ -99,20 +122,22 @@ models:
     concurrency: 16
 
 pools:
-  llm: [text_llm, text_llm_fallback]
-  vlm_light: [vlm_small, vlm_large]
-  vlm_strong: [vlm_large]
+  # FigureAgent 全链路使用 Doubao；旧 GPT/VLM 配置保留为未选中的备用配置。
+  llm: [doubao_seed]
+  gpt_backup: [text_llm, text_llm_fallback]
+  vlm_light: [doubao_seed]
+  vlm_strong: [doubao_seed]
 
 stages:
   default: {pool: llm, fallback_on_retry_exhausted: true, requires: [tool_calling, structured_output]}
   classify: {pool: vlm_light, requires: [image, structured_output]}
   describe: {pool: vlm_strong, requires: [image, structured_output]}
-  structure: {model: structure_gpt, requires: [image, structured_output]}
+  structure: {model: doubao_seed, requires: [image, structured_output]}
   chat: {pool: llm, fallback_on_retry_exhausted: true, requires: [tool_calling]}
 
 tasks:
   default: {stage: default, temperature: 0, max_tokens: 2048, timeout_s: 60, thinking: true}
-  visual_classify: {stage: classify, temperature: 0, max_tokens: 512, image_max_side: 768, timeout_s: 30}
+  visual_classify: {stage: classify, temperature: 0, max_tokens: 2048, image_max_side: 768, timeout_s: 120}
   paper_qualify: {stage: classify, temperature: 0, max_tokens: 512, image_max_side: 1024, timeout_s: 30}
   figure_describe: {stage: describe, temperature: 0.1, max_tokens: 2048, image_max_side: 1600, timeout_s: 60}
   chat: {stage: chat, temperature: 0.3, max_tokens: 2048, timeout_s: 60, thinking: true}
