@@ -7,15 +7,17 @@
 ### 变更
 
 - 删除残留的文档、化学、视觉、检测、OPSIN、YOLO、MinerU、MolParser、Figure/Reader/Lookup 等业务模块、配置、prompt、脚本和服务定义；核心包只保留通用 Agent 能力。
+- 删除旧业务前端 `web/`、旧部署件 `deploy/`、`services/moldet/`、`services/opsin/` 及全部阶段脚本；这些内容仍可从历史提交恢复。
 - `SkillManifest` / `SkillResult` 去掉 `vision_structuring`、节点/事实/关系提议和化学字段，只保留通用的输入/输出 Schema、产物、质量、预算、工具白名单与披露。
 - `ToolContext`、`RunRow`、`ArtifactRow`、`AgentSessionRow`、`SkillContext` 的 `document_id` 统一改为可选的 `scope_id`，框架不解释其业务语义。
 - Alembic 迁移收敛为单一 `0001_framework` 基线，只创建运行、Artifact、Skill/能力和会话协作表；PostgreSQL 仍准备 `lg` schema 给 LangGraph checkpointer。
-- `pyproject.toml` 移除 yolo extras 与不再使用的 rdkit/opencv/pillow/pint/pgvector/celery/jsonpatch/regex/wordninja 等依赖。
+- `pyproject.toml` 移除 yolo extras 与不再使用的 rdkit/opencv/pillow/pint/pgvector/celery/jsonpatch/regex/wordninja 等依赖；`uv.lock` 同步收敛。
 
 ### 新增
 
 - 新增 `AgentRunner`：装配 `AgentConfig`、工具集、模型、Tracer、Checkpointer、`SessionResultSink` 与 `SessionDiscoveryInjector`，API/CLI 不再手拼运行时。
 - 新增内置 `echo` / `now` 工具；`bootstrap` 同时注册内置工具、协作工具和元工具。
+- 新增示例 Skill `skills/text_echo/`，覆盖 manifest、SKILL.md、Schema、脚本、回放用例、注册测试、执行与 Artifact 落库。
 - 新增 `POST /api/v1/agents/{name}/runs`、`GET /api/v1/agents`、`GET /api/v1/runs/{run_id}`。
 - 新增 CLI `drugpaper agents` 与 `drugpaper run`，可直接跑通一次 ReAct + 工具调用 + 结构化答案。
 - `Services` 统一管理数据库、Skill、Tracer、Checkpointer 生命周期；API lifespan 与 CLI 共用。
@@ -32,10 +34,11 @@
 
 ### 验证
 
-- 新增运行/工具/API/协作测试；`pytest tests -q` 通过。
-- `ruff check drugpaper tests` 与 `mypy` 通过。
-- 空 SQLite 执行 `drugpaper db upgrade` 只创建 12 张通用表。
-- 假模型端到端验证：直接调用与 HTTP API 均完成 `echo` 工具调用、`submit_answer`、Schema 校验与 `runs` 落库。
+- `make test`：20 个单元测试通过；PostgreSQL 集成测试在未设置 `TEST_DATABASE_URL` 时跳过。
+- 设置 `TEST_DATABASE_URL` 后，嵌入式 PostgreSQL 集成测试通过：迁移、checkpointer、Agent 运行与 `runs` 落库均为实库验证。
+- `make lint`：ruff check、ruff format --check、mypy strict 全部通过。
+- 空 SQLite 执行 `drugpaper db upgrade` 只创建 12 张通用表；PostgreSQL 同样创建 12 张表并准备 `lg` schema。
+- 假模型端到端验证：直接调用与 HTTP API 均完成 `echo` / `text_echo` 工具调用、`submit_answer`、Schema 校验、引用校验与 `runs` 落库。
 
 ## [0.4.0] - 2026-11-26 · 单会话多 Agent JSON 协作与持久化记忆
 
