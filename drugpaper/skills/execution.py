@@ -13,7 +13,7 @@ from typing import Any, ClassVar, cast
 from jsonschema import Draft202012Validator
 from pydantic import RootModel, create_model, model_validator
 
-from drugpaper.capabilities.assembler import PromptAssembler, PromptParts
+from drugpaper.compose import PromptAssembler, PromptParts
 from drugpaper.gateway.base import ChatRequest, ContentPart
 from drugpaper.skills.loader import LoadedSkill
 from drugpaper.skills.protocol import ArtifactDraft, SkillContext, SkillResult

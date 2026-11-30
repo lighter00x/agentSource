@@ -12,7 +12,7 @@ from typing import Annotated, Any, TypedDict
 
 from pydantic import BaseModel, Field
 
-from drugpaper.gateway.base import Message, Usage
+from drugpaper.gateway.base import ContentPart, Message, TextPart, Usage
 
 STOP_ANSWERED = "answered"
 STOP_BUDGET_EXHAUSTED = "budget_exhausted"
@@ -54,7 +54,9 @@ class AgentAnswer(BaseModel):
 class AgentState(TypedDict):
     capability_state: dict[str, Any]
     run_id: str
-    user_input: str
+    # 首轮输入：纯文本，或 TextPart / ImagePart 的 model_dump() 列表。
+    # 图像只存 blob_ref，发请求前才由运行时解析为字节，checkpoint 里不含图像字节。
+    user_input: str | list[dict[str, Any]]
     ctx: dict[str, Any]  # ToolContext.model_dump()
     messages: Annotated[list[dict[str, Any]], operator.add]  # 历史消息（不含系统提示与用户问题）
     prompt: list[dict[str, Any]]  # assemble 产出：本轮发给模型的完整消息
@@ -75,13 +77,30 @@ class AgentState(TypedDict):
     stop_reason: str | None  # answered / budget_exhausted / error / validation_failed
     error: str | None
     warnings: list[str]
+    # 最终答案是否已通过 result_sink 成功发布（会话任务失败传播依据）
+    published: bool
 
 
-def initial_state(run_id: str, user_input: str, ctx: dict[str, Any]) -> AgentState:
+def dump_user_input(user_input: str | list[ContentPart]) -> str | list[dict[str, Any]]:
+    """首轮输入的 checkpoint 形态：文本原样，内容部分转为 model_dump()。"""
+    if isinstance(user_input, str):
+        return user_input
+    return [p.model_dump() for p in user_input]
+
+
+def user_input_text(state: AgentState) -> str:
+    """首轮输入的纯文本视图（忽略图像），用于追踪和不需要图像的场合。"""
+    raw = state.get("user_input", "")
+    if isinstance(raw, str):
+        return raw
+    return "".join(TextPart.model_validate(p).text for p in raw if p.get("type") == "text")
+
+
+def initial_state(run_id: str, user_input: str | list[ContentPart], ctx: dict[str, Any]) -> AgentState:
     return AgentState(
         capability_state={},
         run_id=run_id,
-        user_input=user_input,
+        user_input=dump_user_input(user_input),
         ctx=ctx,
         messages=[],
         prompt=[],
@@ -101,6 +120,7 @@ def initial_state(run_id: str, user_input: str, ctx: dict[str, Any]) -> AgentSta
         stop_reason=None,
         error=None,
         warnings=[],
+        published=False,
     )
 
 
@@ -124,6 +144,8 @@ class AgentRunResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     error: str | None = None
     elapsed_ms: int = 0
+    # 最终答案是否已通过 result_sink 发布（无 sink 或发布失败时为 False）
+    published: bool = False
     # P2 起：引用解析为证据（EvidenceRef 的 dict 形式：node_id、page、regions、char_span…），由装配层填充
     evidence: list[dict[str, Any]] = Field(default_factory=list)
 

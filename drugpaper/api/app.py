@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from drugpaper import __version__
-from drugpaper.api import agent_sessions, agents, blobs, skills
+from drugpaper.api import agent_sessions, agents, blobs, conversations, documents, skills, workspaces
 from drugpaper.api.errors import install_error_handlers
 from drugpaper.services import Services
 
@@ -33,6 +33,8 @@ def create_app(services: Services | None = None) -> FastAPI:
         if not sv.db.is_postgres:
             await sv.db.create_all()  # 本地 SQLite 免迁移；PostgreSQL 请先 `drugpaper db upgrade`
         await sv.start()
+        # 进程重启后把停留在进行中的 assistant 消息标为 cancelled，避免它们永远挂在 in_progress。
+        await sv.conversations().mark_stale_turns_cancelled()
         bundle = await sv.skills()
         stop = asyncio.Event()
         tasks = []
@@ -64,7 +66,15 @@ def create_app(services: Services | None = None) -> FastAPI:
     if services is not None:
         app.state.services = services
     install_error_handlers(app)
-    for r in (agents.router, blobs.router, skills.router, agent_sessions.router):
+    for r in (
+        agents.router,
+        blobs.router,
+        documents.router,
+        skills.router,
+        agent_sessions.router,
+        workspaces.router,
+        conversations.router,
+    ):
         app.include_router(r, prefix=API_PREFIX)
 
     @app.get("/healthz", tags=["meta"])

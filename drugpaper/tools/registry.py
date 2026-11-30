@@ -63,6 +63,10 @@ class ToolRegistry:
     def replace(self, t: Tool) -> None:
         self._tools[t.spec.name] = t
 
+    def unregister(self, name: str) -> None:
+        """Remove a dynamically registered tool if present."""
+        self._tools.pop(name, None)
+
     def get(self, name: str) -> Tool:
         try:
             return self._tools[name]

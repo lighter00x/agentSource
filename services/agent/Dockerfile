@@ -3,7 +3,6 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY drugpaper ./drugpaper
 COPY config ./config
-COPY prompts ./prompts
 COPY skills ./skills
 RUN pip install --no-cache-dir .
 EXPOSE 8000

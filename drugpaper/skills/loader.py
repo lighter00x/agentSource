@@ -24,14 +24,15 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from pydantic import ValidationError
 
-from drugpaper.capabilities.assembler import PROMPTS_ROOT
-from drugpaper.capabilities.tokens import estimate_tokens
+from drugpaper.compose import estimate_tokens
 from drugpaper.skills.protocol import Scope, SkillManifest
 
 L1_SECTIONS = ["何时使用", "何时不用", "输入", "输出", "代价与限制"]
 L1_REQUIRED = ["何时使用", "何时不用", "输入", "输出"]
 ALWAYS_KNOWN_TOOLS = frozenset({"model.call"})
 IGNORED_PARTS = frozenset({"__pycache__", ".pytest_cache", ".DS_Store"})
+# 宿主项目公共 prompt 片段目录的默认位置；与 Settings.prompts_root 默认值保持一致。
+DEFAULT_PROMPTS_ROOT = Path("./prompts")
 
 _FRONTMATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.DOTALL)
 _HEADING = re.compile(r"^(#{2,3})\s+(.+?)\s*$", re.MULTILINE)
@@ -180,7 +181,7 @@ def load_package(
     scope: Scope = "builtin",
     known_tools: set[str] | None = None,
     known_tasks: set[str] | None = None,
-    prompts_root: Path = PROMPTS_ROOT,
+    prompts_root: Path = DEFAULT_PROMPTS_ROOT,
 ) -> LoadedSkill:
     root = Path(path)
     sk = LoadedSkill(path=root, scope=scope)

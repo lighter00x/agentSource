@@ -15,7 +15,7 @@ from typing import Any, Protocol, runtime_checkable
 from pydantic import BaseModel, Field
 
 from drugpaper.agent.state import AgentState
-from drugpaper.gateway.base import Message
+from drugpaper.gateway.base import ImagePart, Message
 from drugpaper.tools.protocol import Tool
 
 
@@ -63,3 +63,13 @@ class InjectedAgentContext(BaseModel):
 
 class AgentContextInjector(Protocol):
     async def load(self, state: AgentState) -> InjectedAgentContext: ...
+
+
+class ImageResolver(Protocol):
+    """把 ``ImagePart.blob_ref`` 解析为可发给模型的 ``ImagePart``（带 ``data_b64``）。
+
+    checkpoint / 消息里只存 ``blob_ref``；到发请求前才取字节，避免图像字节进入检查点。
+    实现应绑定 ``user_id``（BlobStore 按 user 隔离）；解析失败抛异常，由运行时转为显式模型调用失败。
+    """
+
+    async def resolve(self, part: ImagePart, state: AgentState) -> ImagePart: ...

@@ -23,11 +23,18 @@ from typing import Any, cast
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.errors import NodeCancelledError
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ValidationError
 
 from drugpaper.agent.config import AgentConfig
-from drugpaper.agent.interfaces import AgentContextInjector, AgentResultSink, AnswerSanitizer, Tracer
+from drugpaper.agent.interfaces import (
+    AgentContextInjector,
+    AgentResultSink,
+    AnswerSanitizer,
+    ImageResolver,
+    Tracer,
+)
 from drugpaper.agent.state import (
     STOP_ANSWERED,
     STOP_BUDGET_EXHAUSTED,
@@ -36,18 +43,23 @@ from drugpaper.agent.state import (
     AgentRunResult,
     AgentState,
     initial_state,
+    user_input_text,
 )
 from drugpaper.gateway.base import (
     ChatRequest,
     ChatResponse,
+    ContentPart,
+    ImagePart,
     Message,
     ModelClient,
     ModelError,
     SchemaViolation,
+    TextPart,
     ToolCall,
     ToolSchema,
     Usage,
 )
+from drugpaper.tools.images import image_from_tool_result
 from drugpaper.tools.protocol import ToolContext, ToolResult, compact_json_schema
 from drugpaper.tools.registry import ToolRegistry
 
@@ -59,12 +71,24 @@ FALLBACK_BUDGET_TEXT = "未能在预算内完成"
 BUDGET_WARNING = "预算已用尽，答案仅基于已获取的信息，可能不完整"
 SANITIZED_WARNING = "已删除无效引用，部分陈述未找到原文依据"
 
+SUBMIT_ACK_OK = '{"ok":true}'
+SUBMIT_ACK_FAIL = '{"ok":false,"error":"答案未通过校验"}'
+SUBMIT_ACK_PUBLISH_FAILED = '{"ok":false,"error":"最终 JSON 持久化失败"}'
+
 ARG_SUMMARY_CHARS = 200
 
 
 def _summ(value: Any, limit: int = ARG_SUMMARY_CHARS) -> str:
     s = value if isinstance(value, str) else repr(value)
     return s if len(s) <= limit else s[:limit] + "…"
+
+
+def _submit_ack(call_ids: list[str], content: str) -> list[dict[str, Any]]:
+    """为 submit_answer 的每个 tool_call 生成成对的 role=tool 消息，保持协议完整。"""
+    return [
+        Message(role="tool", tool_call_id=cid, name=SUBMIT_ANSWER, content=content).model_dump()
+        for cid in call_ids
+    ]
 
 
 def _format_validation_error(e: ValidationError) -> list[str]:
@@ -81,6 +105,7 @@ class AgentRuntime:
         checkpointer: BaseCheckpointSaver[Any] | None = None,
         result_sink: AgentResultSink | None = None,
         context_injector: AgentContextInjector | None = None,
+        image_resolver: ImageResolver | None = None,
     ) -> None:
         self.config = config
         self.model = model
@@ -88,6 +113,7 @@ class AgentRuntime:
         self.tracer = tracer
         self.result_sink = result_sink
         self.context_injector = context_injector
+        self.image_resolver = image_resolver
         self._assembler = config.get_assembler()
         self._submit_schema = ToolSchema(
             name=SUBMIT_ANSWER,
@@ -135,44 +161,68 @@ class AgentRuntime:
 
     # ================================================================ 对外接口
 
-    def _graph_config(self, run_id: str) -> RunnableConfig:
+    def _graph_config(self, thread_id: str) -> RunnableConfig:
         budget = self.config.budget
         return {
-            "configurable": {"thread_id": run_id},
+            "configurable": {"thread_id": thread_id},
             # 每步最多 3 个节点，再加 finalize / validate / 重答的余量
             "recursion_limit": budget.max_steps * 3 * (self.config.max_validation_retries + 1) + 20,
         }
 
-    async def run(self, user_input: str, ctx: ToolContext) -> AgentRunResult:
-        cfg = self._graph_config(ctx.run_id)
-        snap = await self._graph.aget_state(cfg)
-        if snap.values:
+    async def run(
+        self,
+        user_input: str | list[ContentPart],
+        ctx: ToolContext,
+        *,
+        thread_id: str | None = None,
+    ) -> AgentRunResult:
+        """启动一次运行。
+
+        ``thread_id`` 是 LangGraph checkpoint 的线程键，默认等于 ``ctx.run_id``（单次运行、
+        无跨轮历史）。多轮对话场景由宿主层传入会话级 ``thread_id``（如 conversation_id），
+        使同一线程内的所有 run 共享累积的历史消息；此时每轮 ``run_id`` 必须不同。
+        """
+        tid = thread_id or ctx.run_id
+        cfg = self._graph_config(tid)
+        # 拒绝「同一 thread 下 run_id 重复」：遍历该 thread 的全部 checkpoint 历史，而不只看最后一个
+        # （多轮对话时最后一个 checkpoint 的 run_id 是上一轮的，只查它会漏掉更早轮次的重复）。
+        seen_run_ids: set[str] = set()
+        async for checkpoint in self._graph.aget_state_history(cfg):
+            values = checkpoint.values
+            if isinstance(values, dict) and isinstance(values.get("run_id"), str):
+                seen_run_ids.add(values["run_id"])
+        if ctx.run_id in seen_run_ids:
             raise ValueError(f"run_id={ctx.run_id} 已有检查点；新运行请使用新的 run_id，恢复请使用 resume()")
         state = initial_state(ctx.run_id, user_input, ctx.model_dump())
-        return await self._execute(state, ctx, user_input=user_input, resumed=False)
+        # 本轮 user 输入作为历史的第一条消息进入 checkpoint，使后续轮次能看到完整对话。
+        state["messages"] = [Message(role="user", content=user_input).model_dump()]
+        return await self._execute(state, ctx, resumed=False, thread_id=tid)
 
-    async def resume(self, ctx: ToolContext) -> AgentRunResult:
-        """从 checkpointer 中 `thread_id = ctx.run_id` 的最后一个检查点继续执行（进程中断后恢复）。
+    async def resume(self, ctx: ToolContext, *, thread_id: str | None = None) -> AgentRunResult:
+        """从 checkpointer 中 `thread_id` 的最后一个检查点继续执行（进程中断后恢复）。
 
-        已经结束的运行直接返回结果；耗时预算从恢复时刻重新计算（已用的步数、调用数照常计入）。
+        ``thread_id`` 默认等于 ``ctx.run_id``（单次运行场景）；多轮会话场景由宿主层传入
+        会话级 ``thread_id``。已经结束的运行直接返回结果；耗时预算从恢复时刻重新计算。
         """
-        cfg = self._graph_config(ctx.run_id)
+        tid = thread_id or ctx.run_id
+        cfg = self._graph_config(tid)
         snap = await self._graph.aget_state(cfg)
         values = snap.values
         if not isinstance(values, dict) or not values:
-            raise KeyError(f"没有 run_id={ctx.run_id} 的检查点，无法恢复")
+            raise KeyError(f"没有 thread_id={tid} 的检查点，无法恢复")
         state = cast(AgentState, values)
         if not snap.next:  # 已经结束
             return self._to_result(state, 0)
         await self._graph.aupdate_state(cfg, {"started_at": time.time()})
-        return await self._execute(None, ctx, user_input=state.get("user_input", ""), resumed=True)
+        return await self._execute(state, ctx, resumed=True, thread_id=tid)
 
     async def _execute(
-        self, state: AgentState | None, ctx: ToolContext, *, user_input: str, resumed: bool
+        self, state: AgentState | None, ctx: ToolContext, *, resumed: bool, thread_id: str
     ) -> AgentRunResult:
         run_id = ctx.run_id
         budget = self.config.budget
-        graph_config = self._graph_config(run_id)
+        graph_config = self._graph_config(thread_id)
+        user_input = user_input_text(state) if state is not None else ""
         self.tracer.event(
             run_id,
             "run_start",
@@ -181,6 +231,7 @@ class AgentRuntime:
                 "trace_id": ctx.trace_id,
                 "parent_run_id": ctx.parent_run_id,
                 "scope_id": ctx.scope_id,
+                "user_id": ctx.user_id,
                 "user_input": _summ(user_input),
                 "budget": budget.model_dump(),
                 "resumed": resumed,
@@ -201,6 +252,11 @@ class AgentRuntime:
         except asyncio.CancelledError:
             self.tracer.event(run_id, "cancelled", {"reason": "cancelled"})
             raise
+        except NodeCancelledError:
+            # LangGraph 把节点内的取消包装为 NodeCancelledError；恢复为取消语义，
+            # 让调用方与检查点都保持“可恢复”，而不是最终失败。
+            self.tracer.event(run_id, "cancelled", {"reason": "cancelled"})
+            raise asyncio.CancelledError() from None
         except Exception as exc:  # noqa: BLE001 - 节点异常必须变成显式运行失败
             error = f"运行异常：{type(exc).__name__}: {exc}"
             self.tracer.event(run_id, "run_failed", {"error": _summ(error)})
@@ -222,6 +278,7 @@ class AgentRuntime:
                 "elapsed_ms": result.elapsed_ms,
                 "error": result.error,
                 "warnings": result.warnings,
+                "published": result.published,
             },
         )
         return result
@@ -252,6 +309,7 @@ class AgentRuntime:
             warnings=list(s.get("warnings", [])),
             error=s.get("error"),
             elapsed_ms=elapsed_ms,
+            published=bool(s.get("published", False)),
         )
 
     # ================================================================ 节点
@@ -391,6 +449,21 @@ class AgentRuntime:
             Message(role="tool", tool_call_id=c.id, name=c.name, content=r.to_message_content()).model_dump()
             for c, r in zip(calls, results, strict=True)
         ]
+        # load_image 的结果需要以图像形式进入上下文。role=tool 只能是字符串，
+        # 因此紧跟一条 user 消息携带 ImagePart（只存 blob_ref，发请求前才解析为字节）。
+        images = [
+            img for c, r in zip(calls, results, strict=True) if (img := image_from_tool_result(c.name, r))
+        ]
+        if images:
+            messages.append(
+                Message(
+                    role="user",
+                    content=[
+                        TextPart(text=f"已加载 {len(images)} 张图像，对应上方 load_image 结果。"),
+                        *images,
+                    ],
+                ).model_dump()
+            )
         refs = [ref for r in results if r.ok for ref in r.refs]
         new_state: AgentState = {**state, "tool_calls": state["tool_calls"] + len(to_run)}
 
@@ -461,6 +534,7 @@ class AgentRuntime:
         warnings = list(state["warnings"])
         exhausted = state["budget_exhausted"]
         base_stop = STOP_BUDGET_EXHAUSTED if exhausted else None
+        call_ids = [str(cid) for cid in sub.get("call_ids", [])]
 
         if source == "fallback":
             self.tracer.event(state["run_id"], "validation", {"source": source, "ok": False, "issues": []})
@@ -507,9 +581,9 @@ class AgentRuntime:
                     role="tool",
                     tool_call_id=cid,
                     name=SUBMIT_ANSWER,
-                    content='{"ok":false,"error":"答案未通过校验"}',
+                    content=SUBMIT_ACK_FAIL,
                 ).model_dump()
-                for cid in sub.get("call_ids", [])
+                for cid in call_ids
             ]
             feedback.append(
                 Message(
@@ -530,6 +604,7 @@ class AgentRuntime:
             warnings.extend(issues)
             final = self._fallback_answer("未能给出符合格式的答案", warnings)
             return {
+                "messages": _submit_ack(call_ids, SUBMIT_ACK_FAIL),
                 "final": final,
                 "stop_reason": base_stop or STOP_VALIDATION_FAILED,
                 "warnings": warnings,
@@ -546,6 +621,7 @@ class AgentRuntime:
             warnings.extend(issues)
         stop = base_stop or (STOP_VALIDATION_FAILED if issues else STOP_ANSWERED)
         final = self._merge_warnings(answer, warnings)
+        ack = _submit_ack(call_ids, SUBMIT_ACK_OK if not issues else SUBMIT_ACK_FAIL)
         if not issues and self.result_sink is not None:
             try:
                 await self.result_sink.publish(final, state)
@@ -562,13 +638,28 @@ class AgentRuntime:
                 failed_warnings = [*warnings, error]
                 self.tracer.event(state["run_id"], "result_publish_failed", {"error": _summ(error)})
                 return {
+                    "messages": _submit_ack(call_ids, SUBMIT_ACK_PUBLISH_FAILED),
                     "final": self._merge_warnings(answer, failed_warnings),
                     "stop_reason": STOP_ERROR,
                     "error": error,
                     "warnings": failed_warnings,
                     "route": "done",
                 }
-        return {"final": final, "stop_reason": stop, "warnings": warnings, "route": "done"}
+            return {
+                "messages": ack,
+                "final": final,
+                "stop_reason": stop,
+                "warnings": warnings,
+                "route": "done",
+                "published": True,
+            }
+        return {
+            "messages": ack,
+            "final": final,
+            "stop_reason": stop,
+            "warnings": warnings,
+            "route": "done",
+        }
 
     # ================================================================ 辅助
 
@@ -588,6 +679,38 @@ class AgentRuntime:
             timeout_s=self.config.model_timeout_s,
         )
 
+    async def _resolve_images(self, state: AgentState, req: ChatRequest) -> ChatRequest:
+        """把请求里所有带 ``blob_ref`` 的图像解析为 ``data_b64``，返回新的请求对象。
+
+        只替换发给模型的请求副本；state / checkpoint 里的 ``blob_ref`` 原样保留，不进入图像字节。
+        没有配置 resolver 且请求里确有未解析图像时，由网关显式报错，不静默丢弃。
+        """
+        if self.image_resolver is None:
+            return req
+        resolver = self.image_resolver
+        changed = False
+        out: list[Message] = []
+        for m in req.messages:
+            if not isinstance(m.content, list) or not any(
+                isinstance(p, ImagePart) and p.blob_ref for p in m.content
+            ):
+                out.append(m)
+                continue
+            parts: list[ContentPart] = []
+            for p in m.content:
+                if isinstance(p, ImagePart) and p.blob_ref and not p.data_b64:
+                    try:
+                        parts.append(await resolver.resolve(p, state))
+                    except Exception as exc:  # noqa: BLE001 - 解析失败必须变成显式的模型调用失败
+                        raise ModelError(
+                            f"图像 {p.blob_ref[:12]}… 解析失败：{type(exc).__name__}: {exc}"
+                        ) from exc
+                    changed = True
+                else:
+                    parts.append(p)
+            out.append(m.model_copy(update={"content": parts}))
+        return req.model_copy(update={"messages": out}) if changed else req
+
     async def _chat(
         self, state: AgentState, req: ChatRequest, updates: dict[str, Any], *, phase: str
     ) -> ChatResponse:
@@ -596,7 +719,8 @@ class AgentRuntime:
         updates["model_calls"] = model_calls
         started = time.perf_counter()
         try:
-            resp = await self.model.chat(req, task=self.config.task)
+            resolved = await self._resolve_images(state, req)
+            resp = await self.model.chat(resolved, task=self.config.task)
         except ModelError as e:
             self.tracer.event(
                 state["run_id"],

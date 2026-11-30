@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from drugpaper.capabilities.index import CapabilityIndex
 from drugpaper.capabilities.meta_tools import make_meta_tools
-from drugpaper.capabilities.toolset import DisclosureToolset, SkillTool
+from drugpaper.capabilities.toolset import SkillTool
+from drugpaper.domain.ids import new_id
+from drugpaper.gateway.base import ToolCall
 from drugpaper.gateway.task_router import RoutedModelClient, TaskRouter
 from drugpaper.skills.materials import Materials
-from drugpaper.skills.protocol import SkillBudget, SkillContext, ToolCaller
+from drugpaper.skills.protocol import SkillBudget, SkillContext, ToolCaller, ToolFn
 from drugpaper.skills.registry import BUILTIN_ROOT, SkillRegistry
 from drugpaper.skills.runtime import SkillRuntime
 from drugpaper.skills.watcher import SkillWatcher
@@ -34,12 +36,50 @@ class SkillServices:
     models: RoutedModelClient
     services: Services
     watcher: SkillWatcher
-    default_toolset: DisclosureToolset
+    _skill_tool_names: set[str] = field(default_factory=set, repr=False)
 
     async def refresh(self) -> None:
-        for skill in await self.registry.list_visible():
+        visible = await self.registry.list_visible()
+        next_names = {skill.name for skill in visible}
+        for stale in self._skill_tool_names - next_names:
+            current = self.tools.get(stale) if stale in self.tools else None
+            if current is not None and getattr(current, "is_skill", False):
+                self.tools.unregister(stale)
+        for skill in visible:
+            if skill.name in self.tools and skill.name not in self._skill_tool_names:
+                current = self.tools.get(skill.name)
+                if not getattr(current, "is_skill", False):
+                    raise ValueError(f"Skill 名称与框架 Tool 冲突：{skill.name}")
             self.tools.replace(SkillTool(skill, self.runtime, self.context_for))
+        self._skill_tool_names = next_names
         await self.index.refresh()
+
+    def tool_caller_for(self, ctx: ToolContext) -> ToolCaller:
+        """Build a manifest-whitelisted caller backed by the framework ToolRegistry.
+
+        The SkillRuntime fills ``allowed`` from ``manifest.tools``.  Implementations
+        are provided only for non-Skill tools to avoid recursive Skill invocation.
+        """
+
+        impls: dict[str, ToolFn] = {}
+        for name in self.tools.names():
+            registered = self.tools.get(name)
+            if getattr(registered, "is_skill", False):
+                continue
+
+            async def invoke_tool(*, _name: str = name, **kwargs: Any) -> Any:
+                result = await self.tools.invoke(
+                    ctx,
+                    ToolCall(id=new_id("call"), name=_name, arguments=kwargs),
+                    allowed={_name},
+                    truncate=False,
+                )
+                if not result.ok:
+                    raise RuntimeError(f"Tool {_name} 调用失败：{result.error or 'unknown error'}")
+                return result.data
+
+            impls[name] = invoke_tool
+        return ToolCaller(frozenset(), impls)
 
     async def context_for(self, ctx: ToolContext, target_ref: str) -> SkillContext:
         """构建通用 Skill 上下文。
@@ -57,7 +97,7 @@ class SkillServices:
             ctx.run_id,
             ctx.trace_id,
             self.models,
-            ToolCaller(frozenset(), {}),
+            self.tool_caller_for(ctx),
             store,
             SkillBudget(0, 120),
             Materials(target=target, images=[], material_hash=material_hash),
@@ -68,8 +108,36 @@ class SkillServices:
 async def bootstrap(services: Services) -> SkillServices:
     # 会话协作与内置工具是框架级能力；具体 Agent 仍需通过 toolset/disclosure 显式开放。
     from drugpaper.collaboration.tools import collaboration_tools
+    from drugpaper.documents.tools import document_tools
+    from drugpaper.tools.images import load_image_tool
+    from drugpaper.tools.mineru import MineruTimeouts, mineru_parse_tool
 
-    tools = ToolRegistry([*builtin_tools(), *collaboration_tools(services.collaboration())])
+    tools = ToolRegistry(
+        [
+            *builtin_tools(),
+            *collaboration_tools(services.collaboration()),
+            load_image_tool(services.store_for),
+            # 宿主业务工具：文档检索 / 看图，由 doc_qa 通过 scope_tools 声明开放。
+            *document_tools(services.db, services.store_for),
+        ]
+    )
+    # 远程文档解析是可选的外部依赖：未配置地址时不注册，引用它的 Skill 会显式失败。
+    if services.settings.mineru_base_url:
+        s = services.settings
+        tools.register(
+            mineru_parse_tool(
+                services.store_for,
+                s.mineru_base_url,
+                documents_for=services.documents_for,
+                timeouts=MineruTimeouts(
+                    poll=s.mineru_timeout_s,
+                    interval=s.mineru_poll_interval_s,
+                    submit=s.mineru_submit_timeout_s,
+                    status=s.mineru_status_timeout_s,
+                    result=s.mineru_result_timeout_s,
+                ),
+            )
+        )
     router = TaskRouter.from_file(services.settings.models_config_path)
     models = RoutedModelClient(router)
     from redis.asyncio import Redis
@@ -84,17 +152,21 @@ async def bootstrap(services: Services) -> SkillServices:
     registry = SkillRegistry(
         services.db,
         snapshot_root=Path(services.settings.blob_root).parent / "skill_packages",
+        prompts_root=services.settings.prompts_root,
         known_tools=set(tools.names()),
         known_tasks=router.tasks(),
     )
     runtime = SkillRuntime(registry, services.db)
     index = CapabilityIndex(registry, tools)
-    default_toolset = DisclosureToolset(tools, [], index)
-    # 元工具只在工具集需要渐进式披露时使用；注册后具体 Agent 可按需开放。
-    for meta in make_meta_tools(index, default_toolset):
+    # 元工具面向 agent 循环的渐进式 Skill 披露；注册后由 DisclosureToolset 显式开放。
+    for meta in make_meta_tools(index):
         tools.register(meta)
-    watcher = SkillWatcher(registry, [(BUILTIN_ROOT, "builtin"), (services.settings.skills_root, "system")])
-    bundle = SkillServices(registry, runtime, tools, index, models, services, watcher, default_toolset)
+    watcher = SkillWatcher(
+        registry,
+        [(BUILTIN_ROOT, "builtin"), (services.settings.skills_root, "system")],
+        prompts_root=services.settings.prompts_root,
+    )
+    bundle = SkillServices(registry, runtime, tools, index, models, services, watcher)
     watcher.on_change = bundle.refresh
     await watcher.reload(publish=False)
     return bundle

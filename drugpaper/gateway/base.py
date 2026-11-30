@@ -17,8 +17,11 @@ class TextPart(BaseModel):
 
 
 class ImagePart(BaseModel):
+    """图像内容。``blob_ref`` 是 BlobStore 内容引用，只作为 checkpoint / 消息里的稳定标识；
+    到达网关前必须由运行时（``agent.runtime`` 的 ImageResolver）解析为 ``data_b64``。"""
+
     type: Literal["image"] = "image"
-    blob_ref: str | None = None  # P1：本地文件路径；P2 起为 BlobStore 引用
+    blob_ref: str | None = None
     data_b64: str | None = None
     mime: str = "image/png"
 

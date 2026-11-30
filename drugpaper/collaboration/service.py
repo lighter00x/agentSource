@@ -264,6 +264,8 @@ class CollaborationService:
             assert task is not None
             if task.status == "completed":
                 raise CollaborationConflict(f"任务已完成：{task_id}")
+            if task.status == "failed":
+                task.attempt += 1  # 重试计数：新 attempt 使用新的 started/completed 幂等键
             task.status = "running"
             task.run_id = run_id or task.run_id
             task.started_at = task.started_at or utcnow()
@@ -274,8 +276,42 @@ class CollaborationService:
                 producer_task_id=task_id,
                 event_type="task_started",
                 topic="task",
-                envelope={"task_id": task_id, "run_id": task.run_id},
+                envelope={"task_id": task_id, "run_id": task.run_id, "attempt": task.attempt},
                 idempotency_key=f"task:{task_id}:attempt:{task.attempt}:started",
+            )
+
+    async def fail_task(
+        self,
+        *,
+        session_id: str,
+        task_id: str,
+        error: dict[str, Any],
+        user_id: str = "default",
+    ) -> None:
+        """将未完成任务显式标记为失败并广播 task_failed 事件。
+
+        - 已完成任务保持原状（完成优先，幂等返回）；
+        - 同一错误内容重复报告通过幂等键去重；不同错误会覆盖 error 并追加新事件；
+        - 失败后可再次 start_task（attempt 递增形成新的生命周期幂等键）。
+        """
+        async with self.db.session(user_id) as s:
+            task = await self._task(s, session_id, task_id, user_id, lock=True)
+            assert task is not None
+            if task.status == "completed":
+                return
+            clean_error = error if isinstance(error, dict) else {"message": str(error)}
+            task.status = "failed"
+            task.error = clean_error
+            task.ended_at = utcnow()
+            await self._append_event(
+                s,
+                session_id=session_id,
+                user_id=user_id,
+                producer_task_id=task_id,
+                event_type="task_failed",
+                topic="task",
+                envelope={"task_id": task_id, "error": clean_error},
+                idempotency_key=f"task:{task_id}:failed:{_hash_json(clean_error)}",
             )
 
     async def submit_task_result(
@@ -574,7 +610,9 @@ class CollaborationService:
             rows = list(
                 (await s.execute(stmt.order_by(SessionEventRow.id).limit(max(1, min(limit, 200))))).scalars()
             )
-            if advance_cursor and rows:
+            # topic 过滤会跳过未匹配事件；持久游标只在完整读取时推进，
+            # 否则被跳过的事件会永久漏读，破坏至少一次投递语义。
+            if advance_cursor and rows and not clean_topics:
                 cursor.last_event_id = max(cursor.last_event_id, rows[-1].id)
                 cursor.updated_at = utcnow()
             return [_event_model(row) for row in rows]

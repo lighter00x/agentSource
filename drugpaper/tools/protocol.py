@@ -73,7 +73,7 @@ class ToolResult(BaseModel):
     ok: bool
     data: dict[str, Any] | None = None
     error: str | None = None
-    refs: list[str] = Field(default_factory=list)  # 结果中出现的节点 ID，用于引用校验
+    refs: list[str] = Field(default_factory=list)  # 结果中出现的稳定对象 ID，用于引用校验
     truncated: bool = False
 
     def to_message_content(self) -> str:

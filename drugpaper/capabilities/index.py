@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy import delete
 
-from drugpaper.capabilities.tokens import estimate_tokens
+from drugpaper.compose import estimate_tokens
 from drugpaper.persistence.models import CapabilityIndexRow
 from drugpaper.skills.loader import LoadedSkill
 from drugpaper.skills.registry import SkillRegistry

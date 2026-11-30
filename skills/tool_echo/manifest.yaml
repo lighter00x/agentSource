@@ -1,0 +1,16 @@
+name: tool_echo
+version: 1.0.0
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces:
+  artifact_type: tool_echo_result
+tools: [echo]
+model_tasks: {}
+disclosure:
+  audiences: [chat, agent]
+  invocation: tool_call
+  toolkit: demo
+  triggers:
+    keywords: [tool_echo, tool, 工具回显]

@@ -4,6 +4,7 @@ drugpaper db upgrade [revision]   # 数据库迁移（DATABASE_URL，默认本�
 drugpaper serve [--host 127.0.0.1] [--port 8000]   # 启动 API
 drugpaper agents                   # 列出内置 Agent
 drugpaper run "问题" [--agent assistant]           # 运行一次端到端 Agent
+drugpaper resume RUN_ID [--session-id ... --task-id ...]  # 从检查点恢复中断的运行
 """
 
 from __future__ import annotations
@@ -96,3 +97,49 @@ def run(
             await services.aclose()
 
     asyncio.run(_run())
+
+
+@app.command()
+def resume(
+    run_id: Annotated[str, typer.Argument(help="要恢复的 run_id")],
+    session_id: Annotated[str | None, typer.Option(help="原运行的协作 session")] = None,
+    task_id: Annotated[str | None, typer.Option(help="原运行的协作 task")] = None,
+    user_id: Annotated[str, typer.Option(help="用户 ID（多租户预留）")] = "default",
+) -> None:
+    """从检查点恢复一次中断的 Agent 运行（Agent 名取自运行记录）。"""
+    from sqlalchemy import select
+
+    from drugpaper.persistence.models import RunRow
+    from drugpaper.services import Services
+
+    settings = get_settings()
+    if is_postgres_url(settings.database_url):
+        use_selector_loop_on_windows()
+
+    async def _resume() -> None:
+        services = Services.from_settings(settings)
+        try:
+            await services.start()
+            async with services.db.session(user_id) as s:
+                row = (
+                    (await s.execute(select(RunRow).where(RunRow.id == run_id, RunRow.user_id == user_id)))
+                    .scalars()
+                    .first()
+                )
+            if row is None or row.run_type != "agent":
+                typer.echo(f"运行不存在或不可恢复：{run_id}", err=True)
+                raise typer.Exit(code=1)
+            runner = await services.runner()
+            result = await runner.resume(
+                row.component,
+                run_id=run_id,
+                user_id=user_id,
+                session_id=session_id,
+                task_id=task_id,
+                scope_id=row.scope_id,
+            )
+            typer.echo(json.dumps(result.model_dump(mode="json"), ensure_ascii=False, indent=2))
+        finally:
+            await services.aclose()
+
+    asyncio.run(_resume())

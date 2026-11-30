@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from drugpaper.capabilities.assembler import (
+from drugpaper.capabilities.index import CapabilityIndex
+from drugpaper.compose import (
     CapabilityCandidate,
     DisclosedItem,
+    estimate_tokens,
     pack_capabilities,
     render_capability_block,
 )
-from drugpaper.capabilities.index import CapabilityIndex
-from drugpaper.capabilities.tokens import estimate_tokens
 
 
 @dataclass
@@ -23,6 +23,8 @@ class DisclosureContext:
     token_budget: int = 1500
     toolkit: str | None = None
     invocations: list[str] = field(default_factory=list)
+    # 只在这些能力种类中预选（如 agent 侧渐进式 Skill 披露只看 skill/toolkit）
+    kinds: list[str] | None = None
     max_candidates: int | None = None
 
 
@@ -39,8 +41,10 @@ class CapabilityRouter:
         self.index = index
 
     def preselect(self, ctx: DisclosureContext) -> Disclosure:
-        candidates = []
+        candidates: list[CapabilityCandidate] = []
         for cap in self.index.visible(ctx.user_id, ctx.audience, ctx.toolkit):
+            if ctx.kinds and cap.kind not in ctx.kinds:
+                continue
             if ctx.invocations and cap.invocation not in ctx.invocations:
                 continue
             if cap.name in ctx.loaded:

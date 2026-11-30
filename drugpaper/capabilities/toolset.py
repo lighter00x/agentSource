@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from drugpaper.agent.state import AgentState
 from drugpaper.capabilities.index import META_NAMES, CapabilityIndex
+from drugpaper.compose import estimate_tokens
 from drugpaper.domain.ids import new_id
 from drugpaper.persistence.models import CapabilityDisclosureRow
 from drugpaper.tools.protocol import Tool, ToolContext, ToolResult
@@ -21,7 +22,7 @@ class DisclosureToolset:
         core: list[str],
         index: CapabilityIndex,
         *,
-        audience: str = "chat",
+        audience: str = "agent",
         max_loaded: int = 6,
         idle_rounds: int = 4,
     ) -> None:
@@ -49,8 +50,6 @@ class DisclosureToolset:
         if not registry:
             return
         names = [t.spec.name for t in self.tools_for(state)]
-        from drugpaper.capabilities.tokens import estimate_tokens
-
         items = [
             {
                 "name": name,
@@ -192,5 +191,5 @@ class SkillTool(Tool):
             ok=outcome.status == "completed",
             error=outcome.error,
             data=data,
-            refs=[request.target_ref] if outcome.artifacts else [],
+            refs=[artifact.artifact_id for artifact in outcome.artifacts],
         )

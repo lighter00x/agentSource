@@ -106,6 +106,8 @@ EventSink = Callable[[str, dict[str, Any]], Awaitable[None]]
 
 
 class SkillRuntime:
+    MAX_INPROCESS_LOCKS = 256
+
     def __init__(
         self,
         registry: SkillRegistry,
@@ -119,6 +121,15 @@ class SkillRuntime:
         self.validators = validators or {}
         self.lock_check, self.event_sink = lock_check, event_sink
         self._locks: dict[str, asyncio.Lock] = {}
+
+    def _prune_locks(self) -> None:
+        """清理未被持有的锁，避免长期运行进程的字典无界增长。"""
+        if len(self._locks) <= self.MAX_INPROCESS_LOCKS:
+            return
+        for stale in [key for key, lock in self._locks.items() if not lock.locked()]:
+            del self._locks[stale]
+            if len(self._locks) <= self.MAX_INPROCESS_LOCKS:
+                break
 
     async def run(
         self,
@@ -150,6 +161,8 @@ class SkillRuntime:
         key = work_unit_key(skill_name, target_ref)
         # 同进程去重；跨进程 PostgreSQL 在提交中使用事务级 advisory lock。
         async with self._locks.setdefault(key, asyncio.Lock()):
+            # 持锁期间清理空闲锁；当前 key 正被持有，不会被清掉。
+            self._prune_locks()
             if manifest.cache.enabled and not force:
                 async with self.db.session(ctx.user_id) as s:
                     hit = await repo.find_by_fingerprint(s, key, fp)

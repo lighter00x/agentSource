@@ -1,0 +1,19 @@
+name: pdf_pages
+version: 1.0.0
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces:
+  artifact_type: pdf_page_images
+tools: []
+model_tasks: {}
+budgets:
+  max_model_calls: 0
+  max_wall_time_s: 120
+disclosure:
+  audiences: [chat, agent]
+  invocation: tool_call
+  toolkit: documents
+  triggers:
+    keywords: [pdf, 渲染, 缩略图, 页码, jpg, 拼图]

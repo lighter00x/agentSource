@@ -29,6 +29,9 @@ class BlobStore(Protocol):
     async def get(self, ref: str) -> bytes: ...
 
     async def exists(self, ref: str) -> bool: ...
+    async def delete(self, ref: str) -> bool:
+        """删除 blob；不存在时返回 False，不抛错。"""
+        ...
 
     async def url(self, ref: str, ttl_s: int = 600) -> str:
         """本地实现返回 API 代理地址，不暴露文件路径。"""

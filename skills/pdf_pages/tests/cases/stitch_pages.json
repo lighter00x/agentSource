@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "pdf_blob_ref": "$fixture:sample.pdf",
+    "operation": "stitch_pages",
+    "pages": [1, 2, 3],
+    "dpi": 36,
+    "max_side_px": 200,
+    "gap_px": 4
+  },
+  "target": {"ref": "sample.pdf", "type": "document"},
+  "expect": {"payload": {"operation": "stitch_pages"}}
+}

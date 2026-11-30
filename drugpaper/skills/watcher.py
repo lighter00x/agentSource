@@ -10,7 +10,7 @@ from typing import Any
 
 from watchfiles import awatch
 
-from drugpaper.capabilities.assembler import PROMPTS_ROOT
+from drugpaper.skills.loader import DEFAULT_PROMPTS_ROOT
 from drugpaper.skills.protocol import Scope
 from drugpaper.skills.registry import SkillRegistry
 
@@ -21,10 +21,12 @@ class SkillWatcher:
         registry: SkillRegistry,
         roots: list[tuple[Path, Scope]],
         *,
+        prompts_root: Path = DEFAULT_PROMPTS_ROOT,
         redis: Any = None,
         on_change: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self.registry, self.roots, self.redis, self.on_change = registry, roots, redis, on_change
+        self.prompts_root = prompts_root
 
     async def reload(self, *, publish: bool = True) -> None:
         before = self.registry.version
@@ -41,10 +43,13 @@ class SkillWatcher:
     async def watch(self, stop: asyncio.Event) -> None:
         for root, _ in self.roots:
             root.mkdir(parents=True, exist_ok=True)
+        # 公共片段目录存在时才监听；宿主未提供 prompts 目录则跳过。
+        watch_paths = [p for p, _ in self.roots]
+        common = self.prompts_root / "common"
+        if common.is_dir():
+            watch_paths.append(common)
         await self.reload()
-        async for _changes in awatch(
-            *(p for p, _ in self.roots), PROMPTS_ROOT / "common", stop_event=stop, debounce=100, step=50
-        ):
+        async for _changes in awatch(*watch_paths, stop_event=stop, debounce=100, step=50):
             await self.reload()
 
     async def subscribe(self, stop: asyncio.Event) -> None:

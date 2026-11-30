@@ -20,6 +20,7 @@ from drugpaper.collaboration.tools import (
     collaboration_tools,
 )
 from drugpaper.persistence.db import Database
+from drugpaper.persistence.models import AgentTaskRow
 from drugpaper.tools.protocol import ToolContext
 
 
@@ -372,3 +373,86 @@ async def test_bounded_discovery_injection_does_not_skip_deferred_cards(
     state["shared_event_cursor"] = first.shared_event_cursor
     second = await injector.load(state)
     assert objects[1].object_id in str(second.messages[0].content)
+
+
+@pytest.mark.asyncio
+async def test_fail_task_is_idempotent_and_allows_restart(
+    collaboration: CollaborationService,
+) -> None:
+    session_id, task_id = await _session_and_task(collaboration)
+    error = {"stop_reason": "error", "message": "模型调用失败"}
+
+    await collaboration.fail_task(session_id=session_id, task_id=task_id, error=error)
+    await collaboration.fail_task(session_id=session_id, task_id=task_id, error=error)  # 幂等重放
+
+    async with collaboration.db.session() as s:
+        task = await s.get(AgentTaskRow, task_id)
+    assert task is not None
+    assert task.status == "failed"
+    assert task.error == error
+    events = await collaboration.read_events(
+        session_id=session_id, consumer_id="failure_checker", advance_cursor=False
+    )
+    assert [e.event_type for e in events].count("task_failed") == 1
+
+    # 失败后可以重启（attempt 递增）并最终完成
+    await collaboration.start_task(session_id, task_id, run_id="run_retry")
+    submitted = await collaboration.submit_task_result(
+        session_id=session_id,
+        task_id=task_id,
+        payload={"summary": "done", "data": {"measurements": []}, "evidence_refs": []},
+    )
+    events = await collaboration.read_events(
+        session_id=session_id, consumer_id="failure_checker", advance_cursor=False
+    )
+    types = [e.event_type for e in events]
+    assert types.count("task_started") == 2
+    assert "task_completed" in types
+    assert submitted.deduplicated is False
+    async with collaboration.db.session() as s:
+        task = await s.get(AgentTaskRow, task_id)
+    assert task is not None and task.status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_fail_task_keeps_completed_task_intact(collaboration: CollaborationService) -> None:
+    session_id, task_id = await _session_and_task(collaboration)
+    await collaboration.submit_task_result(
+        session_id=session_id,
+        task_id=task_id,
+        payload={"summary": "done", "data": {"measurements": []}, "evidence_refs": []},
+    )
+    await collaboration.fail_task(session_id=session_id, task_id=task_id, error={"message": "late"})
+    async with collaboration.db.session() as s:
+        task = await s.get(AgentTaskRow, task_id)
+    assert task is not None and task.status == "completed"
+    events = await collaboration.read_events(
+        session_id=session_id, consumer_id="late_checker", advance_cursor=False
+    )
+    assert "task_failed" not in [e.event_type for e in events]
+
+
+@pytest.mark.asyncio
+async def test_topic_filtered_reads_do_not_advance_cursor(collaboration: CollaborationService) -> None:
+    session_id, task_id = await _session_and_task(collaboration)
+    await collaboration.submit_task_result(
+        session_id=session_id,
+        task_id=task_id,
+        payload={"summary": "done", "data": {"measurements": []}, "evidence_refs": []},
+    )
+    # 带 topic 过滤的读取是临时查询：不推进持久游标
+    filtered = await collaboration.read_events(
+        session_id=session_id, consumer_id="topic_reader", topics=["task"], advance_cursor=True
+    )
+    assert filtered and all(e.topic == "task" for e in filtered)
+
+    # 无过滤完整读取仍能拿到被 topic 过滤跳过的 session 主题事件
+    full = await collaboration.read_events(
+        session_id=session_id, consumer_id="topic_reader", advance_cursor=True
+    )
+    types = [e.event_type for e in full]
+    assert "session_created" in types
+    assert "task_completed" in types
+
+    # 完整读取推进游标后，后续读取为空
+    assert await collaboration.read_events(session_id=session_id, consumer_id="topic_reader") == []

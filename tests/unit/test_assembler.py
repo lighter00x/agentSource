@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from drugpaper.capabilities.assembler import PromptAssembler, PromptBudgetError, PromptParts
+from drugpaper.compose import PromptAssembler, PromptBudgetError, PromptParts
 from drugpaper.gateway.base import Message
 
 

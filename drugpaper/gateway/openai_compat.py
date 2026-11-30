@@ -14,11 +14,9 @@ import base64
 import binascii
 import hashlib
 import json
-import mimetypes
 import re
 import time
 from collections.abc import Awaitable, Callable
-from pathlib import Path
 from typing import Any, ClassVar, cast
 
 import httpx2
@@ -89,12 +87,12 @@ def _image_data_url(part: ImagePart) -> str:
             raw = b""
         return f"data:{_sniff_mime(raw, part.mime)};base64,{part.data_b64}"
     if part.blob_ref:
-        # P1：blob_ref 视为本地路径；P2 起改为 BlobStore 读取
-        p = Path(part.blob_ref)
-        data = p.read_bytes()
-        guessed = mimetypes.guess_type(p.name)[0] or part.mime
-        mime = _sniff_mime(data, guessed)
-        return f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}"
+        # 网关不访问存储：blob_ref 必须在到达网关前由运行时解析为 data_b64
+        # （见 agent.runtime 的 ImageResolver）。未解析即显式失败，不回退到文件路径。
+        raise ValueError(
+            f"ImagePart.blob_ref={part.blob_ref!r} 未解析为 data_b64；"
+            "运行时必须配置 image_resolver 后才能发送带 blob_ref 的图像"
+        )
     raise ValueError("ImagePart 需要 data_b64 或 blob_ref")
 
 
@@ -186,6 +184,41 @@ def _parse_tool_call(tc_id: str, name: str, arguments: str | None) -> ToolCall:
     return ToolCall(id=tc_id, name=name, arguments=parsed)
 
 
+# Hermes 风格工具调用（Qwen 系模型在端点未配工具解析器时以此形式输出纯文本）：
+#   <function=NAME>\n<parameter=KEY>\nVALUE\n</parameter>\n...\n</function>
+_HERMES_CALL_RE = re.compile(r"<function=(?P<name>[A-Za-z0-9_.-]+)>(?P<body>.*?)</function>", re.DOTALL)
+_HERMES_PARAM_RE = re.compile(r"<parameter=(?P<key>[^>]+)>\n?(?P<value>.*?)\n?</parameter>", re.DOTALL)
+
+
+def _parse_hermes_tool_calls(content: str) -> list[ToolCall]:
+    """把文本形式的 Hermes 工具调用解析为 ToolCall；不是该格式时返回空列表。
+
+    参数按 JSON 解析；失败时保留原文交给运行时反馈给模型，不静默丢弃。
+    """
+    calls: list[ToolCall] = []
+    for i, m in enumerate(_HERMES_CALL_RE.finditer(content)):
+        args: dict[str, Any] = {}
+        raw_args: str | None = None
+        args_error: str | None = None
+        for p in _HERMES_PARAM_RE.finditer(m.group("body")):
+            key = p.group("key").strip()
+            value = p.group("value").strip()
+            try:
+                args[key] = orjson.loads(value)
+            except orjson.JSONDecodeError:
+                args[key] = value  # 字符串参数在 Hermes 格式里通常不加引号
+        calls.append(
+            ToolCall(
+                id=f"hermes_{i}_{m.group('name')}",
+                name=m.group("name"),
+                arguments=args,
+                raw_arguments=raw_args,
+                arguments_error=args_error,
+            )
+        )
+    return calls
+
+
 def _map_error(e: Exception) -> ModelError:
     if isinstance(e, ModelError):
         return e
@@ -218,6 +251,9 @@ def _map_error(e: Exception) -> ModelError:
             "upstream service is unavailable.",
             "upstream service is unavailable",
             "service unavailable",
+            # 网关把上游超时包在 HTTP 200 的 SSE 错误里；这是瞬时故障，应重试 / 回退
+            "upstream request timed out.",
+            "upstream request timed out",
         }:
             return ModelUnavailable(f"模型上游暂不可用：{e}")
     return ModelBadResponse(f"模型调用异常：{type(e).__name__}: {e}")
@@ -687,6 +723,13 @@ class OpenAICompatClient:
             if fn is None:
                 continue
             tool_calls.append(_parse_tool_call(tc.id, fn.name, fn.arguments))
+        # 端点未配置工具调用解析器时，Qwen 系模型会把调用当文本输出（Hermes 风格）。
+        # 这里兜底解析，否则运行时会把"工具调用文本"当成最终答案。
+        if not tool_calls and content:
+            parsed = _parse_hermes_tool_calls(content)
+            if parsed:
+                tool_calls = parsed
+                content = _HERMES_CALL_RE.sub("", content).strip() or None
         usage = Usage()
         if completion.usage is not None:
             usage = Usage(

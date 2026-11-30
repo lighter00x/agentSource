@@ -23,9 +23,31 @@ class Settings(BaseSettings):
     skills_root: Path = Path("./skills")
     skills_watch_enabled: bool = True
     skills_admin_token: str = ""
+    # 宿主项目的公共 prompt 片段目录（Skill manifest prompts.includes 的解析根）；
+    # 目录不存在时 includes 解析会显式报错，热加载监听自动跳过。
+    prompts_root: Path = Path("./prompts")
     blob_root: Path = Path("./data/blobs")
+    # S3 兼容对象存储（MinIO）。endpoint 非空时 BlobStore 与文档目录视图都走对象存储，
+    # blob_root 仅供 Skill 快照等进程内文件使用。
+    s3_endpoint_url: str = Field(default="", validation_alias="S3_ENDPOINT_URL")
+    s3_bucket: str = Field(default="drugpaper", validation_alias="S3_BUCKET")
+    s3_access_key_id: str = Field(default="", validation_alias="S3_ACCESS_KEY_ID")
+    s3_secret_access_key: str = Field(default="", validation_alias="S3_SECRET_ACCESS_KEY")
+    s3_region: str = Field(default="us-east-1", validation_alias="S3_REGION")
+    # 目录视图落本地时用的根目录；配置了 S3 时目录视图走对象存储，此项被忽略。
+    documents_root: Path | None = None
     model_endpoint_concurrency: int = Field(default=8, ge=1, le=128)
     trace_jsonl: bool = True  # DbTracer 之外是否同时写 runs/<run_id>.jsonl
+    # 远程文档解析服务（MinerU 兼容）地址；留空时 mineru_parse 工具不注册。
+    # 环境变量沿用 MINERU_URL；其余 MINERU_* 为协议各阶段超时（秒）。
+    mineru_base_url: str = Field(default="", validation_alias="MINERU_URL")
+    mineru_poll_interval_s: float = Field(
+        default=5.0, ge=0.1, le=60.0, validation_alias="MINERU_POLL_INTERVAL_S"
+    )
+    mineru_timeout_s: float = Field(default=1200.0, ge=1.0, le=7200.0, validation_alias="MINERU_TIMEOUT_S")
+    mineru_submit_timeout_s: float = Field(default=60.0, gt=0, validation_alias="MINERU_SUBMIT_TIMEOUT_S")
+    mineru_status_timeout_s: float = Field(default=30.0, gt=0, validation_alias="MINERU_STATUS_TIMEOUT_S")
+    mineru_result_timeout_s: float = Field(default=120.0, gt=0, validation_alias="MINERU_RESULT_TIMEOUT_S")
 
     @field_validator("database_url", mode="before")
     @classmethod

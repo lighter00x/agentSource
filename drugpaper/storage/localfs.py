@@ -61,5 +61,13 @@ class LocalFsBlobStore:
         except BlobNotFound:
             return False
 
+    async def delete(self, ref: str) -> bool:
+        p = self.path_for(ref)
+        try:
+            await asyncio.to_thread(p.unlink)
+            return True
+        except FileNotFoundError:
+            return False
+
     async def url(self, ref: str, ttl_s: int = 600) -> str:
         return f"{API_PREFIX}/{ref}"

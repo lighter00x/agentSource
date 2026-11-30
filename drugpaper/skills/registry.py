@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import shutil
 from dataclasses import asdict
@@ -17,11 +18,45 @@ from drugpaper.gateway.base import ChatRequest, ChatResponse
 from drugpaper.persistence.db import Database
 from drugpaper.persistence.models import SkillVersionRow, utcnow
 from drugpaper.skills.execution import execute
-from drugpaper.skills.loader import LoadedSkill, case_files, load_package
+from drugpaper.skills.loader import DEFAULT_PROMPTS_ROOT, LoadedSkill, case_files, load_package
 from drugpaper.skills.materials import Materials
 from drugpaper.skills.protocol import Scope, SkillBudget, SkillContext, ToolCaller, ToolFn
+from drugpaper.storage.base import sniff_content_type
+from drugpaper.storage.memory import MemoryBlobStore
 
 BUILTIN_ROOT = Path(__file__).parent / "builtin"
+
+# 回放用例可以通过 `$fixture:<相对路径>` 引用 tests/fixtures 下的文件；
+# 测试装配时该文件会以内容哈希写入内存 BlobStore，用例拿到稳定的 blob_ref。
+FIXTURE_PREFIX = "$fixture:"
+
+
+async def _fixture_blobs(skill: LoadedSkill) -> tuple[MemoryBlobStore, dict[str, str]]:
+    blobs = MemoryBlobStore()
+    refs: dict[str, str] = {}
+    root = (skill.path / "tests" / "fixtures").resolve()
+    if not root.is_dir():
+        return blobs, refs
+    for file in sorted(root.rglob("*")):
+        resolved = file.resolve()
+        if not file.is_file() or not resolved.is_relative_to(root):
+            continue
+        data = file.read_bytes()
+        refs[file.relative_to(root).as_posix()] = await blobs.put(data, sniff_content_type(data))
+    return blobs, refs
+
+
+def _resolve_fixture_refs(value: Any, refs: dict[str, str]) -> Any:
+    if isinstance(value, str) and value.startswith(FIXTURE_PREFIX):
+        key = value[len(FIXTURE_PREFIX) :]
+        if key not in refs:
+            raise ValueError(f"回放用例引用了不存在的 fixture：{key}")
+        return refs[key]
+    if isinstance(value, list):
+        return [_resolve_fixture_refs(item, refs) for item in value]
+    if isinstance(value, dict):
+        return {key: _resolve_fixture_refs(item, refs) for key, item in value.items()}
+    return value
 
 
 class ReplayModel:
@@ -38,12 +73,14 @@ class SkillRegistry:
         db: Database,
         *,
         snapshot_root: Path,
+        prompts_root: Path = DEFAULT_PROMPTS_ROOT,
         known_tools: set[str] | None = None,
         known_tasks: set[str] | None = None,
         tool_impls: dict[str, ToolFn] | None = None,
     ) -> None:
         self.db = db
         self.snapshot_root = snapshot_root
+        self.prompts_root = prompts_root
         self.tool_impls = tool_impls or {}
         self.known_tools = known_tools
         self.known_tasks = known_tasks
@@ -56,7 +93,13 @@ class SkillRegistry:
     ) -> SkillVersionRow:
         if scope == "user":
             raise ValueError("P3 尚未启用 user 作用域")
-        skill = load_package(path, scope=scope, known_tools=self.known_tools, known_tasks=self.known_tasks)
+        skill = load_package(
+            path,
+            scope=scope,
+            known_tools=self.known_tools,
+            known_tasks=self.known_tasks,
+            prompts_root=self.prompts_root,
+        )
         snapshot = self.snapshot_root / skill.content_hash / path.name
         if skill.ok:
             snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +163,12 @@ class SkillRegistry:
                 row.test_report = report
                 row.status = "staged" if report["ok"] else "invalid"
                 if not report["ok"]:
-                    row.errors = [{"code": "E_CASE_FAILED", "message": report["cases"]}]
+                    row.errors = [
+                        {
+                            "code": report.get("code", "E_CASE_FAILED"),
+                            "message": report.get("message", report["cases"]),
+                        }
+                    ]
             self._packages[row.id] = skill
         self.version += 1
         manifest = skill.manifest
@@ -144,6 +192,15 @@ class SkillRegistry:
                 payload = json.loads((path.parent / response_file).read_text()) if response_file else {}
                 manifest = skill.manifest
                 assert manifest is not None
+                blobs, fixtures = await _fixture_blobs(skill)
+                inputs = _resolve_fixture_refs(case["inputs"], fixtures)
+                tool_impls = dict(self.tool_impls)
+                for tool_name, tool_result in case.get("tool_results", {}).items():
+
+                    async def replay_tool(*, _result: Any = tool_result, **_kwargs: Any) -> Any:
+                        return copy.deepcopy(_result)
+
+                    tool_impls[tool_name] = replay_tool
                 ctx = SkillContext(
                     "default",
                     "skill_case",
@@ -151,8 +208,8 @@ class SkillRegistry:
                     new_id("run"),
                     new_id("tr"),
                     ReplayModel(payload),
-                    ToolCaller(frozenset(manifest.tools), self.tool_impls),
-                    None,
+                    ToolCaller(frozenset(manifest.tools), tool_impls),
+                    blobs,
                     SkillBudget(manifest.budgets.max_model_calls, manifest.budgets.max_wall_time_s),
                     materials=Materials(
                         target=case.get("target", {}),
@@ -166,7 +223,7 @@ class SkillRegistry:
                 )
                 ctx.model = BudgetedModel(ctx.model, skill, ctx.budget)
                 async with asyncio.timeout(manifest.budgets.max_wall_time_s):
-                    result = await execute(skill, case["inputs"], ctx)
+                    result = await execute(skill, inputs, ctx)
                 validate_result(skill, ctx.target_ref, result, ctx)
                 expected = case.get("expect", {})
                 for key, value in expected.get("payload", {}).items():
@@ -174,10 +231,17 @@ class SkillRegistry:
                         raise ValueError(f"期望字段 {key}={value!r}")
                 if "status" in expected and result.artifacts[0].status != expected["status"]:
                     raise ValueError("结果状态不符")
-                Draft202012Validator(skill.input_schema).validate(case["inputs"])
+                Draft202012Validator(skill.input_schema).validate(inputs)
                 report.append({"name": path.stem, "ok": True})
             except Exception as exc:
                 report.append({"name": path.stem, "ok": False, "error": str(exc)})
+        if not report:
+            return {
+                "ok": False,
+                "code": "E_CASE_MISSING",
+                "message": "Skill 至少需要一个 tests/cases/*.json 回放用例才能激活",
+                "cases": [],
+            }
         return {"ok": all(c["ok"] for c in report), "cases": report}
 
     async def get_version(self, version_id: str) -> SkillVersionRow:
@@ -248,11 +312,19 @@ class SkillRegistry:
             raise KeyError(f"没有 active Skill：{name}")
         row = rows[0]
         if row.id not in self._packages:
-            self._packages[row.id] = load_package(
+            loaded = load_package(
                 Path(row.path or ""),
                 scope=cast(Scope, row.scope),
                 prompts_root=Path(row.path or "").parent / "_common",
             )
+            # 注册时冻结了 content_hash；重载内容与冻结版本不一致必须显式失败，
+            # 不能静默使用被改动过的快照。
+            if loaded.content_hash != row.content_hash:
+                raise ValueError(
+                    f"Skill 快照内容与注册版本不一致：{row.name}@{row.version}"
+                    f"（期望 {row.content_hash[:12]}，实际 {loaded.content_hash[:12]}）；请重新注册"
+                )
+            self._packages[row.id] = loaded
         return self._packages[row.id]
 
     async def list_visible(self, user_id: str = "default", audience: str | None = None) -> list[LoadedSkill]:

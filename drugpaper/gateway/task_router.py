@@ -95,10 +95,8 @@ def _limit_images(messages: list[Message], max_side: int) -> list[Message]:
             if isinstance(p, ImagePart) and p.data_b64:
                 data, mime = limit_max_side(base64.b64decode(p.data_b64), max_side)
                 parts.append(p.model_copy(update={"data_b64": base64.b64encode(data).decode(), "mime": mime}))
-            elif isinstance(p, ImagePart) and p.blob_ref:
-                data, mime = limit_max_side(Path(p.blob_ref).read_bytes(), max_side)
-                parts.append(ImagePart(data_b64=base64.b64encode(data).decode(), mime=mime))
             else:
+                # 未解析的 ImagePart.blob_ref 原样放行，由网关显式报错（网关不访问存储）
                 parts.append(p)
         out.append(m.model_copy(update={"content": parts}))
     return out

@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "pdf_blob_ref": "$fixture:sample.pdf",
+    "operation": "render_pages",
+    "pages": [2, 4],
+    "dpi": 36,
+    "max_side_px": 200
+  },
+  "target": {"ref": "sample.pdf", "type": "document"},
+  "expect": {"payload": {"operation": "render_pages"}}
+}

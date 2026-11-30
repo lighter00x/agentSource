@@ -1,4 +1,9 @@
-"""能力发现、卡片读取、激活/卸载与按需参考资料读取。"""
+"""能力发现、卡片读取、激活/卸载与按需参考资料读取。
+
+元工具不再绑定具体 DisclosureToolset 实例（AgentRunner 会为每个 Agent 构建独立的
+Toolset）；只依赖能力索引、受众与容量上限。agent 侧渐进式披露只开放 skill 与
+toolkit 两类能力，避免绕过 AgentDefinition 的工具边界加载任意框架 Tool。
+"""
 
 from __future__ import annotations
 
@@ -8,8 +13,9 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from drugpaper.capabilities.index import Capability, CapabilityIndex
-from drugpaper.capabilities.toolset import DisclosureToolset
 from drugpaper.tools.protocol import Tool, ToolContext, ToolResult, tool
+
+DISCLOSURE_KINDS = ("skill", "toolkit")
 
 
 class FindIn(BaseModel):
@@ -26,16 +32,18 @@ class ResourceIn(NameIn):
     max_tokens: int = Field(default=1500, ge=1, le=4000)
 
 
-def make_meta_tools(index: CapabilityIndex, toolset: DisclosureToolset) -> list[Tool]:
+def make_meta_tools(index: CapabilityIndex, *, audience: str = "agent", max_loaded: int = 6) -> list[Tool]:
     def visible(ctx: ToolContext, name: str) -> Capability:
-        for cap in index.visible(ctx.user_id, toolset.audience):
-            if cap.name == name:
+        for cap in index.visible(ctx.user_id, audience):
+            if cap.name == name and cap.kind in DISCLOSURE_KINDS:
                 return cap
         raise PermissionError("能力不存在或对当前角色不可见")
 
     @tool("find_capabilities", "按关键词发现可见能力的短描述；发现后用 load_capability 激活所需能力。")
     async def find(ctx: ToolContext, args: FindIn) -> ToolResult:
-        visible_caps = index.visible(ctx.user_id, toolset.audience, args.toolkit)
+        visible_caps = [
+            c for c in index.visible(ctx.user_id, audience, args.toolkit) if c.kind in DISCLOSURE_KINDS
+        ]
         query = args.query.strip().lower()
         tokens = set(re.findall(r"[a-z0-9_][a-z0-9_.-]*", query))
         for phrase in re.findall(r"[\u4e00-\u9fff]+", query):
@@ -73,7 +81,7 @@ def make_meta_tools(index: CapabilityIndex, toolset: DisclosureToolset) -> list[
         loaded = ctx.capability_state.setdefault("loaded", {})
         loaded[args.name] = ctx.capability_state.get("step", 0)
         evicted = []
-        while len(loaded) > toolset.max_loaded:
+        while len(loaded) > max_loaded:
             oldest = min(loaded, key=lambda n: (loaded[n], list(loaded).index(n)))
             del loaded[oldest]
             evicted.append(oldest)

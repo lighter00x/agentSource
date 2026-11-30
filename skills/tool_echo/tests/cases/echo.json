@@ -1,0 +1,6 @@
+{
+  "inputs": {"text": "hello"},
+  "target": {"ref": "demo", "type": "generic"},
+  "tool_results": {"echo": {"text": "hello"}},
+  "expect": {"payload": {"text": "hello", "length": 5}}
+}

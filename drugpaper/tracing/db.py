@@ -81,16 +81,19 @@ class DbTracer:
         p = summarize(payload)
         async with self.db.session(self.user_id) as s:
             if kind == "run_start":
+                # 运行记录归属发起该 run 的用户；DbTracer 自身的 user_id 只是缺省值。
+                row_user_id = str(payload.get("user_id") or self.user_id)
                 self._meta[run_id] = {
                     "trace_id": payload.get("trace_id"),
                     "scope_id": payload.get("scope_id"),
+                    "user_id": row_user_id,
                 }
                 row = await s.get(RunRow, run_id)
                 if row is None:
                     s.add(
                         RunRow(
                             id=run_id,
-                            user_id=self.user_id,
+                            user_id=row_user_id,
                             scope_id=payload.get("scope_id"),
                             run_type="agent",
                             component=str(payload.get("agent") or "agent"),
@@ -110,6 +113,7 @@ class DbTracer:
                     }
                 return
             if kind == "run_end":
+                self._meta.pop(run_id, None)
                 row = await s.get(RunRow, run_id)
                 if row is None:
                     return
@@ -118,7 +122,7 @@ class DbTracer:
                     **(row.metrics or {}),
                     **{k: p.get(k) for k in ("steps", "model_calls", "tool_calls", "usage", "elapsed_ms")},
                 }
-                row.outputs = {"warnings": p.get("warnings") or []}
+                row.outputs = {"warnings": p.get("warnings") or [], "published": bool(p.get("published"))}
                 row.error = {"message": p["error"]} if p.get("error") else None
                 row.ended_at = utcnow()
                 return
@@ -127,7 +131,7 @@ class DbTracer:
             ok = payload.get("ok", True)
             child = RunRow(
                 id=f"{run_id}.{kind[0]}{uuid.uuid4().hex[:8]}",
-                user_id=self.user_id,
+                user_id=str(meta.get("user_id") or self.user_id),
                 scope_id=meta.get("scope_id"),
                 run_type=run_type,
                 component=str(payload.get("name") or payload.get("phase") or kind),

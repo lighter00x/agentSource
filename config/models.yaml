@@ -32,7 +32,7 @@ models:
     model_name: ${LLM_MODEL}
     family: openai
     api: responses
-    modalities: [text]
+    modalities: [text, image]
     capabilities:
       structured_output: json_schema
       tool_calling: true
@@ -45,7 +45,7 @@ models:
     model_name: ${LLM_FALLBACK_MODEL:-gpt-5.6-terra}
     family: openai
     api: responses
-    modalities: [text]
+    modalities: [text, image]
     capabilities:
       structured_output: json_schema
       tool_calling: true
@@ -78,12 +78,13 @@ models:
 
 pools:
   llm: [text_llm, text_llm_fallback]
-  vlm: [vlm_large]
+  # 视觉任务优先 GPT（与文本同一端点）；重试耗尽后回退到 Qwen
+  vlm: [text_llm, vlm_large]
 
 stages:
   default: {pool: llm, fallback_on_retry_exhausted: true, requires: [tool_calling, structured_output]}
   chat: {pool: llm, fallback_on_retry_exhausted: true, requires: [tool_calling]}
-  vision: {pool: vlm, requires: [image, structured_output]}
+  vision: {pool: vlm, fallback_on_retry_exhausted: true, requires: [image, structured_output, tool_calling]}
 
 tasks:
   default: {stage: default, temperature: 0, max_tokens: 2048, timeout_s: 60, thinking: true}

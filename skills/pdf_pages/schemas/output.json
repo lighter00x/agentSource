@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pdf_pages output",
+  "$defs": {
+    "blob_ref": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {
+      "type": "object",
+      "properties": {
+        "pdf_blob_ref": {"$ref": "#/$defs/blob_ref"},
+        "page_count": {"type": "integer", "minimum": 1}
+      },
+      "required": ["pdf_blob_ref", "page_count"],
+      "additionalProperties": false
+    },
+    "page_image": {
+      "type": "object",
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "blob_ref": {"$ref": "#/$defs/blob_ref"},
+        "content_type": {"const": "image/jpeg"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "bytes": {"type": "integer", "minimum": 1}
+      },
+      "required": ["page", "blob_ref", "content_type", "width", "height", "bytes"],
+      "additionalProperties": false
+    },
+    "sheet": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 1},
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "blob_ref": {"$ref": "#/$defs/blob_ref"},
+        "content_type": {"const": "image/jpeg"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "bytes": {"type": "integer", "minimum": 1},
+        "columns": {"type": "integer", "minimum": 1, "maximum": 2},
+        "rows": {"type": "integer", "minimum": 1, "maximum": 2}
+      },
+      "required": [
+        "pages",
+        "blob_ref",
+        "content_type",
+        "width",
+        "height",
+        "bytes",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "operation": {"const": "render_pages"},
+        "source": {"$ref": "#/$defs/source"},
+        "pages": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/page_image"},
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": ["operation", "source", "pages"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {"const": "stitch_pages"},
+        "source": {"$ref": "#/$defs/source"},
+        "sheet": {"$ref": "#/$defs/sheet"}
+      },
+      "required": ["operation", "source", "sheet"],
+      "additionalProperties": false
+    }
+  ]
+}

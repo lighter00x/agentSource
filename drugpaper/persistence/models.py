@@ -112,6 +112,128 @@ class ArtifactDependencyRow(Base):
     kind: Mapped[str] = mapped_column(String(16), nullable=False, default="input")
 
 
+# ---------------------------------------------------------------- 文档
+
+
+class DocumentRow(Base):
+    """前端上传的 PDF 及其解析状态。
+
+    ``pdf_blob_ref`` 是 BlobStore 内容引用；``sha256`` 与之相同（内容寻址），单独保留便于按文件去重查询。
+    ``parse_result`` 保存 mineru_parse 返回的索引（``files[]``、``doc_out``、``local_dir`` 等），
+    产物本身仍在 BlobStore / 目录视图里，这里只存引用。同一用户同一内容只保留一条记录。
+    """
+
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("user_id", "sha256", name="uq_documents_user_sha256"),
+        Index("ix_documents_user_status", "user_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    pdf_blob_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    # uploaded → parsing → parsed | failed
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="uploaded")
+    parse_task_id: Mapped[str | None] = mapped_column(String(64))
+    parse_result: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
+    parse_error: Mapped[str | None] = mapped_column(Text)
+    parse_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    parsed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # 检索索引状态独立于解析状态：none → indexing → indexed | failed，便于重新索引而不重新解析。
+    index_status: Mapped[str] = mapped_column(String(32), nullable=False, default="none")
+    index_error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+# ---------------------------------------------------------------- 用户可见会话管理层
+
+
+class WorkspaceRow(Base):
+    """用户可见「任务」：一份文档 + 若干会话。初版一个任务绑定一份文档。
+
+    与协作层的 ``agent_sessions`` 无关：后者是多智能体的运行边界，本表是前端可见对象。
+    ``(user_id, document_id)`` 唯一，同一用户同一文档只建一个任务。
+    """
+
+    __tablename__ = "workspaces"
+    __table_args__ = (
+        UniqueConstraint("user_id", "document_id", name="uq_workspaces_user_document"),
+        Index("ix_workspaces_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    document_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("documents.id", ondelete="CASCADE"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class ConversationRow(Base):
+    """用户可见「会话」：一个多轮对话。``id`` 同时作为 LangGraph 的 ``thread_id``，
+    让同一会话的所有 run 共享同一份 checkpoint 历史。``workspace_id`` 为空即普通会话。
+    """
+
+    __tablename__ = "conversations"
+    __table_args__ = (
+        Index("ix_conversations_user_workspace_updated", "user_id", "workspace_id", "updated_at"),
+        Index("ix_conversations_user_updated", "user_id", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    workspace_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("workspaces.id", ondelete="CASCADE")
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class MessageRow(Base):
+    """前端展示用消息（user / assistant）。与 checkpoint 分离：checkpoint 是运行态
+    （含工具消息），本表是稳定、可分页的展示态；两者用 ``run_id`` 关联。
+
+    ``in_progress`` 用于数据库层互斥：同一会话同时最多一条进行中的 assistant 消息，
+    由部分唯一索引保证（不依赖进程内锁）。
+    """
+
+    __tablename__ = "messages"
+    __table_args__ = (
+        Index("ix_messages_conversation_created", "conversation_id", "created_at"),
+        Index(
+            "uq_messages_conversation_in_progress",
+            "conversation_id",
+            unique=True,
+            postgresql_where=text("in_progress"),
+            sqlite_where=text("in_progress"),
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    conversation_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(16), nullable=False)  # user / assistant
+    content: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    image_blob_refs: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    citations: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    run_id: Mapped[str | None] = mapped_column(String(96))
+    # 仅 assistant 使用：pending → streaming → complete | error | cancelled；user 消息固定 complete。
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="complete")
+    in_progress: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 # ---------------------------------------------------------------- Skill 与能力
 
 
