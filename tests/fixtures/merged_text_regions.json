@@ -1,0 +1,258 @@
+[
+  {
+    "target_page": 1,
+    "target_index": 0,
+    "source_page": 0,
+    "source_index": 13,
+    "pages": [
+      {
+        "page_idx": 0,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              314,
+              631,
+              556,
+              664
+            ],
+            "text": "However, \\mathbf { D } _ { 1 } \\mathbf { R } orthosteric agonists suffer from numeroustherapeutic drawbacks including: low selectivity over other DAreceptors; poor pharmacokinetic profile; inverted U-shapeddose response, probably due to overstimulation at higher dose;rapid onset of tolerance and desensitization caused by aconstant activation of the receptor; and tolerability issues, suchas hypotension and dyskinesia.12 Hence, their clinical develop-ment has been very challenging and largely unsuccessful so far,and there remains a significant unmet need for safe andeffective treatment of PD.",
+            "page_idx": 0,
+            "detailed_index": 13,
+            "confirmed_index": 13
+          }
+        ]
+      },
+      {
+        "page_idx": 1,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              51,
+              58,
+              291,
+              135
+            ],
+            "text": "",
+            "page_idx": 1,
+            "detailed_index": 0,
+            "confirmed_index": 0
+          }
+        ]
+      }
+    ],
+    "physical_text": "dose response, probably due to overstimulation at higher dose;\nrapid onset of tolerance and desensitization caused by a\nconstant activation of the receptor; and tolerability issues, such\nas hypotension and dyskinesia.12 Hence, their clinical develop-\nment has been very challenging and largely unsuccessful so far,\nand there remains a significant unmet need for safe and\neffective treatment of PD.\n"
+  },
+  {
+    "target_page": 11,
+    "target_index": 0,
+    "source_page": 10,
+    "source_index": 6,
+    "pages": [
+      {
+        "page_idx": 10,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              314,
+              724,
+              555,
+              754
+            ],
+            "text": "Synthesis. Unless stated otherwise, starting materials, reagents,and solvents were purchased as high-grade commercial products from\\operatorname { A B C R } , Acros, Fluorochem, Scharlab, or Sigma-Aldrich, and were usedwithout further purification. All non-aqueous reactions wereperformed under an argon atmosphere in oven-dried glassware.Tetrahydrofuran (THF) and dichloromethane (DCM) were driedusing a Pure Solv Micro1 0 0 \\mathrm { ~ L ~ } solvent purification system. Acetonewas dried under \\mathrm { K } _ { 2 } \\mathrm { C O } _ { 3 }. Triethylamine was dried over KOH anddistilled before use. Reactions under MW irradiation were performedin a Biotage Initiator 2.5 reactor. Reactions were monitored byanalytical thin-layer chromatography (TLC) on silica gel platessupplied by Merck (Kieselgel 60 F-254) with detection by UV light( 2 5 4 ~ \\mathrm { n m } )),5 \\% ninhydrin solution in ethanol, or1 0 \\% phosphomolyb-dic acid solution in ethanol. Products were purified by flashchromatography using a Varian 971-FP purification system usingsilica gel cartridges (Varian, particle size5 0 \\mu \\mathrm { m } \\mathrm { \\ddot { \\Omega } }). All compounds wereobtained as oils, except for those whose melting points \\left( \\mathrm { { m p } } \\right) areindicated, which were solids.\\mathbf { M } \\mathbf { p } (uncorrected) was determined on aStuart Scientific electrothermal apparatus. Infrared (IR) spectra weremeasured on a Bruker Tensor 27 instrument equipped with a SpecacATR accessory of5 2 0 0 { - } 6 5 0 ~ \\mathrm { c m ^ { - 1 } } transmission range; frequencies( \\nu ) are expressed in \\mathsf { c m } ^ { - 1 }. Nuclear magnetic resonance (NMR)spectra were recorded on a Bruker AVANCE III{ 7 0 0 } ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , 7 0 0\\mathrm { \\bar { M H z } };^ { 1 3 } { \\mathrm { C } } , 1 7 5 ~ \\mathrm { M H z } ,), Bruker AVANCE{ 5 0 0 } ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , 5 0 0 \\ \\mathrm { M H z } ;;^ { 1 3 } \\mathrm { C } , ~ 1 2 5 ~ \\mathrm { M H z } ,), or Bruker DPX 3 0 0 ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , ~ 3 0 0 ~ \\mathrm { M H z } ;^ { 1 3 } { \\mathrm { C } } , 75MHz;^ { 1 9 } \\mathrm { F },3 0 0 \\mathrm { M H z } \\mathrm { , }) instruments at the Universidad Complutense deMadrid (UCM) NMR core facilities. Bruker DPX 300 MHzequipment was used unless otherwise stated. Chemical shifts ( \\delta )are expressed in parts per million relative to the residual solvent peakfor\\mathrm { ^ { 1 } H } and^ { 1 3 } \\mathrm { C } nucleus \\left( \\mathrm { C D C l } _ { 3 } \\right.:\\delta _ { \\mathrm { H } } = 7 . 2 6,\\delta _ { \\mathrm { C } } = 7 7 . 1 6; DMSO-\\cdot d _ { 6 }:\\delta _ { \\mathrm { H } }= 2 . 5 0,\\delta _ { \\mathrm { C } } = 3 9 . 5 2 ; acetone-\\cdot d _ { 6 }:\\delta _ { \\mathrm { H } } = 2 . 0 5,\\delta _ { \\mathrm { C } } = 2 9 . 8 4 ,; methanol-d _ { 4 }:\\delta _ { \\mathrm { H } }= 3 . 3 1,\\delta _ { \\mathrm { C } } = 4 9 . 0 0) and to internal (trifluoromethyl)benzene for the^ { 1 9 } \\mathrm { F } nucleus; coupling constants ( J ) are in hertz \\mathbf { \\Pi } ( \\operatorname { H z } ). The followingabbreviations are used to describe peak patterns when appropriate: s(singlet), d (doublet), t (triplet), q (quartet), qt (quintet), sext(sextet), m (multiplet), br (broad), and app (apparent). 2D NMRexperiments (H,H-COSY, HMQC, and HMBC) of representativecompounds were carried out to assign protons and carbons of the newstructures. Numbered chemical structures for NMR assignation offinal compounds 3, 8, 10, (R)- and (S)-23, (R)- and (S)-26 are shownin Figure S7.",
+            "page_idx": 10,
+            "detailed_index": 6,
+            "confirmed_index": 6
+          }
+        ]
+      },
+      {
+        "page_idx": 11,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              51,
+              58,
+              292,
+              435
+            ],
+            "text": "",
+            "page_idx": 11,
+            "detailed_index": 0,
+            "confirmed_index": 0
+          }
+        ]
+      }
+    ],
+    "physical_text": "without further purification. All non-aqueous reactions were\nperformed under an argon atmosphere in oven-dried glassware.\nTetrahydrofuran (THF) and dichloromethane (DCM) were dried\nusing a Pure Solv Micro 100 L solvent purification system. Acetone\nwas dried under K2CO3. Triethylamine was dried over KOH and\ndistilled before use. Reactions under MW irradiation were performed\nin a Biotage Initiator 2.5 reactor. Reactions were monitored by\nanalytical thin-layer chromatography (TLC) on silica gel plates\nsupplied by Merck (Kieselgel 60 F-254) with detection by UV light\n(254 nm), 5% ninhydrin solution in ethanol, or 10% phosphomolyb-\ndic acid solution in ethanol. Products were purified by flash\nchromatography using a Varian 971-FP purification system using\nsilica gel cartridges (Varian, particle size 50 μm). All compounds were\nobtained as oils, except for those whose melting points (mp) are\nindicated, which were solids. Mp (uncorrected) was determined on a\nStuart Scientific electrothermal apparatus. Infrared (IR) spectra were\nmeasured on a Bruker Tensor 27 instrument equipped with a Specac\nATR accessory of 5200−650 cm−1 transmission range; frequencies\n(ν) are expressed in cm−1. Nuclear magnetic resonance (NMR)\nspectra were recorded on a Bruker AVANCE III 700 MHz (1H, 700\nMHz; 13C, 175 MHz), Bruker AVANCE 500 MHz (1H, 500 MHz;\n13C, 125 MHz), or Bruker DPX 300 MHz (1H, 300 MHz; 13C, 75\nMHz; 19F, 300 MHz) instruments at the Universidad Complutense de\nMadrid (UCM) NMR core facilities. Bruker DPX 300 MHz\nequipment was used unless otherwise stated. Chemical shifts (δ)\nare expressed in parts per million relative to the residual solvent peak\nfor 1H and 13C nucleus (CDCl3: δH = 7.26, δC = 77.16; DMSO-d6: δH\n= 2.50, δC = 39.52; acetone-d6: δH = 2.05, δC = 29.84; methanol-d4: δH\n= 3.31, δC = 49.00) and to internal (trifluoromethyl)benzene for the\n19F nucleus; coupling constants (J) are in hertz (Hz). The following\nabbreviations are used to describe peak patterns when appropriate: s\n(singlet), d (doublet), t (triplet), q (quartet), qt (quintet), sext\n(sextet), m (multiplet), br (broad), and app (apparent). 2D NMR\nexperiments (H,H-COSY, HMQC, and HMBC) of representative\ncompounds were carried out to assign protons and carbons of the new\nstructures. Numbered chemical structures for NMR assignation of\nfinal compounds 3, 8, 10, (R)- and (S)-23, (R)- and (S)-26 are shown\nin Figure S7.\n"
+  },
+  {
+    "target_page": 0,
+    "target_index": 9,
+    "source_page": 0,
+    "source_index": 7,
+    "pages": [
+      {
+        "page_idx": 0,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              50,
+              418,
+              556,
+              462
+            ],
+            "text": "",
+            "page_idx": 0,
+            "detailed_index": 9,
+            "confirmed_index": 9
+          },
+          {
+            "type": "text",
+            "bbox": [
+              51,
+              297,
+              310,
+              418
+            ],
+            "text": "ABSTRACT: Tolerance development caused by dopamine re-placement with\\mathrm { ~ L ~ }-DOPA and therapeutic drawbacks uponactivation of dopaminergic receptors with orthosteric agonistsreveal a significant unmet need for safe and effective treatment ofParkinson’s disease. In search for selective modulators of the \\mathrm { D } _ { 1 }receptor, the screening of a chemical library and subsequentmedicinal chemistry program around an identified hit resulted innew synthetic compound 26 [UCM-1306, 2-(fluoromethoxy)-. 4 ^ { \\prime }-(S-methanesulfonimidoyl)-^ { \\cdot 1 , 1 ^ { \\prime } }-biphenyl] that increases the dop-amine maximal effect in a dose-dependent manner in human andmouse \\mathrm { D } _ { 1 } receptors, is inactive in the absence of dopamine,modulates dopamine affinity for the receptor, exhibits subtype selectivity, and displays low binding competition with orthostericligands. The new allosteric modulator potentiates cocaine-induced locomotion and enhances L-DOPA recovery of decreasedlocomotor activity in reserpinized mice after oral administration. The behavior of compound 26 supports the interest of a positiveallosteric modulator of the\\mathbf { D } _ { 1 } receptor as a promising therapeutic approach for Parkinson’s disease.",
+            "page_idx": 0,
+            "detailed_index": 7,
+            "confirmed_index": 7
+          }
+        ]
+      }
+    ],
+    "physical_text": "p\np\nmodulates dopamine affinity for the receptor, exhibits subtype selectivity, and displays low binding competition with orthosteric\nligands. The new allosteric modulator potentiates cocaine-induced locomotion and enhances L-DOPA recovery of decreased\nlocomotor activity in reserpinized mice after oral administration. The behavior of compound 26 supports the interest of a positive\nallosteric modulator of the D1 receptor as a promising therapeutic approach for Parkinson’s disease.\n"
+  },
+  {
+    "target_page": 13,
+    "target_index": 0,
+    "source_page": 12,
+    "source_index": 13,
+    "pages": [
+      {
+        "page_idx": 12,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              315,
+              645,
+              556,
+              754
+            ],
+            "text": "Radioligand Binding Assays at HumanD _ { \\ l } R . Binding assays werecarried out by using plasma membranes \\mathbf { \\zeta } ^ { \\mathrm { 1 2 } } ~ \\mu \\mathbf { g } / \\mathbf { w } \\mathbf { e l l } ) expressinghuman dopamine\\mathbf { D } _ { 1 } \\mathbf { R }(Perkin Elmer). Membranes were incubated ina Multiscreen FC 96-well plate (Millipore) with 0 . 7 \\ \\mathrm { ~ n M ~ } [ ^ { 3 } \\mathrm { H } ]-SCH23390 (Perkin Elmer) and increasing concentrations of the testcompound in assay buffer (5 0 ~ \\mathrm { m M } Tris−HCl, 5 mM\\mathrm { { M g C l } _ { 2 } ; } pH 7.4)for^ \\mathrm { ~ 1 ~ h ~ }at2 7 ^ { \\circ } \\mathrm { C }. After this time, the well content was filtered througha Millipore manifold and membranes were washed four times withassay buffer. The plate was dried and radioactivity was measured in aMicrobeta Trilux liquid scintillation reader (Perkin Elmer). Non-specific binding was determined in the presence of 1 \\mu \\mathbf { M }\\left( + \\right)-butaclamol. Data were normalized to the percentage of specificbinding and fitted to a 4-parameter logistic equation using with Prismv2.1 software (GraphPad Inc). For the calculation of the affinity ratioof DA in the presence of the allosteric modulators, data were fittedaccording to the equations reported by Lazareno and Birdsall.44",
+            "page_idx": 12,
+            "detailed_index": 13,
+            "confirmed_index": 13
+          }
+        ]
+      },
+      {
+        "page_idx": 13,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              50,
+              57,
+              291,
+              108
+            ],
+            "text": "",
+            "page_idx": 13,
+            "detailed_index": 0,
+            "confirmed_index": 0
+          }
+        ]
+      }
+    ],
+    "physical_text": "(+)-butaclamol. Data were normalized to the percentage of specific\nbinding and fitted to a 4-parameter logistic equation using with Prism\nv2.1 software (GraphPad Inc). For the calculation of the affinity ratio\nof DA in the presence of the allosteric modulators, data were fitted\naccording to the equations reported by Lazareno and Birdsall.44\n"
+  },
+  {
+    "target_page": 12,
+    "target_index": 0,
+    "source_page": 11,
+    "source_index": 12,
+    "pages": [
+      {
+        "page_idx": 11,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              314,
+              664,
+              556,
+              754
+            ],
+            "text": "m\\mathrm { 1 p ~ 1 4 4 - 1 4 5 ~ ^ { \\circ } C }.R _ { \\mathrm { f } } \\colon 0 . 4 0 (toluene/methanol 9:1). IR (ATR): \\nu3341 (NH), 1220 (C−O−C), 1129, 1083 (SO), 994, 972 (C−F).\\mathrm { ^ { 1 } H }NMR (acetone-\\cdot d _ { 6 } ,{ 5 0 0 } \\mathrm { M H z } \\mathrm { \\backslash }):\\delta 3 . 1 0 (s, 3H,\\mathrm { C H } _ { 3 } .), 5.84. \\left( \\mathrm { d } , J = 5 4 . 4 , \\right.2H,\\mathrm { C H } _ { 2 } \\mathrm { F }), 7.26 (td,J = 7 . 5 ,, 1.0, 1H,{ \\mathrm { H } } _ { 5 . } ^ { \\cdot }), 7.35 \\left( \\mathrm { d } , J = 8 . 3 \\right., 1H,\\mathrm { H } _ { 3 . } ^ { \\cdot }),7 . 4 4 - 7 . 4 9 ( \\mathrm { m } , 2 \\mathrm { H },\\mathrm { H } _ { 4 } , \\mathrm { H } _ { 6 } )), 7.73 \\mathrm { ( d , ~ } J = 8 . 5 , 2H,\\mathrm { H } _ { 2 } .′,\\mathrm { H } _ { 6 ^ { \\prime } }), 8.04 (d, J= 8 . 5, 2H,\\mathrm { H } _ { 3 ^ { \\prime } } , \\mathrm { H } _ { 5 ^ { \\prime } } ).^ { 1 3 } \\mathrm { C } NMR (acetone-\\cdot d _ { 6 . }): δ 46.6 \\left( \\mathrm { C H } _ { 3 } \\right), 101.8 (d,J = 2 1 6 . 8,\\mathrm { C H } _ { 2 } \\mathrm { F } \\mathrm { , }), 116.4 \\big ( \\mathrm { d } , J = 1 . 1 , \\mathrm { C } _ { 3 } \\big ), 124.7 ( \\mathbf { C } _ { 5 } ), 128.3 ( \\mathrm { C } _ { 3 ^ { \\prime } } , \\mathrm { C } _ { 5 ^ { \\prime } } ),130.8 \\left( \\mathrm { C } _ { 4 } \\right), 130.9 \\left( \\mathrm { C } _ { 2 ^ { \\prime } } , \\mathrm { C } _ { 6 ^ { \\prime } } \\right), 131.2 \\left( \\mathrm { d } , J = 1 . 1 , \\mathrm { C } _ { 1 } \\right), 131.9 \\left( \\mathrm { C } _ { 6 } \\right), 143.1\\left( \\mathbf { C } _ { 1 ^ { \\prime } } \\right), 144.2 \\left( \\mathrm { C } _ { 4 ^ { \\prime } } \\right), 154.5 \\left( \\mathrm { d } , J = 3 . 0 , \\mathrm { C } _ { 2 } \\right).^ { 1 9 } \\mathrm { F } NMR (acetone-\\cdot d _ { 6 }): \\delta−151.0. HPLC (gradient-I, column C18, t _ { \\mathrm { R } } , \\ \\mathrm { m i n }): 13.17. MS (ESI,m / z , \\% ): 279.8 ([ \\mathbf { M } + \\mathbf { H } ] ^ { + } ., 100).",
+            "page_idx": 11,
+            "detailed_index": 12,
+            "confirmed_index": 12
+          }
+        ]
+      },
+      {
+        "page_idx": 12,
+        "page_size": [
+          607.4080200195312,
+          800.9010009765625
+        ],
+        "para_blocks": [
+          {
+            "type": "text",
+            "bbox": [
+              50,
+              57,
+              292,
+              78
+            ],
+            "text": "",
+            "page_idx": 12,
+            "detailed_index": 0,
+            "confirmed_index": 0
+          }
+        ]
+      }
+    ],
+    "physical_text": "−151.0. HPLC (gradient-I, column C18, tR, min): 13.17. MS (ESI,\nm/z, %): 279.8 ([M + H]+, 100).l\n"
+  }
+]

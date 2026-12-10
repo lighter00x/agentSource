@@ -12,6 +12,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
 
+import orjson
 from sqlalchemy import select
 
 from drugpaper.domain.ids import new_id
@@ -30,8 +31,15 @@ STATUS_PARSING = "parsing"
 STATUS_PARSED = "parsed"
 STATUS_FAILED = "failed"
 
+# 分子流水线状态（documents.molecular_status 列）
+MOL_STATUS_NONE = "none"
+
 MAX_PDF_BYTES = 200 * 1024 * 1024
 PARSE_TOOL = "mineru_parse"
+
+# 查看器图片资产目录前缀：merged_images/（成图，merged.md 引用）与 images/（中间过程文件，
+# 被 img_path 停留在该目录的块引用）。两个目录文件名零交集，必须同时收集，两种 img_path 才都能解析。
+VIEWER_ASSET_PREFIXES = ("images/", "merged_images/")
 
 
 def utcnow() -> datetime:
@@ -54,6 +62,30 @@ def validate_pdf(data: bytes) -> None:
         raise DocumentError("UNSUPPORTED_TYPE", "只接受 PDF 文件", status=415)
 
 
+def molecular_blob_refs(result: dict[str, Any] | None) -> list[str]:
+    """从 ``molecular_result`` 树提取 blob 引用（裁剪子图 ``crop_blob_ref``）。
+
+    供文档删除时补齐 refs 计算（与 ``parse_result.files[]`` 同遍历方式）；防御式解析：
+    非 dict / 缺键条目跳过，不因树损坏抛错。图表本身的 blob 已在 ``parse_result`` 内。
+    """
+    refs: list[str] = []
+    if not isinstance(result, dict):
+        return refs
+    figures = result.get("figures")
+    if not isinstance(figures, list):
+        return refs
+    for fig in figures:
+        if not isinstance(fig, dict):
+            continue
+        molecules = fig.get("molecules")
+        if not isinstance(molecules, list):
+            continue
+        for mol in molecules:
+            if isinstance(mol, dict) and isinstance(mol.get("crop_blob_ref"), str):
+                refs.append(mol["crop_blob_ref"])
+    return refs
+
+
 def to_dict(row: DocumentRow, *, include_result: bool = False) -> dict[str, Any]:
     out: dict[str, Any] = {
         "id": row.id,
@@ -64,6 +96,8 @@ def to_dict(row: DocumentRow, *, include_result: bool = False) -> dict[str, Any]
         "status": row.status,
         "parse_task_id": row.parse_task_id,
         "parse_error": row.parse_error,
+        "molecular_status": row.molecular_status,
+        "molecular_error": row.molecular_error,
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
         "parsed_at": row.parsed_at.isoformat() if row.parsed_at else None,
@@ -73,6 +107,32 @@ def to_dict(row: DocumentRow, *, include_result: bool = False) -> dict[str, Any]
     return out
 
 
+def _find_by_suffix(files: list[object], suffix: str) -> dict[str, Any] | None:
+    """按后缀取首个产物条目。MinerU 单文件任务当前各只有一个；出现多个时需先更新约定。"""
+    for entry in files:
+        if not isinstance(entry, dict):
+            continue
+        path = entry.get("path")
+        if isinstance(path, str) and path.endswith(suffix):
+            return entry
+    return None
+
+
+def _viewer_file(entry: dict[str, Any] | None) -> dict[str, Any] | None:
+    """产物条目 → 查看器文件对象；条目缺失或缺 blob_ref 时视为不可用（None）。"""
+    if entry is None:
+        return None
+    blob_ref = entry.get("blob_ref")
+    if not isinstance(blob_ref, str):
+        return None
+    return {
+        "blob_ref": blob_ref,
+        "url": f"/api/v1/blobs/{blob_ref}",
+        "bytes": entry.get("bytes"),
+        "content_type": entry.get("content_type"),
+    }
+
+
 class DocumentService:
     def __init__(
         self,
@@ -80,11 +140,14 @@ class DocumentService:
         blobs_for: Callable[[str], BlobStore],
         tools_for: Callable[[], Awaitable[ToolRegistry]],
         documents_for: Callable[[str], DocumentStore | None] | None = None,
+        on_parsed: Callable[[str, str], Awaitable[None]] | None = None,
     ) -> None:
         self.db = db
         self.blobs_for = blobs_for
         self.tools_for = tools_for
         self.documents_for = documents_for
+        # 解析成功后回调（Services 层注入 molecular 触发，避免 service 间循环依赖）
+        self.on_parsed = on_parsed
         # 进程内：防止同一文档重复启动；不是调度器，不做跨进程协调
         self._running: set[str] = set()
         self._tasks: set[asyncio.Task[None]] = set()
@@ -109,6 +172,57 @@ class DocumentService:
             )
             return list(rows.scalars().all())
 
+    # -------------------------------------------------------------- 查看器
+
+    async def viewer_manifest(self, document_id: str, *, user_id: str) -> dict[str, Any]:
+        """查看器清单：渲染 PDF（merged/origin）、点击提取数据源（layout.json）与图片资产映射。
+
+        纯内存组装：从 ``parse_result.files[]`` 按后缀 / 前缀筛选并转为 blob 引用，
+        不读取文件字节（前端经 ``GET /blobs/{ref}`` 按用户隔离下载）。响应不含
+        ``local_path`` / ``doc_out`` 等存储布局信息。
+        """
+        row = await self.get(document_id, user_id=user_id)  # 404 语义复用
+        if row.status != STATUS_PARSED:
+            message = "文档尚未解析完成，暂不能打开查看器"
+            if row.status == STATUS_FAILED:
+                message = f"文档解析失败：{(row.parse_error or '未知错误')[:300]}"
+            raise DocumentError("NOT_PARSED", message, status=409)
+        files = (row.parse_result or {}).get("files", [])
+        if not isinstance(files, list):
+            files = []
+        merged = _viewer_file(_find_by_suffix(files, "_merged.pdf"))
+        layout_json = _viewer_file(_find_by_suffix(files, "_layout.json"))
+        if merged is None or layout_json is None:
+            raise DocumentError(
+                "VIEWER_SOURCE_MISSING",
+                "解析产物缺少查看器必需数据（_merged.pdf 或 *_layout.json）",
+                status=409,
+            )
+        assets: dict[str, dict[str, Any]] = {}
+        for entry in files:
+            if not isinstance(entry, dict):
+                continue
+            path = entry.get("path")
+            content_type = entry.get("content_type")
+            if not (isinstance(path, str) and isinstance(content_type, str)):
+                continue
+            if not path.startswith(VIEWER_ASSET_PREFIXES) or not content_type.startswith("image/"):
+                continue
+            item = _viewer_file(entry)
+            if item is not None:
+                assets[path] = item
+        return {
+            "document_id": row.id,
+            "status": row.status,
+            "page_count": row.page_count,
+            "pdf": {
+                "merged": merged,
+                "origin": _viewer_file(_find_by_suffix(files, "_origin.pdf")),
+            },
+            "layout_json": layout_json,
+            "assets": assets,
+        }
+
     # -------------------------------------------------------------- 删除
 
     async def delete(self, document_id: str, *, user_id: str) -> int:
@@ -125,6 +239,8 @@ class DocumentService:
             for rec in (row.parse_result or {}).get("files", []) if row.parse_result else []:
                 if isinstance(rec, dict) and isinstance(rec.get("blob_ref"), str):
                     refs.add(rec["blob_ref"])
+            # 分子流水线产物（图表本身已在 parse_result 内；这里补裁剪子图 crop_blob_ref）
+            refs.update(molecular_blob_refs(row.molecular_result))
             doc_id_prefix = row.sha256[:16]
             # 其他文档记录（任何用户）引用了哪些 blob：这些不能删
             others = (
@@ -136,6 +252,7 @@ class DocumentService:
                 for rec in (o.parse_result or {}).get("files", []) if o.parse_result else []:
                     if isinstance(rec, dict) and isinstance(rec.get("blob_ref"), str):
                         shared.add(rec["blob_ref"])
+                shared.update(molecular_blob_refs(o.molecular_result))
             await s.delete(row)
 
         to_delete = sorted(refs - shared)
@@ -202,6 +319,12 @@ class DocumentService:
             current.parse_error = None
             current.parse_result = None
             current.parse_started_at = utcnow()
+            # 重新解析：分子流水线旧结果作废（五列重置；解析成功后自动重跑）
+            current.molecular_status = MOL_STATUS_NONE
+            current.molecular_result = None
+            current.molecular_error = None
+            current.molecular_started_at = None
+            current.molecular_finished_at = None
         self._spawn(user_id, document_id, row.pdf_blob_ref, row.filename)
         return await self.get(document_id, user_id=user_id)
 
@@ -248,6 +371,11 @@ class DocumentService:
             self._running.discard(document_id)
 
     async def _finish(self, user_id: str, document_id: str, result: ToolResult) -> None:
+        # 页数统计在事务外读 blob（layout.json 约百 KB）：辅助展示字段，失败只记 warning，
+        # 不阻塞 parsed 状态（前端以 pdf.js numPages 为准）。
+        page_count: int | None = None
+        if result.ok and result.data is not None:
+            page_count = await self._count_pages(user_id, document_id, result.data)
         async with self.db.session(user_id) as s:
             row = await s.get(DocumentRow, document_id)
             if row is None:
@@ -257,9 +385,41 @@ class DocumentService:
                 row.parse_result = result.data
                 row.parse_task_id = result.data.get("task_id")
                 row.parsed_at = utcnow()
+                row.page_count = page_count
             else:
                 row.status = STATUS_FAILED
                 row.parse_error = result.error or "解析失败（未返回错误信息）"
+        # 解析成功后自动触发分子流水线（失败只记日志：解析与分子处理独立，
+        # 流水线自身会把编排级失败落 molecular_error，不回滚 parsed）
+        if result.ok and result.data is not None and self.on_parsed is not None:
+            try:
+                await self.on_parsed(document_id, user_id)
+            except Exception:  # noqa: BLE001 - 分子流水线触发失败不影响解析结果
+                logger.warning("文档 %s 触发分子流水线失败", document_id, exc_info=True)
+
+    async def _count_pages(self, user_id: str, document_id: str, data: dict[str, Any]) -> int | None:
+        """从 ``*_layout.json`` 产物统计页数（顶层页数组长度）。
+
+        读取或解析失败只记 warning 并返回 None，不影响 ``parsed`` 状态；
+        存量已解析文档不回填（后续重新解析时自然写入）。
+        """
+        files = data.get("files")
+        if not isinstance(files, list):
+            return None
+        entry = _find_by_suffix(files, "_layout.json")
+        blob_ref = entry.get("blob_ref") if isinstance(entry, dict) else None
+        if not isinstance(blob_ref, str):
+            return None
+        try:
+            raw = await self.blobs_for(user_id).get(blob_ref)
+            layout = orjson.loads(raw)
+        except Exception as exc:  # noqa: BLE001 - 辅助字段，失败不阻塞解析状态（AGENTS.md §10）
+            logger.warning("文档 %s 统计页数失败（layout.json 读取/解析）：%s", document_id, exc)
+            return None
+        if not isinstance(layout, list):
+            logger.warning("文档 %s 的 layout.json 顶层不是数组，无法统计页数", document_id)
+            return None
+        return len(layout)
 
     async def _fail(self, user_id: str, document_id: str, message: str) -> None:
         logger.error("文档 %s 解析失败：%s", document_id, message)
@@ -281,6 +441,7 @@ __all__ = [
     "STATUS_PARSED",
     "STATUS_PARSING",
     "STATUS_UPLOADED",
+    "molecular_blob_refs",
     "to_dict",
     "validate_pdf",
 ]

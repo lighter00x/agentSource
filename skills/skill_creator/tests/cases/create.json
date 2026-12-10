@@ -1,0 +1,16 @@
+{
+  "inputs": {
+    "name": "text_echo",
+    "kind": "python",
+    "request": "创建原样回显文本的技能"
+  },
+  "response_file": "create.response.json",
+  "expect": {
+    "status": "needs_review",
+    "payload": {
+      "name": "text_echo",
+      "validation_status": "static_validated",
+      "replay_status": "pending"
+    }
+  }
+}

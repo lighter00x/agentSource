@@ -101,7 +101,11 @@ async def test_tool_call_then_submit() -> None:
             _submit({"answer": "done", "citations": [{"ref": "p001.b001"}], "warnings": []}),
         ]
     )
-    result = await _runtime(model, ["echo"]).run("go", ToolContext(run_id=new_id("run"), trace_id="trace"))
+    runtime = _runtime(model, ["echo"])
+    result = await runtime.run("go", ToolContext(run_id=new_id("run"), trace_id="trace"))
+    assert isinstance(runtime.tracer, Trace)
+    tool_events = [payload for _, kind, payload in runtime.tracer.events if kind == "tool_call"]
+    assert tool_events[0]["args"] == {"text": "hi"}
     assert result.stop_reason == "answered"
     assert result.model_calls == 2
     assert result.tool_calls == 1

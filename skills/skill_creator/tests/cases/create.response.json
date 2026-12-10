@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "path": "SKILL.md",
+      "content": "---\nname: text_echo\ndescription: 原样返回输入文本，用于验证 Skill 加载、测试、执行与 Artifact 落库。\n---\n\n## 何时使用\n\n需要确认 Skill 运行时链路、产物版本或热加载是否正常时。\n\n## 何时不用\n\n需要真实业务处理、模型调用或外部服务时。\n\n## 输入\n\n`text`：要回显的字符串。\n\n## 输出\n\n一个 `text_echo_result` Artifact，payload 为 `{text, length}`。\n\n## 代价与限制\n\n无模型调用，无外部依赖。\n"
+    },
+    {
+      "path": "manifest.yaml",
+      "content": "name: text_echo\nversion: 1.0.0\nkind: python\nentry: scripts/main.py:run\ninput_schema: schemas/input.json\noutput_schema: schemas/output.json\nproduces:\n  artifact_type: text_echo_result\ntools: []\nmodel_tasks: {}\ndisclosure:\n  audiences: [chat, agent]\n  invocation: tool_call\n  toolkit: demo\n  triggers:\n    keywords: [text_echo, echo, 回显]\n"
+    },
+    {
+      "path": "schemas/input.json",
+      "content": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"text\": {\"type\": \"string\"}\n  },\n  \"required\": [\"text\"],\n  \"additionalProperties\": false\n}\n"
+    },
+    {
+      "path": "schemas/output.json",
+      "content": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"text\": {\"type\": \"string\"},\n    \"length\": {\"type\": \"integer\"}\n  },\n  \"required\": [\"text\", \"length\"],\n  \"additionalProperties\": false\n}\n"
+    },
+    {
+      "path": "scripts/__init__.py",
+      "content": ""
+    },
+    {
+      "path": "scripts/main.py",
+      "content": "\"\"\"确定性 Skill：回显输入文本并产出 Artifact。\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any\n\nfrom drugpaper.skills.protocol import ArtifactDraft, SkillContext, SkillResult\n\n\ndef run(inputs: dict[str, Any], ctx: SkillContext) -> SkillResult:\n    text = str(inputs[\"text\"])\n    return SkillResult(\n        artifacts=[\n            ArtifactDraft(\n                artifact_type=\"text_echo_result\",\n                payload={\"text\": text, \"length\": len(text)},\n            )\n        ]\n    )\n"
+    },
+    {
+      "path": "tests/cases/echo.json",
+      "content": "{\n  \"inputs\": {\"text\": \"hello\"},\n  \"target\": {\"ref\": \"demo\", \"type\": \"generic\"},\n  \"expect\": {\"payload\": {\"text\": \"hello\", \"length\": 5}}\n}\n"
+    }
+  ]
+}

@@ -62,3 +62,44 @@ async def test_postgres_migration_checkpointer_and_run(tmp_path: Path) -> None:
         assert result.answer["answer"] == "pg ok"
     finally:
         await services.aclose()
+
+
+async def test_postgres_text_snapshot_persistence_and_user_isolation(tmp_path: Path) -> None:
+    """JSONB持久化与消息查询隔离；仅在明确配置的测试库运行。"""
+    from drugpaper.conversations.service import ConversationError
+
+    await upgrade_async(URL)
+    settings = Settings(
+        database_url=URL,
+        blob_root=tmp_path / "blobs",
+        runs_dir=tmp_path / "runs",
+        skills_root=ROOT / "skills",
+        skills_watch_enabled=False,
+        redis_url="",
+        trace_jsonl=False,
+        models_config_path=ROOT / "config/models.yaml",
+    )
+    services = Services.from_settings(settings)
+    svc = services.conversations()
+    user = new_id("text_test")
+    conv = await svc.create_conversation(workspace_id=None, user_id=user)
+    try:
+        snapshot = {
+            "document_id": "doc_test",
+            "layout_blob_ref": "a" * 64,
+            "page": 1,
+            "block_number": 0,
+            "source_page": 0,
+            "source_block_number": 13,
+            "text": "完整文本",
+        }
+        _, assistant = await svc.begin_turn(conv.id, "解释", user_id=user, text_contexts=[snapshot])
+        await svc.finish_turn(conv.id, assistant.id, user_id=user, content="解释完成")
+        messages = await svc.list_messages(conv.id, user_id=user)
+        assert messages[0].text_contexts == [snapshot]
+        assert messages[1].text_contexts == []
+        with pytest.raises(ConversationError):
+            await svc.list_messages(conv.id, user_id=new_id("other_user"))
+    finally:
+        await svc.delete_conversation(conv.id, user_id=user)
+        await services.aclose()

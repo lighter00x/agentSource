@@ -1,18 +1,9 @@
-"""按任务名调用模型（执行方案 S3.7）。
-
-`RoutedModelClient` 实现 `ModelClient`：`chat(req, task="visual_classify")` 时
-1. 按 `config/models.yaml` 解析 task → stage → pool → model → provider（P5 已加端点共享限流，支持显式启用的重试耗尽回退，完整网关仍属P7）；
-2. 合并任务参数：请求中**没有显式设置**的 temperature / max_tokens / timeout_s / thinking 取任务配置；
-3. 图片按任务的 `image_max_side` 等比缩小；
-4. 每个模型一个底层客户端（复用连接池）。
-
-业务代码与 Skill 只写任务名，不写模型名或地址。
-"""
+"""任务路由：task → stage → pool → model → provider；候选回退与端点限流。"""
 
 from __future__ import annotations
 
 import base64
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +23,8 @@ from drugpaper.gateway.base import (
     Message,
     ModelClient,
     ModelError,
+    StreamEvent,
+    StreamFinal,
 )
 from drugpaper.render.images import limit_max_side
 
@@ -150,6 +143,51 @@ class RoutedModelClient:
                 # Each transport client exhausts its bounded retries first.
                 # Authentication/schema/request errors require correction, not failover.
                 if not exc.retryable or index + 1 == len(candidates):
+                    raise
+        raise AssertionError("empty model candidates")
+
+    async def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
+        """流式变体，镜像 chat() 的候选回退 / 限流 / 任务参数注入。
+
+        已向下游产出过事件（emitted）就不再回退候选——否则 SSE token 会重复。
+        下游客户端未实现 chat_stream 时退化为 chat() + 单个 final 事件（协议向后兼容）。
+        """
+        candidates = self.router.candidates(task)
+        for index, spec in enumerate(candidates):
+            client = self._client_for_spec(spec)
+            self.calls.append((task, spec.model_key))
+            emitted = False
+            try:
+                stream = getattr(client, "chat_stream", None)
+                routed_req = apply_task_params(req, spec)
+
+                async def _consume(source: Any) -> AsyncIterator[StreamEvent]:
+                    nonlocal emitted
+                    async for ev in source:
+                        emitted = True
+                        yield ev
+
+                if self.limiter is not None:
+                    async with self.limiter.slot(spec.base_url):
+                        if stream is None:  # 自定义实现只有 chat()：退化为单个 final
+                            resp = await client.chat(routed_req, task=task)
+                            emitted = True
+                            yield StreamFinal(response=resp)
+                            return
+                        async for ev in _consume(stream(routed_req, task=task)):
+                            yield ev
+                        return
+                if stream is None:
+                    resp = await client.chat(routed_req, task=task)
+                    emitted = True
+                    yield StreamFinal(response=resp)
+                    return
+                async for ev in _consume(stream(routed_req, task=task)):
+                    yield ev
+                return
+            except ModelError as exc:
+                # 已吐过事件不可回退；鉴权/schema 等不可重试错误直接抛；最后一个候选也抛
+                if emitted or not exc.retryable or index + 1 == len(candidates):
                     raise
         raise AssertionError("empty model candidates")
 

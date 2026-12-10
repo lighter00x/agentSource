@@ -358,3 +358,27 @@ def test_arbitrary_api_error_is_not_retryable() -> None:
     mapped = _map_error(openai.APIError("something weird happened", req, body=None))
     assert isinstance(mapped, ModelBadResponse)
     assert mapped.retryable is False
+
+
+def test_explicit_tool_context_image_contract() -> None:
+    data = {"context_image": True, "image": {"blob_ref": PNG_REF, "mime": "image/png"}}
+    part = image_from_tool_result("select_region", ToolResult(ok=True, data=data, refs=[PNG_REF]))
+    assert part is not None and part.blob_ref == PNG_REF
+    # 无显式声明时不能靠随意的image字段注入图像。
+    assert (
+        image_from_tool_result(
+            "select_region", ToolResult(ok=True, data={"image": data["image"]}, refs=[PNG_REF])
+        )
+        is None
+    )
+    with pytest.raises(ValueError, match="refs"):
+        image_from_tool_result("select_region", ToolResult(ok=True, data=data))
+    with pytest.raises(ValueError, match="MIME"):
+        image_from_tool_result(
+            "select_region",
+            ToolResult(
+                ok=True,
+                data={"context_image": True, "image": {"blob_ref": PNG_REF, "mime": "text/plain"}},
+                refs=[PNG_REF],
+            ),
+        )

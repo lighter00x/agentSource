@@ -15,7 +15,7 @@ from typing import Any, Protocol, runtime_checkable
 from pydantic import BaseModel, Field
 
 from drugpaper.agent.state import AgentState
-from drugpaper.gateway.base import ImagePart, Message
+from drugpaper.gateway.base import ImagePart, Message, ToolCall
 from drugpaper.tools.protocol import Tool
 
 
@@ -46,6 +46,47 @@ class AnswerSanitizer(Protocol):
 
 class Tracer(Protocol):
     def event(self, run_id: str, kind: str, payload: dict[str, Any]) -> None: ...
+
+
+class StreamCallback(Protocol):
+    """运行时流式回调。方法必须是同步的（在图节点内直接调用，不引入 await）。
+
+    - ``on_token``：模型文本增量（未清洗 think 块）
+    - ``on_tool_start``：模型决定调用某工具时（含 submit_answer，它不经过 _execute_tools）
+    - ``on_tool_end``：工具拿到结果后（含被预算跳过的调用）；submit_answer 在校验完成时触发
+    - ``on_explore_*``：子 agent（探索类嵌套运行）事件，``explore_id`` 贯穿一轮内的多次探索；
+      默认空实现——未关注探索过程的宿主无需覆盖（显式继承本协议即可继承空方法体）。
+    """
+
+    def on_token(self, delta: str) -> None: ...
+
+    def on_tool_start(self, call: ToolCall) -> None: ...
+
+    def on_tool_end(self, call: ToolCall, *, ok: bool, refs_count: int) -> None: ...
+
+    def on_explore_start(self, explore_id: str, query: str) -> None:
+        """子探索开始（query 为宿主定义的信息需求描述）。"""
+        return None
+
+    def on_explore_token(self, explore_id: str, delta: str) -> None:
+        """子 agent 中间思考文本增量。"""
+        return None
+
+    def on_explore_tool_start(self, explore_id: str, call_id: str, name: str, args_summary: str) -> None:
+        """子 agent 的一个工具步骤开始。"""
+        return None
+
+    def on_explore_tool_end(
+        self, explore_id: str, call_id: str, name: str, ok: bool, refs_count: int
+    ) -> None:
+        """子 agent 的一个工具步骤结束。"""
+        return None
+
+    def on_explore_end(
+        self, explore_id: str, ok: bool, steps: int, conclusion: str, error: str | None
+    ) -> None:
+        """子探索结束（ok=false 时 conclusion 为空、error 携带原因）。"""
+        return None
 
 
 class AgentResultSink(Protocol):

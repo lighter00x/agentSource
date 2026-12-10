@@ -67,6 +67,10 @@ class ToolContext(BaseModel):
     user_id: str = "default"
     trace_id: str
     parent_run_id: str | None = None
+    # 流式回调：仅在工具执行的副本上注入（runtime._execute_tools 里 model_copy），
+    # 绝不进入 checkpoint。Any 类型容纳 Protocol（不可作 pydantic 字段类型）；
+    # exclude=True 保证 model_dump 恒不含此键，回调对象不会落盘。
+    stream: Any = Field(default=None, exclude=True)
 
 
 class ToolResult(BaseModel):

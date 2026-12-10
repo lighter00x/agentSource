@@ -3,23 +3,38 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import delete, select
 
 if TYPE_CHECKING:
     from drugpaper.agent.runner import AgentRunner
     from drugpaper.collaboration.service import CollaborationService
     from drugpaper.conversations.service import ConversationService
+    from drugpaper.documents.molecular import MolecularService
     from drugpaper.documents.service import DocumentService
     from drugpaper.skills.bootstrap import SkillServices
     from drugpaper.tools.registry import ToolRegistry
 
 from drugpaper.config.settings import Settings, get_settings
 from drugpaper.persistence.db import Database
+from drugpaper.persistence.models import RunRow
 from drugpaper.storage.base import BlobStore
 from drugpaper.storage.documents import DocumentStore, LocalDocumentStore, S3DocumentStore, TeeDocumentStore
 from drugpaper.storage.localfs import LocalFsBlobStore
+
+
+@dataclass
+class RunningTurn:
+    """进程内进行中的会话回复（供 cancel 端点定位运行任务）。多实例部署需换共享注册表。"""
+
+    task: asyncio.Task[Any]
+    user_id: str
+    assistant_message_id: str
 
 
 @dataclass
@@ -30,6 +45,7 @@ class Services:
     _skills: SkillServices | None = field(default=None, repr=False)
     _collaboration: CollaborationService | None = field(default=None, repr=False)
     _documents: DocumentService | None = field(default=None, repr=False)
+    _molecular: MolecularService | None = field(default=None, repr=False)
     _conversations: ConversationService | None = field(default=None, repr=False)
     _runner: AgentRunner | None = field(default=None, repr=False)
     _skills_lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
@@ -40,6 +56,8 @@ class Services:
     _s3_client: Any = field(default=None, repr=False)
     # 测试或宿主可注入自定义 ModelClient；默认使用 bootstrap 的任务路由客户端。
     model_override: Any = field(default=None, repr=False)
+    # 进程内进行中的会话回复：conversation_id -> RunningTurn（cancel 端点用）
+    conversation_runs: dict[str, RunningTurn] = field(default_factory=dict, repr=False)
 
     @property
     def uses_s3(self) -> bool:
@@ -119,13 +137,85 @@ class Services:
             async def _tools() -> ToolRegistry:
                 return (await self.skills()).tools
 
-            self._documents = DocumentService(self.db, self.store_for, _tools, self.documents_for)
+            self._documents = DocumentService(
+                self.db,
+                self.store_for,
+                _tools,
+                self.documents_for,
+                on_parsed=self._on_document_parsed,
+            )
         return self._documents
+
+    def molecular(self) -> MolecularService:
+        """分子流水线：检测 → 裁剪 → 识别 → 树状 JSON（解析成功后自动触发）。"""
+        if self._molecular is None:
+            from drugpaper.documents.molecular import MolecularService
+
+            self._molecular = MolecularService(
+                self.db, self.store_for, self.settings, documents_for=self.documents_for
+            )
+        return self._molecular
+
+    async def _on_document_parsed(self, document_id: str, user_id: str) -> None:
+        """DocumentService._finish 成功分支回调：自动触发分子流水线。
+
+        触发失败只记日志（解析与分子处理独立）；MolecularService.trigger 自身
+        对未配置 / 未 parsed / 已 running 静默跳过，编排级失败落 molecular_error。
+        """
+        await self.molecular().trigger(document_id, user_id=user_id)
 
     async def _delete_thread(self, thread_id: str) -> None:
         if self._checkpointer is None:
             await self.start()
         await self._checkpointer.adelete_thread(thread_id)
+
+    async def purge_expired_explorations(self, *, max_age_days: int = 7) -> int:
+        """删除超过保留期的探索运行记录（explorer 行 + 其子行）与对应 jsonl 文件。
+
+        - 维护性全用户操作（同 ``mark_stale_turns_cancelled``），当前无 RLS 限制；
+        - ``ended_at`` 为空（运行中 / 崩溃悬挂）不清理，7 天清理兜底；
+        - 非 explorer 的 runs 行不动；结论不受影响（最终回答与引用在 messages / blob，
+          ref 均不指向子 run）。
+        返回删除的探索条数（0 表示本轮无事可做）。
+        """
+        cutoff = datetime.now(UTC) - timedelta(days=max_age_days)
+        async with self.db.session() as s:
+            rows = (
+                (
+                    await s.execute(
+                        select(RunRow).where(
+                            RunRow.component == "explorer",
+                            RunRow.ended_at.is_not(None),
+                            RunRow.ended_at < cutoff,
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            ids = [r.id for r in rows]
+            if not ids:
+                return 0
+            # 子行（model_call / tool / validation / event 挂在 explorer 行上）一并删除，
+            # 避免父行删除后残留孤儿。
+            await s.execute(delete(RunRow).where(RunRow.parent_run_id.in_(ids)))
+            await s.execute(delete(RunRow).where(RunRow.id.in_(ids)))
+        runs_dir = Path(self.settings.runs_dir)
+        for run_id in ids:
+            with suppress(FileNotFoundError):
+                (runs_dir / f"{run_id}.jsonl").unlink()
+        return len(ids)
+
+    async def purge_conversation_thread(self, conversation_id: str) -> None:
+        """取消一轮回复后清空该会话的 LangGraph checkpoint。
+
+        checkpoint 里的 pending 节点若保留，下一轮 run() 会从断点续跑旧流程：
+        新输入经 operator.add 追加到悬空的 tool-call 之后，违反消息成对协议。
+        取消即丢弃该会话的 Agent 内部上下文（含此前轮次）；展示历史在 messages 表不受影响，
+        下一轮从全新上下文开始积累。
+        """
+        with suppress(Exception):
+            await self._delete_thread(conversation_id)
 
     async def _delete_document(self, document_id: str, *, user_id: str) -> int:
         return await self.documents().delete(document_id, user_id=user_id)
@@ -146,14 +236,18 @@ class Services:
             if not self._started:
                 await self.start()
             from drugpaper.agent.runner import AgentRunner
+            from drugpaper.documents.explorer import explorer_definition
 
             bundle = await self.skills()
+            # explorer 子 agent 定义由宿主层（documents）注入合并：框架层不 import 业务
+            # 模块，依赖方向保持 documents → agent（AGENTS.md §3）。
             self._runner = AgentRunner(
                 self,
                 bundle,
                 tracer=self._tracer,
                 checkpointer=self._checkpointer,
                 model=self.model_override,
+                agents={"explorer": explorer_definition()},
             )
         return self._runner
 
@@ -181,6 +275,9 @@ class Services:
 
     async def aclose(self) -> None:
         self._runner = None
+        if self._molecular is not None:
+            await self._molecular.wait_idle()
+            self._molecular = None
         if self._documents is not None:
             await self._documents.wait_idle()
             self._documents = None

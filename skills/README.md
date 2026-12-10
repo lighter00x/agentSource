@@ -15,3 +15,12 @@ Tool 的 Skill 可在用例中通过 `tool_results` 提供确定性返回值；�
 渲染为 JPEG，或把 1–4 页拼成最多 2×2 的缩略图，并把输出图片写回 BlobStore。
 
 当前 `kind: python` 的 Skill 在进程内执行；不要加载不可信来源的 Skill。
+
+`skills/skill_creator/` 根据 Codex skill-creator 编写原则生成项目原生技能包，保留 Manifest、
+输入输出 Schema、执行入口和确定性回放格式。官方原包在 `upstream/`，逐文件 hash 在 `upstream.json`。
+本项目 SKILL.md 与 references 提供需求分析、Prompt/Python 实现、失败语义与质量验收指导；
+这些资料按实现类型实际传入生成模型，不只是存放在目录中。
+Agent 调用 `skill_creator`，传入 `name`、`request`，可选 `kind`、`existing_files`、
+`available_tools`、`available_model_tasks`，得到静态校验后的待审查 Artifact。
+生成包经可信代码审查、保存和注册回放后才能激活；模型桩回放不代表真实模型语义质量已验收。
+详细输入及运行边界见根 README。

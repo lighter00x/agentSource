@@ -33,6 +33,7 @@ from drugpaper.agent.interfaces import (
     AgentResultSink,
     AnswerSanitizer,
     ImageResolver,
+    StreamCallback,
     Tracer,
 )
 from drugpaper.agent.state import (
@@ -51,6 +52,7 @@ from drugpaper.gateway.base import (
     ContentPart,
     ImagePart,
     Message,
+    ModelBadResponse,
     ModelClient,
     ModelError,
     SchemaViolation,
@@ -106,6 +108,7 @@ class AgentRuntime:
         result_sink: AgentResultSink | None = None,
         context_injector: AgentContextInjector | None = None,
         image_resolver: ImageResolver | None = None,
+        stream: StreamCallback | None = None,
     ) -> None:
         self.config = config
         self.model = model
@@ -114,6 +117,7 @@ class AgentRuntime:
         self.result_sink = result_sink
         self.context_injector = context_injector
         self.image_resolver = image_resolver
+        self.stream = stream
         self._assembler = config.get_assembler()
         self._submit_schema = ToolSchema(
             name=SUBMIT_ANSWER,
@@ -184,6 +188,14 @@ class AgentRuntime:
         """
         tid = thread_id or ctx.run_id
         cfg = self._graph_config(tid)
+        snap = await self._graph.aget_state(cfg)
+        # 防御：thread 有未完成的 pending 节点时，新 run 会从断点续跑旧流程，
+        # 新输入追加到悬空 tool-call 之后（违反成对协议）。必须先 resume() 或清理该 thread。
+        if snap.next:
+            raise RuntimeError(
+                f"thread_id={tid} 有未完成的运行（pending: {sorted(snap.next)}）；"
+                "请先 resume() 续跑或删除该 thread 的 checkpoint 后再发起新运行"
+            )
         # 拒绝「同一 thread 下 run_id 重复」：遍历该 thread 的全部 checkpoint 历史，而不只看最后一个
         # （多轮对话时最后一个 checkpoint 的 run_id 是上一轮的，只查它会漏掉更早轮次的重复）。
         seen_run_ids: set[str] = set()
@@ -428,6 +440,11 @@ class AgentRuntime:
         import copy
 
         ctx.capability_state = copy.deepcopy(state.get("capability_state", {}))
+        if self.stream is not None:
+            # 执行副本：工具可通过 ctx.stream 发射事件（如子 agent 探索的代理回调）。
+            # 与 _resolve_images 同模式——只改本次执行的副本，state["ctx"] 原样保留，
+            # 回调对象绝不进入 checkpoint（字段本身 exclude=True）。
+            ctx = ctx.model_copy(update={"stream": self.stream})
         allowed = {t.spec.name for t in self.config.toolset.tools_for(state)}
         remaining = max(0, self.config.budget.max_tool_calls - state["tool_calls"])
         to_run, skipped = calls[:remaining], calls[remaining:]
@@ -459,13 +476,16 @@ class AgentRuntime:
                 Message(
                     role="user",
                     content=[
-                        TextPart(text=f"已加载 {len(images)} 张图像，对应上方 load_image 结果。"),
+                        TextPart(text=f"已加载 {len(images)} 张图像，对应上方工具返回的图像结果。"),
                         *images,
                     ],
                 ).model_dump()
             )
         refs = [ref for r in results if r.ok for ref in r.refs]
         new_state: AgentState = {**state, "tool_calls": state["tool_calls"] + len(to_run)}
+        if self.stream is not None:
+            for c, r in zip(calls, results, strict=True):
+                self.stream.on_tool_end(c, ok=r.ok, refs_count=len(r.refs))
 
         route = "continue"
         if state["submission"] is not None:
@@ -574,6 +594,10 @@ class AgentRuntime:
                 "attempt": retries + 1,
             },
         )
+        # submit_answer 不经过 _execute_tools；它的 on_tool_end 在校验完成时触发
+        if self.stream is not None and call_ids:
+            for cid in call_ids:
+                self.stream.on_tool_end(ToolCall(id=cid, name=SUBMIT_ANSWER), ok=not issues, refs_count=0)
 
         if can_retry:
             feedback: list[dict[str, Any]] = [
@@ -714,13 +738,35 @@ class AgentRuntime:
     async def _chat(
         self, state: AgentState, req: ChatRequest, updates: dict[str, Any], *, phase: str
     ) -> ChatResponse:
-        """调用模型并把计数、usage、追踪事件写入 updates。异常向上抛出（计数仍记录）。"""
+        """调用模型并把计数、usage、追踪事件写入 updates。异常向上抛出（计数仍记录）。
+
+        有 stream 回调且模型实现 chat_stream 时走流式：边消费边回调 on_token /
+        on_tool_start，流末的 final ChatResponse 与非流式完全等价（usage 累计、
+        tracer 事件读取同一组字段）。结构化请求（convert 阶段）不走流式，
+        避免 SchemaViolation 修复重试造成 token 重复。
+        """
         model_calls = updates.get("model_calls", state["model_calls"]) + 1
         updates["model_calls"] = model_calls
         started = time.perf_counter()
         try:
             resolved = await self._resolve_images(state, req)
-            resp = await self.model.chat(resolved, task=self.config.task)
+            chat_stream = getattr(self.model, "chat_stream", None)
+            if self.stream is not None and chat_stream is not None and req.response_schema is None:
+                resp: ChatResponse | None = None
+                async for ev in chat_stream(resolved, task=self.config.task):
+                    if ev.type == "delta":
+                        self.stream.on_token(ev.text)
+                    elif ev.type == "final":
+                        resp = ev.response
+                if resp is None:
+                    raise ModelBadResponse("模型流缺少 final 事件")
+            else:
+                resp = await self.model.chat(resolved, task=self.config.task)
+            if self.stream is not None:
+                # on_tool_start 基于最终响应统一触发（流式/非流式/退化路径对称），
+                # 保证每个 on_tool_end 都有对应的 on_tool_start。
+                for c in resp.tool_calls:
+                    self.stream.on_tool_start(c)
         except ModelError as e:
             self.tracer.event(
                 state["run_id"],
@@ -766,7 +812,7 @@ class AgentRuntime:
             {
                 "name": call.name,
                 "call_id": call.id,
-                "args": _summ(call.raw_arguments if call.arguments_error else call.arguments),
+                "args": call.raw_arguments if call.arguments_error else call.arguments,
                 "ok": result.ok,
                 "error": result.error,
                 "truncated": result.truncated,

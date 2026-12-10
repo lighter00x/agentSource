@@ -6,6 +6,7 @@ import asyncio
 import copy
 import json
 import shutil
+from collections.abc import AsyncIterator
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, cast
@@ -14,7 +15,7 @@ from jsonschema import Draft202012Validator
 from sqlalchemy import select
 
 from drugpaper.domain.ids import new_id
-from drugpaper.gateway.base import ChatRequest, ChatResponse
+from drugpaper.gateway.base import ChatRequest, ChatResponse, StreamEvent, StreamFinal
 from drugpaper.persistence.db import Database
 from drugpaper.persistence.models import SkillVersionRow, utcnow
 from drugpaper.skills.execution import execute
@@ -65,6 +66,9 @@ class ReplayModel:
 
     async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
         return ChatResponse(content=json.dumps(self.payload))
+
+    async def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
+        yield StreamFinal(response=await self.chat(req, task=task))
 
 
 class SkillRegistry:

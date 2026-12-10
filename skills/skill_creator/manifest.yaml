@@ -1,0 +1,16 @@
+name: skill_creator
+version: 3.0.0
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces: {artifact_type: skill_package_draft}
+tools: []
+model_tasks: {main: default}
+budgets: {max_model_calls: 1, max_wall_time_s: 120, max_tokens: 8192}
+cache: {enabled: false}
+disclosure:
+  audiences: [chat, agent]
+  invocation: tool_call
+  toolkit: development
+  triggers: {keywords: [skill_creator, skill-creator, 创建技能, 编写技能, 更新技能]}

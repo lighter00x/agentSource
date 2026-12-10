@@ -6,6 +6,7 @@ P3 起按任务名路由，P7 由模型网关实现同一协议。
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -96,6 +97,33 @@ class ChatResponse(BaseModel):
     response_items: list[dict[str, Any]] = Field(default_factory=list)
 
 
+# ---------------------------------------------------------------- 流式事件
+
+
+class StreamDelta(BaseModel):
+    """模型文本增量（未清洗 think 块；最终 ChatResponse.content 才做 _THINK_RE 清理）。"""
+
+    type: Literal["delta"] = "delta"
+    text: str
+
+
+class StreamToolCall(BaseModel):
+    """一个已累积完整的工具调用（含 Hermes 文本兜底解析出的调用）。"""
+
+    type: Literal["tool_call"] = "tool_call"
+    call: ToolCall
+
+
+class StreamFinal(BaseModel):
+    """流末的完整响应，与 chat() 的 ChatResponse 等价（parsed 除外，由调用方决定是否解析）。"""
+
+    type: Literal["final"] = "final"
+    response: ChatResponse
+
+
+StreamEvent = StreamDelta | StreamToolCall | StreamFinal
+
+
 # ------------------------------------------------------------------ 异常
 
 
@@ -137,4 +165,11 @@ class ModelUnavailable(ModelError):
 class ModelClient(Protocol):
     async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
         """task 参数 P1 忽略；P3 起用于按任务路由，P7 由网关解析到阶段和模型。"""
+        ...
+
+    def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
+        """流式变体：delta 文本增量 → tool_call 完整调用 → final 完整响应。
+
+        实现必须保证事件顺序（tool_call 先于 final）；未实现时调用方应回退 chat()。
+        """
         ...

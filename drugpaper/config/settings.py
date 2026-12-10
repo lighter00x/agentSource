@@ -48,6 +48,18 @@ class Settings(BaseSettings):
     mineru_submit_timeout_s: float = Field(default=60.0, gt=0, validation_alias="MINERU_SUBMIT_TIMEOUT_S")
     mineru_status_timeout_s: float = Field(default=30.0, gt=0, validation_alias="MINERU_STATUS_TIMEOUT_S")
     mineru_result_timeout_s: float = Field(default=120.0, gt=0, validation_alias="MINERU_RESULT_TIMEOUT_S")
+    # 远程分子检测服务（YOLO 兼容，单步 POST /detect）；留空时 detect_molecules 工具不注册。
+    # 环境变量沿用服务自身的 YOLO_URL / YOLO_API_KEY；YOLO_TIMEOUT_S 为单次检测的 HTTP 超时（秒）。
+    yolo_base_url: str = Field(default="", validation_alias="YOLO_URL")
+    yolo_api_key: str = Field(default="", validation_alias="YOLO_API_KEY")
+    yolo_timeout_s: float = Field(default=120.0, gt=0, validation_alias="YOLO_TIMEOUT_S")
+    # 远程分子识别服务（MolParser 兼容单步 POST /recognize）；留空时 recognize_molecules
+    # 工具不注册。环境变量 MOLPARSER_URL 为规范名；历史部署曾用 MOLPARSER_BASE_URL
+    # （如 .env 遗留旧名），两种命名均可读入。
+    molparser_base_url: str = Field(
+        default="", validation_alias=AliasChoices("MOLPARSER_URL", "MOLPARSER_BASE_URL")
+    )
+    molparser_timeout_s: float = Field(default=60.0, gt=0, validation_alias="MOLPARSER_TIMEOUT_S")
 
     @field_validator("database_url", mode="before")
     @classmethod

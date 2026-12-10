@@ -146,6 +146,14 @@ class DocumentRow(Base):
     # 检索索引状态独立于解析状态：none → indexing → indexed | failed，便于重新索引而不重新解析。
     index_status: Mapped[str] = mapped_column(String(32), nullable=False, default="none")
     index_error: Mapped[str | None] = mapped_column(Text)
+    # 分子流水线状态独立于解析状态：none → running → done | failed。
+    # molecular_result 是树状 JSON（document → figures → molecules），与 parse_result 同一
+    # 持久化模式：权威数据进本列，大字节（裁剪子图）在 BlobStore，这里只存引用。
+    molecular_status: Mapped[str] = mapped_column(String(32), nullable=False, default="none")
+    molecular_result: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
+    molecular_error: Mapped[str | None] = mapped_column(Text)
+    molecular_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    molecular_finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -225,6 +233,7 @@ class MessageRow(Base):
     role: Mapped[str] = mapped_column(String(16), nullable=False)  # user / assistant
     content: Mapped[str] = mapped_column(Text, nullable=False, default="")
     image_blob_refs: Mapped[list[Any]] = mapped_column(JsonType, default=list)
+    text_contexts: Mapped[list[Any]] = mapped_column(JsonType, default=list, server_default="[]")
     citations: Mapped[list[Any]] = mapped_column(JsonType, default=list)
     run_id: Mapped[str | None] = mapped_column(String(96))
     # 仅 assistant 使用：pending → streaming → complete | error | cancelled；user 消息固定 complete。

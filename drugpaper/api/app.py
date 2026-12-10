@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -21,6 +22,23 @@ from drugpaper.api.errors import install_error_handlers
 from drugpaper.services import Services
 
 API_PREFIX = "/api/v1"
+logger = logging.getLogger(__name__)
+
+# 探索过程保留期与清理周期（设计文档 §9：7 天清理，结论保留在 messages 主回答）。
+EXPLORE_RETENTION_DAYS = 7
+EXPLORE_CLEANUP_INTERVAL_S = 24 * 3600.0
+
+
+async def _explore_cleanup_loop(sv: Services) -> None:
+    """周期清理过期探索运行记录；单轮失败仅告警，不中断生命周期。"""
+    while True:
+        await asyncio.sleep(EXPLORE_CLEANUP_INTERVAL_S)
+        try:
+            removed = await sv.purge_expired_explorations(max_age_days=EXPLORE_RETENTION_DAYS)
+            if removed:
+                logger.info("已清理 %s 条超过 %s 天的探索运行记录", removed, EXPLORE_RETENTION_DAYS)
+        except Exception:  # noqa: BLE001 - 维护任务失败不崩 lifespan
+            logger.warning("探索运行清理失败", exc_info=True)
 
 
 def create_app(services: Services | None = None) -> FastAPI:
@@ -45,6 +63,8 @@ def create_app(services: Services | None = None) -> FastAPI:
 
             bundle.watcher.redis = Redis.from_url(sv.settings.redis_url)
             tasks.append(asyncio.create_task(bundle.watcher.subscribe(stop)))
+        # 探索过程 7 天清理（每 24h 一轮）：runs 行 + 子行 + jsonl；结论不受影响。
+        tasks.append(asyncio.create_task(_explore_cleanup_loop(sv)))
         try:
             yield
         finally:

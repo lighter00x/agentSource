@@ -10,13 +10,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
 import json
 import re
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, ClassVar, cast
 
 import httpx2
@@ -39,6 +40,10 @@ from drugpaper.gateway.base import (
     ModelUnavailable,
     RateLimited,
     SchemaViolation,
+    StreamDelta,
+    StreamEvent,
+    StreamFinal,
+    StreamToolCall,
     TextPart,
     ToolCall,
     Usage,
@@ -184,6 +189,64 @@ def _parse_tool_call(tc_id: str, name: str, arguments: str | None) -> ToolCall:
     return ToolCall(id=tc_id, name=name, arguments=parsed)
 
 
+# ---------------- 流式打字机：submit_answer 的 answer 字段增量透出 ----------------
+#
+# 最终答案是 submit_answer 工具调用的 JSON 参数；模型流式输出参数片段时，
+# 用增量解析把 "answer" 字符串值已流出的部分实时解出，作为 StreamDelta 交给前端。
+# gateway 不反向依赖 agent（依赖方向），这里用字面量常量而不是 import。
+_SUBMIT_ANSWER_NAME = "submit_answer"
+_ANSWER_KEY_RE = re.compile(r'"answer"\s*:\s*"')
+
+
+def _decode_partial_json_string(body: str) -> tuple[str, bool]:
+    r"""解码 JSON 字符串体（不含两侧引号）中已完整到达的部分。
+
+    返回 (已解码文本, 是否遇到闭合引号)。尾部的不完整转义序列（如 ``\u0``）保持未消费，
+    等下一个分片补齐后再解，避免把半个转义当成字面文本。
+    """
+    out: list[str] = []
+    i = 0
+    simple = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+    while i < len(body):
+        c = body[i]
+        if c == '"':
+            return "".join(out), True
+        if c != "\\":
+            out.append(c)
+            i += 1
+            continue
+        if i + 1 >= len(body):
+            return "".join(out), False
+        e = body[i + 1]
+        if e in simple:
+            out.append(simple[e])
+            i += 2
+        elif e == "u":
+            if i + 6 > len(body):
+                return "".join(out), False
+            try:
+                out.append(chr(int(body[i + 2 : i + 6], 16)))
+            except ValueError:
+                return "".join(out), False
+            i += 6
+        else:
+            return "".join(out), False  # 非法转义：到此为止，留给完整 JSON 解析报错
+    return "".join(out), False
+
+
+def _extract_partial_answer(args: str) -> str:
+    r"""从（可能不完整的）submit_answer 参数 JSON 中解出 answer 已流出的部分。
+
+    字符串值内部的引号总是 ``\"`` 转义形式，因此首个未转义的 ``"answer": "`` 必然是
+    顶层键（不受 answer 内容里出现类似文本影响）。找不到键时返回空串。
+    """
+    m = _ANSWER_KEY_RE.search(args)
+    if not m:
+        return ""
+    decoded, _ = _decode_partial_json_string(args[m.end() :])
+    return decoded
+
+
 # Hermes 风格工具调用（Qwen 系模型在端点未配工具解析器时以此形式输出纯文本）：
 #   <function=NAME>\n<parameter=KEY>\nVALUE\n</parameter>\n...\n</function>
 _HERMES_CALL_RE = re.compile(r"<function=(?P<name>[A-Za-z0-9_.-]+)>(?P<body>.*?)</function>", re.DOTALL)
@@ -307,8 +370,12 @@ class OpenAICompatClient:
 
     # ------------------------------------------------------------ 公共接口
 
-    async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
-        # OpenAI 工具名只允许字母、数字、下划线和连字符；领域名可包含点号。
+    @staticmethod
+    def _mangle_tool_names(req: ChatRequest) -> tuple[ChatRequest, dict[str, str]]:
+        """OpenAI 工具名只允许字母、数字、下划线和连字符；领域名可包含点号。
+
+        返回 ``(改写后的请求, 原名→wire 名映射)``；无需要改写的名字时映射为空、请求原样返回。
+        """
         names = {t.name for t in req.tools or []}
         names.update(c.name for m in req.messages for c in m.tool_calls or [])
         aliases = {
@@ -316,25 +383,30 @@ class OpenAICompatClient:
             for name in names
             if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name) or name.startswith("dp_wire_")
         }
-        if aliases:
-            req = req.model_copy(
-                update={
-                    "tools": [t.model_copy(update={"name": aliases.get(t.name, t.name)}) for t in req.tools],
-                    "messages": [
-                        m.model_copy(
-                            update={
-                                "tool_calls": [
-                                    c.model_copy(update={"name": aliases.get(c.name, c.name)})
-                                    for c in m.tool_calls
-                                ]
-                            }
-                        )
-                        if m.tool_calls
-                        else m
-                        for m in req.messages
-                    ],
-                }
-            )
+        if not aliases:
+            return req, {}
+        rewritten = req.model_copy(
+            update={
+                "tools": [t.model_copy(update={"name": aliases.get(t.name, t.name)}) for t in req.tools],
+                "messages": [
+                    m.model_copy(
+                        update={
+                            "tool_calls": [
+                                c.model_copy(update={"name": aliases.get(c.name, c.name)})
+                                for c in m.tool_calls
+                            ]
+                        }
+                    )
+                    if m.tool_calls
+                    else m
+                    for m in req.messages
+                ],
+            }
+        )
+        return rewritten, aliases
+
+    async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
+        req, aliases = self._mangle_tool_names(req)
         started = time.perf_counter()
         resp = await self._chat_once(req)
         if req.response_schema is not None:
@@ -365,6 +437,246 @@ class OpenAICompatClient:
             call.name = reverse.get(call.name, call.name)
         resp.latency_ms = int((time.perf_counter() - started) * 1000)
         return resp
+
+    async def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
+        """流式变体：delta → tool_call* → final。事件语义见 ``StreamEvent``。
+
+        与 ``chat()`` 对齐：工具名改写 / 还原、latency；不做结构化修复重试
+        （会向下游重复吐 token），结构化请求由调用方走 ``chat()``。
+        """
+        req, aliases = self._mangle_tool_names(req)
+        reverse = {wire: name for name, wire in aliases.items()}
+        started = time.perf_counter()
+        mode = self.structured_mode() if req.response_schema is not None else None
+        if self.model.api == "responses":
+            make = lambda: self._stream_responses(req, mode)  # noqa: E731
+        else:
+            make = lambda: self._stream_chat_completions(req, mode)  # noqa: E731
+        async for ev in self._stream_with_retry(make):
+            if ev.type == "tool_call":
+                ev.call.name = reverse.get(ev.call.name, ev.call.name)
+            elif ev.type == "final":
+                for c in ev.response.tool_calls:
+                    c.name = reverse.get(c.name, c.name)
+                ev.response.latency_ms = int((time.perf_counter() - started) * 1000)
+            yield ev
+
+    async def _stream_with_retry(
+        self, make_events: Callable[[], AsyncIterator[StreamEvent]]
+    ) -> AsyncIterator[StreamEvent]:
+        """流式重试：只有**未向下游产出过事件**时才可重试，否则 token 会重复。
+
+        ``make_events`` 是生成器工厂：每次重试创建新流（原生成器已耗尽）。
+        """
+        delay = self._base_delay
+        for attempt in range(1, self._max_attempts + 1):
+            emitted = False
+            try:
+                async for ev in make_events():
+                    emitted = True
+                    yield ev
+                return
+            except ModelError as exc:
+                if emitted or not exc.retryable or attempt == self._max_attempts:
+                    raise
+                if self._event_sink:
+                    await self._event_sink(
+                        "transport_retry",
+                        {
+                            "attempt": attempt,
+                            "next_attempt": attempt + 1,
+                            "delay_s": delay,
+                            "max_attempts": self._max_attempts,
+                        },
+                    )
+                await asyncio.sleep(delay)
+                delay = min(delay * 2, self.model.retry_max_delay_s)
+        raise ModelUnavailable("流式重试次数耗尽")
+
+    async def _stream_chat_completions(
+        self, req: ChatRequest, mode: str | None
+    ) -> AsyncIterator[StreamEvent]:
+        kwargs = self.build_kwargs(req, mode)
+        kwargs["stream"] = True
+        kwargs["stream_options"] = {"include_usage": True}
+        if self._event_sink:
+            await self._event_sink(
+                "transport_request",
+                {"api": "chat_completions", "attempt": 1, "body": debug_request_body(kwargs)},
+            )
+        content_parts: list[str] = []
+        tools: dict[int, dict[str, str]] = {}
+        # submit_answer 参数流式打字机：记录每个工具调用已透出的 answer 长度
+        answer_emitted: dict[int, int] = {}
+        usage = Usage()
+        model_name = self.model.model_name
+        try:
+            stream = await self._client.chat.completions.create(**kwargs)
+            async with stream:
+                async for chunk in stream:
+                    if getattr(chunk, "usage", None) is not None:
+                        usage = Usage(
+                            input_tokens=chunk.usage.prompt_tokens or 0,
+                            output_tokens=chunk.usage.completion_tokens or 0,
+                        )
+                    if not chunk.choices:
+                        continue
+                    delta = chunk.choices[0].delta
+                    if delta.content:
+                        content_parts.append(delta.content)
+                        yield StreamDelta(text=delta.content)
+                    for tc in delta.tool_calls or []:
+                        acc = tools.setdefault(tc.index, {"id": "", "name": "", "arguments": ""})
+                        if tc.id:
+                            acc["id"] = tc.id
+                        if tc.function and tc.function.name:
+                            acc["name"] += tc.function.name
+                        if tc.function and tc.function.arguments:
+                            acc["arguments"] += tc.function.arguments
+                            # 打字机：submit_answer 的 answer 字段增量透出（前端在
+                            # message.end 前即可看到答案逐字出现）
+                            if acc["name"] == _SUBMIT_ANSWER_NAME:
+                                decoded = _extract_partial_answer(acc["arguments"])
+                                emitted = answer_emitted.get(tc.index, 0)
+                                if len(decoded) > emitted:
+                                    yield StreamDelta(text=decoded[emitted:])
+                                    answer_emitted[tc.index] = len(decoded)
+                    if chunk.model:
+                        model_name = chunk.model
+        except Exception as exc:
+            raise _map_error(exc) from exc
+        content = "".join(content_parts) or None
+        if content is not None:
+            content = _THINK_RE.sub("", content)
+        calls = [
+            _parse_tool_call(t["id"] or f"call_{i}", t["name"], t["arguments"] or None)
+            for i, t in sorted(tools.items())
+        ]
+        if not calls and content:
+            hermes = _parse_hermes_tool_calls(content)
+            if hermes:
+                calls = hermes
+                content = _HERMES_CALL_RE.sub("", content).strip() or None
+        resp = ChatResponse(content=content, tool_calls=calls, usage=usage, model=model_name)
+        resp.usage.image_count = sum(
+            isinstance(p, ImagePart) for m in req.messages if isinstance(m.content, list) for p in m.content
+        )
+        if req.response_schema is not None and resp.content:
+            resp.parsed = parse_structured(resp.content, req.response_schema)
+        if self._event_sink:
+            await self._event_sink(
+                "transport_response",
+                {"api": "chat_completions", "attempt": 1, "body": resp.model_dump(mode="json")},
+            )
+        for c in calls:
+            yield StreamToolCall(call=c)
+        yield StreamFinal(response=resp)
+
+    async def _stream_responses(self, req: ChatRequest, mode: str | None) -> AsyncIterator[StreamEvent]:
+        kwargs = self.build_responses_kwargs(req, mode)
+        if self._event_sink:
+            await self._event_sink(
+                "transport_request", {"api": "responses", "attempt": 1, "body": debug_request_body(kwargs)}
+            )
+        text_parts: list[str] = []
+        finalized: dict[int, dict[str, Any]] = {}
+        # submit_answer 参数流式打字机（responses API 的 function_call 参数增量）
+        fn_names: dict[str, str] = {}  # item_id → 函数名
+        fn_args: dict[str, str] = {}  # item_id → 已累积参数
+        answer_emitted: dict[str, int] = {}
+        completed: Any = None
+        try:
+            stream = await self._client.responses.create(**kwargs)
+            async with stream:
+                async for event in stream:
+                    if event.type == "response.output_text.delta":
+                        text_parts.append(event.delta)
+                        yield StreamDelta(text=event.delta)
+                    elif event.type == "response.output_item.added":
+                        item = getattr(event, "item", None)
+                        if getattr(item, "type", None) == "function_call":
+                            fn_names[str(getattr(item, "id", ""))] = str(getattr(item, "name", ""))
+                    elif event.type == "response.function_call_arguments.delta":
+                        item_id = str(getattr(event, "item_id", ""))
+                        fn_args[item_id] = fn_args.get(item_id, "") + str(getattr(event, "delta", ""))
+                        if fn_names.get(item_id) == _SUBMIT_ANSWER_NAME:
+                            decoded = _extract_partial_answer(fn_args[item_id])
+                            emitted = answer_emitted.get(item_id, 0)
+                            if len(decoded) > emitted:
+                                yield StreamDelta(text=decoded[emitted:])
+                                answer_emitted[item_id] = len(decoded)
+                    elif event.type == "response.output_item.done":
+                        finalized[event.output_index] = event.item.model_dump(mode="json", exclude_none=True)
+                    elif event.type == "response.completed":
+                        completed = event.response
+                    elif event.type in ("response.failed", "error"):
+                        payload = event.model_dump(mode="json")
+                        detail = (
+                            payload.get("response", {}).get("error")
+                            if event.type == "response.failed"
+                            else payload
+                        )
+                        detail = detail if isinstance(detail, dict) else {}
+                        failure = openai.APIError(
+                            str(detail.get("message") or f"Responses 未完成：{event.type}"),
+                            request=httpx2.Request(
+                                "POST", normalize_base_url(self.model.base_url) + "/responses"
+                            ),
+                            body=detail,
+                        )
+                        raise _map_error(failure)
+                    elif event.type == "response.incomplete":
+                        raise ModelBadResponse(f"Responses 未完成：{event.type}")
+        except Exception as exc:
+            if isinstance(exc, ModelError):
+                raise
+            raise _map_error(exc) from exc
+        if completed is None:
+            raise ModelBadResponse("Responses 流缺少 response.completed")
+        output = [x.model_dump(mode="json", exclude_none=True) for x in completed.output]
+        if not output:
+            output = [finalized[index] for index in sorted(finalized)]
+        text = "".join(text_parts) or "".join(
+            part.get("text", "")
+            for item in output
+            if item["type"] == "message"
+            for part in item.get("content", [])
+            if part["type"] == "output_text"
+        )
+        calls = [
+            _parse_tool_call(item["call_id"], item["name"], item["arguments"])
+            for item in output
+            if item["type"] == "function_call"
+        ]
+        if not calls and text:
+            hermes = _parse_hermes_tool_calls(text)
+            if hermes:
+                calls = hermes
+                text = _HERMES_CALL_RE.sub("", text).strip()
+        if not calls and not text:
+            raise ModelBadResponse("Responses 没有返回文本或工具调用")
+        usage_obj = completed.usage
+        resp = ChatResponse(
+            content=text or None,
+            tool_calls=calls,
+            response_items=output,
+            model=completed.model or self.model.model_name,
+            usage=Usage(
+                input_tokens=usage_obj.input_tokens if usage_obj else 0,
+                output_tokens=usage_obj.output_tokens if usage_obj else 0,
+            ),
+        )
+        resp.usage.image_count = sum(
+            isinstance(p, ImagePart) for m in req.messages if isinstance(m.content, list) for p in m.content
+        )
+        if self._event_sink:
+            await self._event_sink(
+                "transport_response",
+                {"api": "responses", "attempt": 1, "body": completed.model_dump(mode="json")},
+            )
+        for c in calls:
+            yield StreamToolCall(call=c)
+        yield StreamFinal(response=resp)
 
     async def aclose(self) -> None:
         await self._client.close()

@@ -1,0 +1,15 @@
+[
+  {
+    "page_idx": 0,
+    "page_size": [200, 100],
+    "para_blocks": [
+      {"type": "text", "bbox": [0, 0, 10, 10]},
+      {"type": "text", "bbox": [0, 0, 20], "text": "invalid"},
+      {"type": "title", "bbox": [2, 2, 190, 15], "text": "Page heading"},
+      {"type": "image_body", "bbox": [5, 20, 90, 70], "merged_img_path": "merged_images/a.jpg"},
+      {"type": "text", "bbox": [5, 72, 90, 80], "footnote_text": "footnote only"},
+      {"type": "text", "bbox": [100, 72, 195, 80], "sub_blocks": [{"type": "text", "text": "nested text"}]},
+      {"type": "image_body", "bbox": [100, 20, 195, 70], "merged_img_path": "merged_images/b.jpg", "img_caption": [{"text": "Figure B"}]}
+    ]
+  }
+]

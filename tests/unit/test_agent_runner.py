@@ -370,6 +370,7 @@ async def test_http_run_endpoint_and_run_record(tmp_path: Path) -> None:
                     "collaborator",
                     "viewer",
                     "doc_qa",
+                    "explorer",  # 宿主注入的探索子 agent（Services.runner() 合并）
                 }
 
                 response = await client.post(
@@ -524,20 +525,27 @@ async def test_definition_with_unregistered_tool_raises(tmp_path: Path) -> None:
     services = Services.from_settings(_settings(tmp_path))
     await services.db.create_all()
     try:
-        await services.runner()
-        from drugpaper.agent.runner import DEFAULT_AGENTS, AgentDefinition
+        base = await services.runner()
+        from drugpaper.agent.runner import AgentDefinition, AgentRunner
 
-        DEFAULT_AGENTS["broken"] = AgentDefinition(
-            name="broken",
-            description="引用未注册工具的 Agent",
-            system_prompt="x",
-            tools=["no_such_tool"],
+        # AgentRunner 构造时快照合并注入定义（不再运行中改全局字典）：
+        # 引用未注册必选工具 → run 装配时显式抛错（显式失败语义）。
+        broken_runner = AgentRunner(
+            services,
+            base.bundle,
+            tracer=base.tracer,
+            checkpointer=base.checkpointer,
+            model=base.model,
+            agents={
+                "broken": AgentDefinition(
+                    name="broken",
+                    description="引用未注册工具的 Agent",
+                    system_prompt="x",
+                    tools=["no_such_tool"],
+                )
+            },
         )
-        try:
-            runner = await services.runner()
-            with pytest.raises(KeyError, match="no_such_tool"):
-                await runner.run("broken", "hi")
-        finally:
-            del DEFAULT_AGENTS["broken"]
+        with pytest.raises(KeyError, match="no_such_tool"):
+            await broken_runner.run("broken", "hi")
     finally:
         await services.aclose()

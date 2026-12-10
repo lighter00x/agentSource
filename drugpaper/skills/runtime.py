@@ -6,7 +6,7 @@ import asyncio
 import hashlib
 import json
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -17,7 +17,14 @@ from sqlalchemy.exc import IntegrityError
 from drugpaper.domain.artifacts import Artifact
 from drugpaper.domain.ids import new_id
 from drugpaper.domain.work_units import work_unit_key
-from drugpaper.gateway.base import ChatRequest, ChatResponse, ModelClient, SchemaViolation
+from drugpaper.gateway.base import (
+    ChatRequest,
+    ChatResponse,
+    ModelClient,
+    SchemaViolation,
+    StreamEvent,
+    StreamFinal,
+)
 from drugpaper.persistence.db import Database
 from drugpaper.persistence.models import RunRow, utcnow
 from drugpaper.persistence.repos import artifacts as repo
@@ -40,6 +47,24 @@ class SkillOutcome:
 class BudgetedModel:
     def __init__(self, model: ModelClient, skill: LoadedSkill, budget: SkillBudget) -> None:
         self.model, self.skill, self.budget = model, skill, budget
+
+    async def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
+        """流式变体：预算约束与 chat() 完全一致（任务白名单、次数、max_tokens 封顶）。"""
+        manifest = self.skill.manifest
+        assert manifest is not None
+        if task not in manifest.model_tasks.values():
+            raise PermissionError(f"Skill 未声明模型任务：{task}")
+        if self.budget.model_calls >= self.budget.max_model_calls:
+            raise ValueError("max_model_calls budget exhausted")
+        self.budget.model_calls += 1
+        if manifest.budgets.max_tokens:
+            req = req.model_copy(update={"max_tokens": min(req.max_tokens, manifest.budgets.max_tokens)})
+        stream = getattr(self.model, "chat_stream", None)
+        if stream is None:  # 内部模型不支持流式：退化为 chat() + 单个 final
+            yield StreamFinal(response=await self.model.chat(req, task=task))
+            return
+        async for ev in stream(req, task=task):
+            yield ev
 
     async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
         manifest = self.skill.manifest

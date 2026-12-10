@@ -108,17 +108,27 @@ class SkillServices:
 async def bootstrap(services: Services) -> SkillServices:
     # 会话协作与内置工具是框架级能力；具体 Agent 仍需通过 toolset/disclosure 显式开放。
     from drugpaper.collaboration.tools import collaboration_tools
+    from drugpaper.documents.explorer import explore_document_tool
     from drugpaper.documents.tools import document_tools
+    from drugpaper.tools.crop import crop_image_regions_tool
     from drugpaper.tools.images import load_image_tool
     from drugpaper.tools.mineru import MineruTimeouts, mineru_parse_tool
+    from drugpaper.tools.mol_detect import molecule_detect_tool
+    from drugpaper.tools.mol_recognize import molecule_recognize_tool
 
     tools = ToolRegistry(
         [
             *builtin_tools(),
             *collaboration_tools(services.collaboration()),
             load_image_tool(services.store_for),
-            # 宿主业务工具：文档检索 / 看图，由 doc_qa 通过 scope_tools 声明开放。
+            # 图像区域裁剪（纯本地计算）：检测框 → 子图，衔接 detect_molecules 与
+            # recognize_molecules 的分子链路。
+            crop_image_regions_tool(services.store_for),
+            # 宿主业务工具：文档检索 / 看图 / 探索触发，由 Agent 通过 tools / scope_tools
+            # 声明开放。explore_document 的 runner 经惰性 provider（方法引用）注入，
+            # 执行时再 resolve——绕开「注册工具需要 runner、runner 装配依赖工具」的构造环。
             *document_tools(services.db, services.store_for),
+            explore_document_tool(services.db, services.runner),
         ]
     )
     # 远程文档解析是可选的外部依赖：未配置地址时不注册，引用它的 Skill 会显式失败。
@@ -136,6 +146,29 @@ async def bootstrap(services: Services) -> SkillServices:
                     status=s.mineru_status_timeout_s,
                     result=s.mineru_result_timeout_s,
                 ),
+            )
+        )
+    # 远程分子检测同为可选外部依赖：未配置地址时不注册，引用它的调用方（Skill / Agent
+    # 定义）会显式失败。工具输入是 blob_ref，与 lookup_figure 的返回直接衔接。
+    if services.settings.yolo_base_url:
+        s = services.settings
+        tools.register(
+            molecule_detect_tool(
+                services.store_for,
+                s.yolo_base_url,
+                api_key=s.yolo_api_key or None,
+                timeout_s=s.yolo_timeout_s,
+            )
+        )
+    # 远程分子识别（E-SMILES / Markush）同为可选外部依赖：未配置地址时不注册。
+    # 输入是 blob_ref 列表，与 detect_molecules / lookup_figure 的产物直接衔接。
+    if services.settings.molparser_base_url:
+        s = services.settings
+        tools.register(
+            molecule_recognize_tool(
+                services.store_for,
+                s.molparser_base_url,
+                timeout_s=s.molparser_timeout_s,
             )
         )
     router = TaskRouter.from_file(services.settings.models_config_path)

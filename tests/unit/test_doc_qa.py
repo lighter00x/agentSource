@@ -120,3 +120,67 @@ async def test_search_document_returns_segments(tmp_path: Path) -> None:
         assert "SAR analysis showed activity" in result.data["segments"][0]["content"]
     finally:
         await services.aclose()
+
+
+async def _seed_parsed_md(services: Services, markdown: str) -> str:
+    """登记已解析文档（merged.md 内容自定义），返回 doc_id。"""
+    doc_row, _ = await services.documents().upload(PDF, "paper.pdf", user_id="default")
+    blob_ref = await services.store_for("default").put(markdown.encode(), "text/markdown")
+    async with services.db.session("default") as s:
+        doc = await s.get(type(doc_row), doc_row.id)
+        doc.status = "parsed"
+        doc.parse_result = {
+            "files": [{"path": "auto_merged.md", "blob_ref": blob_ref, "content_type": "text/markdown"}]
+        }
+    return doc_row.id
+
+
+async def test_search_document_stemming_matches_variants(tmp_path: Path) -> None:
+    """词干归一：modulator ↔ modulation、clinical ↔ clinically 互认（停用词不入打分）。"""
+    services = Services.from_settings(_settings(tmp_path))
+    await services.db.create_all()
+    try:
+        md = (
+            "# Results\n\nThe compound is a positive allosteric modulator tested in clinical trials.\n\n"
+            "## References\n\nCohen, M. P.; Watson, B. M.; Tupper, D."
+        )
+        doc_id = await _seed_parsed_md(services, md)
+        bundle = await services.skills()
+        ctx = ToolContext(run_id="r", trace_id="t", scope_id=doc_id)
+        result = await bundle.tools.invoke(
+            ctx,
+            ToolCall(id="c", name="search_document", arguments={"query": "modulation clinically of the"}),
+            allowed={"search_document"},
+        )
+        assert result.ok is True
+        segs = result.data["segments"]
+        assert segs and "allosteric modulator" in segs[0]["content"]  # 变体命中正文段
+    finally:
+        await services.aclose()
+
+
+async def test_search_document_downweights_references(tmp_path: Path) -> None:
+    """REFERENCES 段降权：正文段与人名堆同词命中时正文段排前。"""
+    services = Services.from_settings(_settings(tmp_path))
+    await services.db.create_all()
+    try:
+        md = (
+            "# Results\n\nDopamine receptor modulator improves activity in vivo.\n\n"
+            "# References\n\nWatson, D.; Cohen, M. Dopamine receptor modulator. J. Med. Chem. 2020."
+        )
+        doc_id = await _seed_parsed_md(services, md)
+        bundle = await services.skills()
+        ctx = ToolContext(run_id="r", trace_id="t", scope_id=doc_id)
+        result = await bundle.tools.invoke(
+            ctx,
+            ToolCall(id="c", name="search_document", arguments={"query": "dopamine receptor modulator"}),
+            allowed={"search_document"},
+        )
+        assert result.ok is True
+        segs = result.data["segments"]
+        assert segs[0]["heading_path"] == ["Results"]  # 正文段排前
+        assert segs[0]["score"] == 3.0  # 全权重命中 3 词
+        assert any(s["heading_path"] == ["References"] for s in segs)  # 降权段仍可见
+        assert all(s["score"] <= 0.6 for s in segs if s["heading_path"] == ["References"])  # 3×0.2
+    finally:
+        await services.aclose()

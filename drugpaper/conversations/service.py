@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import and_, case, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -69,7 +70,10 @@ def workspace_dict(
             "status": document.status,
             "index_status": document.index_status,
             "index_error": document.index_error,
+            "parse_error": document.parse_error,
             "page_count": document.page_count,
+            "molecular_status": document.molecular_status,
+            "molecular_error": document.molecular_error,
         }
     return out
 
@@ -90,6 +94,7 @@ def message_dict(row: MessageRow) -> dict[str, Any]:
         "role": row.role,
         "content": row.content,
         "image_blob_refs": row.image_blob_refs,
+        "text_contexts": row.text_contexts,
         "citations": row.citations,
         "run_id": row.run_id,
         "status": row.status,
@@ -410,24 +415,79 @@ class ConversationService:
 
     # -------------------------------------------------------------- 消息
 
+    async def list_conversations(self, *, user_id: str, limit: int = 200) -> list[ConversationRow]:
+        """当前用户全部会话，按 updated_at 降序。前端自行按 workspace_id 分组。"""
+        async with self.db.session(user_id) as s:
+            rows = (
+                (
+                    await s.execute(
+                        select(ConversationRow)
+                        .where(ConversationRow.user_id == user_id)
+                        .order_by(ConversationRow.updated_at.desc())
+                        .limit(max(1, min(limit, 500)))
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            return list(rows)
+
     async def list_messages(
         self, conversation_id: str, *, user_id: str, before: str | None = None, limit: int = 50
     ) -> list[MessageRow]:
+        """返回**最新** limit 条消息，按时间升序返回（旧→新）。
+
+        ``before`` 为向上翻页游标：取该消息之前的最近 limit 条。
+        消息顺序以 created_at、role、id 组成的稳定键为准，不依赖 ULID 随机位。
+        """
         limit = max(1, min(limit, 200))
         async with self.db.session(user_id) as s:
             await self._conversation(s, conversation_id, user_id)
+            role_order = case((MessageRow.role == "user", 0), else_=1)
             stmt = (
                 select(MessageRow)
                 .where(MessageRow.conversation_id == conversation_id, MessageRow.user_id == user_id)
-                .order_by(MessageRow.created_at.asc())
+                .order_by(MessageRow.created_at.desc(), role_order.desc(), MessageRow.id.desc())
             )
             if before is not None:
-                stmt = stmt.where(MessageRow.id < before)
-            rows = (await s.execute(stmt.limit(limit))).scalars().all()
-            return list(rows)
+                cursor = (
+                    await s.execute(
+                        select(MessageRow).where(
+                            MessageRow.id == before,
+                            MessageRow.conversation_id == conversation_id,
+                            MessageRow.user_id == user_id,
+                        )
+                    )
+                ).scalar_one_or_none()
+                if cursor is None:
+                    raise ConversationError("INVALID_MESSAGE_CURSOR", "消息分页游标无效", status=400)
+                cursor_role_order = 0 if cursor.role == "user" else 1
+                stmt = stmt.where(
+                    or_(
+                        MessageRow.created_at < cursor.created_at,
+                        and_(
+                            MessageRow.created_at == cursor.created_at,
+                            role_order < cursor_role_order,
+                        ),
+                        and_(
+                            MessageRow.created_at == cursor.created_at,
+                            role_order == cursor_role_order,
+                            MessageRow.id < cursor.id,
+                        ),
+                    )
+                )
+            rows = list((await s.execute(stmt.limit(limit))).scalars().all())
+            rows.reverse()  # 数据库倒序取窗口，响应恢复为旧→新。
+            return rows
 
     async def begin_turn(
-        self, conversation_id: str, content: str, *, user_id: str, image_blob_refs: list[str] | None = None
+        self,
+        conversation_id: str,
+        content: str,
+        *,
+        user_id: str,
+        image_blob_refs: list[str] | None = None,
+        text_contexts: list[dict[str, Any]] | None = None,
     ) -> tuple[MessageRow, MessageRow]:
         """落库 user 消息与 assistant 占位消息（status=pending，in_progress=True）。
 
@@ -436,6 +496,7 @@ class ConversationService:
         """
         async with self.db.session(user_id) as s:
             conv = await self._conversation(s, conversation_id, user_id)
+            user_created_at = utcnow()
             user_msg = MessageRow(
                 id=new_id("msg"),
                 user_id=user_id,
@@ -443,7 +504,9 @@ class ConversationService:
                 role="user",
                 content=content,
                 image_blob_refs=list(image_blob_refs or []),
+                text_contexts=list(text_contexts or []),
                 status=STATUS_COMPLETE,
+                created_at=user_created_at,
             )
             assistant_msg = MessageRow(
                 id=new_id("msg"),
@@ -453,6 +516,7 @@ class ConversationService:
                 content="",
                 status=STATUS_PENDING,
                 in_progress=True,
+                created_at=user_created_at + timedelta(microseconds=1),
             )
             s.add(user_msg)
             s.add(assistant_msg)
@@ -512,6 +576,33 @@ class ConversationService:
                 row.error = None
             row.in_progress = False
             return row
+
+    async def cancel_turn(self, conversation_id: str, *, user_id: str) -> bool:
+        """把该会话进行中的 assistant 消息直接置 cancelled。
+
+        进程内没有运行任务时（重启后悬挂 / 非流式运行）的数据库层兜底。
+        """
+        async with self.db.session(user_id) as s:
+            await self._conversation(s, conversation_id, user_id)
+            row = (
+                (
+                    await s.execute(
+                        select(MessageRow).where(
+                            MessageRow.conversation_id == conversation_id,
+                            MessageRow.user_id == user_id,
+                            MessageRow.in_progress.is_(True),
+                        )
+                    )
+                )
+                .scalars()
+                .first()
+            )
+            if row is None:
+                return False
+            row.status = STATUS_CANCELLED
+            row.error = "用户取消"
+            row.in_progress = False
+            return True
 
     async def mark_stale_turns_cancelled(self) -> None:
         """进程重启后把停留在 pending 的 assistant 消息标为 cancelled（不再挂在进行中）。

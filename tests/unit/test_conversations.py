@@ -5,14 +5,16 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import select
 
 from drugpaper.config.settings import Settings
 from drugpaper.conversations.service import ConversationError
-from drugpaper.gateway.base import ChatRequest, ChatResponse, ToolCall, Usage
+from drugpaper.gateway.base import ChatRequest, ChatResponse, TextPart, ToolCall, Usage
 from drugpaper.persistence.models import ConversationRow, MessageRow, WorkspaceRow
 from drugpaper.services import Services
 
@@ -96,6 +98,9 @@ async def test_workspace_creation_and_upgrade(tmp_path: Path) -> None:
         assert detail["document"]["filename"] == "paper.pdf"
         assert detail["conversation_count"] == 1
         assert detail["conversations"][0]["id"] == conv.id
+        # 文档摘要含分子流水线状态（DocumentCard 徽标 / 重跑入口的数据源）
+        assert detail["document"]["molecular_status"] == "none"
+        assert detail["document"]["molecular_error"] is None
     finally:
         await services.aclose()
 
@@ -191,6 +196,54 @@ async def test_messages_lifecycle_and_in_progress_mutex(tmp_path: Path) -> None:
 
         msgs = await services.conversations().list_messages(conv.id, user_id="default")
         assert len(msgs) == 4
+    finally:
+        await services.aclose()
+
+
+async def test_message_history_uses_creation_order_within_same_ulid_millisecond(tmp_path: Path) -> None:
+    services = Services.from_settings(_settings(tmp_path))
+    await services.db.create_all()
+    try:
+        conv = await services.conversations().create_conversation(workspace_id=None, user_id="default")
+        created = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
+        async with services.db.session("default") as session:
+            # IDs sort in the opposite order from the actual turn. This can happen
+            # when ULIDs share a millisecond because their random bits are not monotonic.
+            session.add_all(
+                [
+                    MessageRow(
+                        id="msg_A_assistant",
+                        user_id="default",
+                        conversation_id=conv.id,
+                        role="assistant",
+                        content="reply",
+                        status="complete",
+                        created_at=created + timedelta(microseconds=1),
+                    ),
+                    MessageRow(
+                        id="msg_Z_user",
+                        user_id="default",
+                        conversation_id=conv.id,
+                        role="user",
+                        content="question",
+                        status="complete",
+                        created_at=created,
+                    ),
+                ]
+            )
+
+        rows = await services.conversations().list_messages(conv.id, user_id="default")
+        assert [(row.role, row.content) for row in rows] == [
+            ("user", "question"),
+            ("assistant", "reply"),
+        ]
+
+        latest = await services.conversations().list_messages(conv.id, user_id="default", limit=1)
+        assert [(row.role, row.content) for row in latest] == [("assistant", "reply")]
+        earlier = await services.conversations().list_messages(
+            conv.id, user_id="default", before=latest[0].id, limit=1
+        )
+        assert [(row.role, row.content) for row in earlier] == [("user", "question")]
     finally:
         await services.aclose()
 
@@ -409,5 +462,175 @@ async def test_delete_conversation_removes_checkpoint_keeps_workspace(tmp_path: 
         got = await services.conversations().get_workspace(ws.id, user_id="default")
         assert got["document"]["id"] == doc_id
         assert await services.documents().get(doc_id, user_id="default")
+    finally:
+        await services.aclose()
+
+
+# ---------------------------------------------------------------- context_note 注入
+
+
+class NoteRecordingModel(EchoModel):
+    """记录每轮请求里的全部 user 消息文本（含多模态 TextPart 的拼接视图）。"""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.user_texts: list[str] = []
+
+    async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
+        for m in req.messages:
+            if m.role != "user":
+                continue
+            # 多模态消息 content 是 ContentPart 列表：拼接全部 TextPart 文本；
+            # 纯文本消息 content 是 str。
+            content = m.content
+            if isinstance(content, list):
+                self.user_texts.append("".join(p.text for p in content if isinstance(p, TextPart)))
+            else:
+                self.user_texts.append(str(content))
+        return await super().chat(req, task=task)
+
+
+async def _send_with_note(
+    http: Any, conv_id: str, content: str, note: str | None, *, images: list[str] | None = None
+) -> Any:
+    payload: dict[str, Any] = {"content": content}
+    if note is not None:
+        payload["context_note"] = note
+    if images:
+        payload["image_blob_refs"] = images
+    return await http.post(f"/api/v1/conversations/{conv_id}/messages", json=payload)
+
+
+async def test_context_note_injected_into_model_input_only(tmp_path: Path) -> None:
+    """带 context_note 发消息：模型收到拼接文本；messages 表落库 content = 用户原文。"""
+    import httpx2
+
+    from drugpaper.api.app import create_app
+
+    services = Services.from_settings(_settings(tmp_path))
+    model = NoteRecordingModel()
+    services.model_override = model
+    await services.db.create_all()
+    try:
+        app = create_app(services=services)
+        async with (
+            app.router.lifespan_context(app),
+            httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as http,
+        ):
+            conv = (await http.post("/api/v1/conversations", json={})).json()
+            note = "图中红色方框，编号为0的分子，smiles为CCO"
+            r = await _send_with_note(http, conv["id"], "对比图中分子", note)
+            assert r.status_code == 201, r.text
+
+            # 模型收到的 user 文本 = content + "\n\n" + note
+            assert model.user_texts[-1] == f"对比图中分子\n\n{note}"
+            # 落库的 user 消息保持原文（不含注入）
+            msgs = (await http.get(f"/api/v1/conversations/{conv['id']}/messages")).json()["messages"]
+            user_msgs = [m for m in msgs if m["role"] == "user"]
+            assert user_msgs[-1]["content"] == "对比图中分子"
+    finally:
+        await services.aclose()
+
+
+async def test_context_note_with_images_combined(tmp_path: Path) -> None:
+    """带图 + context_note：TextPart 为拼接文本，ImagePart 原样透传。"""
+    import httpx2
+
+    from drugpaper.api.app import create_app
+
+    services = Services.from_settings(_settings(tmp_path))
+    model = NoteRecordingModel()
+    services.model_override = model
+    await services.db.create_all()
+    try:
+        app = create_app(services=services)
+        async with (
+            app.router.lifespan_context(app),
+            httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as http,
+        ):
+            conv = (await http.post("/api/v1/conversations", json={})).json()
+            # 上传一张真实图片 blob（嗅探为 image/jpeg）
+            jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 64
+            up = await http.post("/api/v1/blobs", content=jpeg, headers={"content-type": "image/jpeg"})
+            assert up.status_code == 201, up.text
+            ref = up.json()["blob_ref"]
+
+            note = "编号为0的分子，smiles为CCO"
+            r = await _send_with_note(http, conv["id"], "看图", note, images=[ref])
+            assert r.status_code == 201, r.text
+            # 拼接文本含 note；图片经 ImagePart 进入（文本里不含 blob_ref）
+            assert model.user_texts[-1] == f"看图\n\n{note}"
+    finally:
+        await services.aclose()
+
+
+async def test_without_context_note_unchanged(tmp_path: Path) -> None:
+    """不带 context_note：行为与现状完全一致（回归）。"""
+    import httpx2
+
+    from drugpaper.api.app import create_app
+
+    services = Services.from_settings(_settings(tmp_path))
+    model = NoteRecordingModel()
+    services.model_override = model
+    await services.db.create_all()
+    try:
+        app = create_app(services=services)
+        async with (
+            app.router.lifespan_context(app),
+            httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as http,
+        ):
+            conv = (await http.post("/api/v1/conversations", json={})).json()
+            r = await _send_with_note(http, conv["id"], "plain", None)
+            assert r.status_code == 201, r.text
+            assert model.user_texts[-1] == "plain"
+    finally:
+        await services.aclose()
+
+
+async def test_context_note_too_long_rejected(tmp_path: Path) -> None:
+    """超长 context_note（>8000）→ 422。"""
+    import httpx2
+
+    from drugpaper.api.app import create_app
+
+    services = Services.from_settings(_settings(tmp_path))
+    services.model_override = EchoModel()
+    await services.db.create_all()
+    try:
+        app = create_app(services=services)
+        async with (
+            app.router.lifespan_context(app),
+            httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as http,
+        ):
+            conv = (await http.post("/api/v1/conversations", json={})).json()
+            r = await _send_with_note(http, conv["id"], "hi", "x" * 8001)
+            assert r.status_code == 422
+    finally:
+        await services.aclose()
+
+
+async def test_context_note_accumulates_in_checkpoint_history(tmp_path: Path) -> None:
+    """第二轮请求的历史含第一轮注入文本（thread_id 复用，多轮累积）。"""
+    import httpx2
+
+    from drugpaper.api.app import create_app
+
+    services = Services.from_settings(_settings(tmp_path))
+    model = NoteRecordingModel()
+    services.model_override = model
+    await services.db.create_all()
+    try:
+        app = create_app(services=services)
+        async with (
+            app.router.lifespan_context(app),
+            httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://t") as http,
+        ):
+            conv = (await http.post("/api/v1/conversations", json={})).json()
+            await _send_with_note(http, conv["id"], "first", "note-1")
+            await _send_with_note(http, conv["id"], "second", None)
+            # 第二轮请求里应能看到第一轮的注入文本（历史累积）
+            assert any("first\n\nnote-1" in t for t in model.user_texts)
+            assert model.user_texts[-1] == "second"
     finally:
         await services.aclose()
