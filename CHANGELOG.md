@@ -1,3 +1,623 @@
+## [Unreleased] - 2026-12-10 · JSON Patch 工具设计
+
+### 文档
+
+- 新增 `docs/design/json-patch-tool.md`：基于开源python-json-patch与RFC 6902/6901，设计局部读取、补丁提交、文件CAS/原子保存、Blob新版本、权限隔离及验收规范。当前为设计，尚未注册或开放JSON写工具。
+
+### 验证
+
+- 核对当前环境jsonpatch 1.33；内存验证六种标准操作、转义路径和失败后输入不变。确认test的布尔/数字比较兼容性问题，列为适配层必须修正的边界；未改动源JSON或安装依赖。
+
+## [Unreleased] - 2026-12-10 · Agent 工作流程说明书
+
+### 文档
+
+- 新增 `docs/agent-workflow-guide.md`，记录主子Agent工作线路、图像与文本上下文、追问交接、工具权限与参数、Skill目录及激活、分子复用/重做、持久化/恢复和已知边界；补充README及前后端代码地图入口。
+
+### 验证
+
+- 已对照当前Agent定义、工具注册与参数Schema、Skill Manifest核对；说明书本地链接、代码围栏、行尾空白及git diff --check通过。本次仅修改文档，未重复运行代码测试。
+
+## [Unreleased] - 2026-12-10 · 文本块加入会话上下文与补充探索
+
+### 新增
+
+- 文本块详情提供“添加到会话上下文”；跨页/跨栏空块使用已匹配的完整合并文本，同时保留点击位置与文本起始位置。同一合并段落按文档、layout版本和来源块去重，可移除，失败/取消保留，发送成功清空。
+- `POST /conversations/{id}/messages` 新增可选 `text_contexts`，包含完整文本快照、文档/layout版本及点击/来源位置；支持非流式和SSE。最多16段，总计32000字符，超限/空白/文档不符明确拒绝；不将文本冒充图片引用。
+- Alembic `0005_text_contexts` 为 messages 增加JSON/JSONB列，旧消息默认空数组。聊天记录可展开查看文本与来源，刷新后仍保留，用户正文不变；输入快照按用户资料处理，不授予可信指令或引用资格。
+
+### 变更
+
+- doc_qa 优先理解选中文本与追问指代，按需读取工具核对来源；信息不足时交接文本摘要、来源引用、页码和具体缺口到现有探索子Agent，汇总真实工具证据作答。通用Runtime和源layout字段不变。
+
+### 验证
+
+- ruff格式/静态检查、严格mypy、前端build、test:layout通过。完整pytest：348 passed、1 skipped（未设置TEST_DATABASE_URL）；额外在独立临时PostgreSQL库执行集成测试：2 passed，涵盖迁移/checkpointer、JSONB快照持久化与用户隔离，测试库已删除。
+- SQLite增量迁移验证旧消息保留并获得空附件列表；假模型API验证SSE/非流式、主子任务交接、追问、文档隔离与输入预算。
+- 经用户授权真实Chromium选取第12页区域0的3556字符合并段落（来源第11页区域6），去重、发送、刷新及展开全文通过。首轮主Agent解释选文；刷新后追问实际派发子Agent，检索并读取多个区域补充证据，主Agent引用汇总，浏览器无运行异常。
+- 线上PostgreSQL已迁移并重新加载后端；测试会话 `conv_01M9DVYDF69PHK9CGTQ9ME079Q`，记录与截图 `/tmp/text-context-live-0shnvtsd/`。
+
+## [Unreleased] - 2026-12-10 · 空文本区域展示完整合并段落
+
+### 修复
+
+- 点击跨页或同页合并后留下的空 `text` 区域时，前端按该 bbox 从原稿提取文字，与同页前序及前一页已有合并文本比较；至少两个不重叠24字符锚点、覆盖40%、且候选唯一时，展示来源块的完整文本并标明起始页/区域。源 layout.json、区域编号与权威数据不变。
+- 完整文本可复制；加载、无可靠匹配、原稿缺失或读取失败有明确提示。切块/切文档/关闭后丢弃旧请求，避免内容串入；保留普通非空块及图表行为。
+
+### 文档
+
+- 同步 README、前后端代码地图和区域探索设计；该功能是前端按需解析，不增加源字段、不重做OCR、不修改后端检索引用。
+
+### 验证
+
+- Node契约检查与前端构建通过；真实论文抽取样例覆盖跨页/同页匹配、歧义/短片段/无关文本拒绝、坐标映射及源数据不变。
+- 真实Chromium逐一检查示例全部16个空正文区域均成功关联，完整渲染与来源块一致、复制正确；包括第13页含LaTeX格式差异的续接段。重点样例：第2页区域0→第1页区域13（597字符）、第12页区域0→第11页区域6（3556字符）、第1页区域9→区域7（1252字符）、第14页区域0→第13页区域13（1306字符），渲染完整内容与来源块一致，复制正确；快速切换无旧响应覆盖，无浏览器运行异常。
+
+- ruff format --check、ruff check、严格mypy、git diff --check通过；完整pytest：344 passed、1 skipped（TEST_DATABASE_URL未设置），47.67秒。浏览器截图及报告：`/tmp/merged-text-ui-ya7_cmxy/`。
+
+## [Unreleased] - 2026-12-09 · 上下文提示语通用化
+
+### 变更
+
+- 区域详情提示改为“将所选内容加入会话上下文，即可围绕相关内容提问或继续讨论。”，适用于文本、图像及表格，去除特定分子示例与内部引用说明。
+
+## [Unreleased] - 2026-12-09 · 已有分子识别复用与按需重做
+
+### 修复
+
+- 主 Agent、explorer 及选块工具说明明确允许直接使用已有同图同版本识别结果，简要注明来源，避免将未重新识别当作拒绝使用结构的理由。用户要求不重做时仍遵守；已有选图锚点不必重复页面概览。
+- explorer 开放已注册的 `crop_image_regions`，补齐缺失结果或用户明确要求重做时的检测→裁剪→识别工具链。新检测使用原图，按 bbox 对齐旧框号，工具缺失/失败明确报告；按需结果不自动覆盖文档权威 JSON。
+
+### 文档
+
+- 同步前后端代码地图，区分已有结果复用、按需重做与持久化界面结果。
+
+### 验证
+
+- 用户修复检测服务后再次真实复测：同一会话新增运行 `run_01M9CS0KPN3EDKJHQMGYHCWE5P`，子 Agent 对原图实际执行 detect_molecules→crop_image_regions→recognize_molecules，三步均成功；检出2框，按右侧 bbox 对应原框1，裁剪328×167 PNG。最终新SMILES与已有值一致，权威分子JSON未改变。此前检测连接失败的阻塞已解除；本轮未修改实现代码。
+
+- ruff 格式/静态检查、严格 mypy、git diff --check 通过。沙箱内测试无进展后中止，在沙箱外运行完整 pytest：344 passed、1 skipped（未配置 TEST_DATABASE_URL），44.69 秒。
+- 嵌套 explorer 运行测试确认裁剪工具实际开放，并保留远程分子服务未配置时的条件工具语义。
+- 经用户授权后重启线上后端（PID 3407358），接口健康检查通过；真实前端代理测试会话 `conv_01M9CK9BWP8ACP9NJC62FY486F` 保留4轮记录：默认直接复用；明确重做时派发子 Agent，检测服务连接失败且如实报告；明确要求子 Agent 复用时仅调用 inspect_layout_block 读取已有标注图/结构；保留旧 bbox 时实际 crop_image_regions→recognize_molecules 成功，生成328×167 PNG，最终回答的 SMILES 与旧值一致。首轮虽要求探索助手，模型直接作答，未派发子任务；复用功能通过，显式派发并非每轮保证。
+- 完整重新检测链路未通过：`10.154.24.41:8015` 返回 ConnectError；已有框裁剪→`10.154.24.43:8003` 识别路径通过。两组测试前后的权威分子JSON一致，未覆盖已有结果。
+- 独立真实 Chromium 检查新测试会话：聊天框0、1、点击框1详情、关闭查看器及刷新均正常，无浏览器运行异常。
+
+## [Unreleased] - 2026-12-09 · 选图追问、统一编号与聊天图表分子框
+
+### 新增
+
+- 聊天记录通过 `ChatFigure.vue` 复用右侧的 `MoleculeOverlay` / `MoleculeDetail`：缩略图及放大图显示分子 bbox 和编号，点击框查看结构详情、复制 SMILES。
+- 聊天区独立按当前文档读取分子结果，关闭右侧查看器或刷新历史记录后仍可显示；处理中每 5 秒轮询，失败明确提示，切换文档与卸载时防止过期响应串入。
+- `inspect_layout_block` 支持 `page_number`（1 起始）与 `block_number`（0 起始）成对定位，兼容内部 `blk` 引用，同时提供时拒绝冲突位置；引用和过程位置可点击打开右侧对应区域。
+
+### 变更
+
+- 统一编号契约：区域取 `layout.json` 的 `confirmed_index`；旧格式缺少该字段时回退原始 `para_blocks` 索引，不压缩后续编号。分子框及 `annotation_label` 直接使用 `molecules[].index`（0、1、2），不再拼区域前缀；页码保持 1 起始。
+- 选图自动上下文包含页码、区域、图像身份及全部已有分子框号/状态映射。用户只需问“分子框 0/1”；主 Agent 根据历史和信息缺口确定探索任务，子 Agent 无须用户手工提供 `blk`。
+- 分子权威数据来自 `documents.molecular_result`：`figures[].index` 是图表处理序号，`figures[].molecules[].index` 才是分子框编号。聊天按唯一精确 `blob_ref` 匹配，歧义不猜配；读取当前权威结果，不冻结历史快照，不改变消息原图引用或数据库 Schema。
+
+### 修复
+
+- 前后端统一排除 `confirmed_index=null` 或 `belong_to` 非空的合并前条目，不递归绘制内部子元素；保留合法空文本合并区域，避免重复框和编号错位。弹窗子图注/脚注与主字段去重。
+- 单页渲染和右侧版面均使用干净 `origin.pdf`，叠加合并块框及编号，避免使用已有旧框的 PDF；按各页实际尺寸校验坐标映射。
+- 选块后复用已存 bbox/index/结构生成标注图，不重复检测识别；通过显式 `context_image` 契约自动进入下一轮模型上下文。无效图像声明明确失败。
+- 过程预览识别实际裸 64 位图像引用及旧前缀格式，从选块结果提取自动附图；工具追踪保留参数对象，回看接口安全兼容历史 repr，避免字符串二次编码。修复查看器真实 DOM 引用及异步滚动时机。
+
+### 文档
+
+- 同步后端 `docs/code-map.md`、前端 `web/docs/CODEMAP.md` 的代码入口、数据流、编号及权威 JSON 契约，清理旧编号说明；相关设计与使用说明已随实现更新。
+
+### 验证
+
+- 本轮实现阶段实际运行：ruff format --check、ruff check、严格 mypy、前端 build 和 test:layout 通过；完整 pytest 为 **344 passed、1 skipped**（未配置 `TEST_DATABASE_URL`，PostgreSQL 集成未执行）。
+- 真实 Chromium 逐页核对论文 17 页：合并区域数量及编号一致，第 2 页区域为 0～7；图表分子框为 0、1，点击框 1 显示对应结构，无浏览器运行异常。
+- 真实前端对话仅输入“分子框0和1分别是什么”，追问“再检查分子框1”：自动上下文定位第 2 页区域 3，子 Agent 查看已有标注图并补充分子参考，过程卡片显示原图和 673×320 标注图。测试会话：`conv_01M9B6T5ACZSMXC2PXSY35RG7R`。模型自然语言转写结构仍可能出错，本项验证不代表化学结构准确性保证。
+- 聊天图表实检：关闭右侧查看器时仍显示框 0、1；点击框 1 放大并打开详情，刷新后框号保留，无浏览器运行异常。此次文档归档只核对记录与代码，不重复执行全量测试。
+
+## [Unreleased] - 2026-12-08 · 选块后显示分子 bbox 与结构对应编号
+
+### 变更
+
+- inspect_layout_block 选定图表后，复用预处理保存的 bbox/index/结构结果生成分子标注图，blob_ref 指向带框号 PNG，source_blob_ref 保留原图；不重新检测或识别。
+- 图中编号与分子参考 annotation_label 一一对应，直接使用已存 `molecules[].index`（0、1、2）；分页只切换结构条目，图像保留全部框且编号稳定。前端框号与选图摘要同步。
+
+### 修复
+
+- 已有分子结果时，子 Agent 不再只收到无标注图而无法将结构对应到具体分子。没有同图结果时明确未标注；尺寸不一致、bbox非法或索引重复时明确失败。
+
+### 文档
+
+- 明确预处理实际保存的是原图与 JSON 检测/识别结果，标注图按需重建；更新区域探索设计、README 和代码地图。
+
+### 验证
+
+- ruff format --check、ruff check、严格 mypy、前端 npm run build 和 npm run test:layout 通过。
+- 本次定向测试30项通过，覆盖框线像素坐标、图像尺寸、来源保留、分页标注图/编号稳定、分子结构与框号对应、失败条目保留及非法数据拒绝。
+- 全量 pytest：339 passed、1 failed、1 skipped；失败为本次未修改的文档解析路径 test_reparse_after_done_is_allowed（预期202，实际409），单独复跑仍失败；PostgreSQL 因 TEST_DATABASE_URL 未配置跳过。未进行真实模型或浏览器端到端验收。
+
+## [Unreleased] - 2026-12-08 · 单页合并块编号与分子参考关联
+
+### 新增
+
+- render_pages(single) 使用干净 origin.pdf 按 layout 合并块绘制红框与0起始合并区域编号，返回有界块目录；inspect_layout_block 按块引用加载原图或无标注裁剪块，分页读取同图已有分子参考，已接入 doc_qa/explorer。
+- 区域身份使用页内合并块编号，分子框编号使用块内已存检测索引；分子数据按完整图像路径与 blob_ref 版本匹配，缺失/处理中/失败/版本不符明确返回。
+- 前后端共享编号 fixture 与 Node 纯函数检查脚本（npm run test:layout）。
+
+### 修复
+
+- 后端块编号过滤与前端统一，纯图片、脚注或子块文本块不再导致后续编号错位。
+- 前端版面模式使用干净原稿叠加热区，避免 MinerU merged.pdf 内嵌旧编号与新编号混淆；按各页实际尺寸映射，比例错误显示提示。
+- 选图上下文即使无成功分子识别也保留页码、块号及图像引用；弹窗/摘要拒绝附加陈旧图像版本的分子结果。
+
+### 文档
+
+- 新增页面区域探索设计，更新 README、探索设计及前后端代码地图；按需完整分子识别流水线仍未接入 Agent。
+
+### 验证
+
+- ruff format --check、ruff check、严格 mypy 通过；完整 pytest：334 passed、1 skipped（未设置 TEST_DATABASE_URL，PostgreSQL 集成未执行）。
+- npm run build、npm run test:layout 通过；两图分子隔离/分页/旧图版本拒绝、坐标校验/旋转/无标注裁剪及嵌套探索工具链均有确定性测试。
+- 仓库真实论文 origin.pdf + layout.json 的17页标注渲染通过，并目视核对第2页框选；未进行真实模型或浏览器端到端验收。
+
+## [Unreleased] - 2026-12-08 · 追问探索任务交接
+
+### 新增
+
+- explore_document 支持有界结构化 task：明确对象、区分来源的历史背景、待确认问题和完成标准；主 Agent 根据相关历史派发，新子 Agent 不继承整段对话。历史引用必须重新取证，不自动授予引用资格。
+- 完整输入参与探索缓存键；成功探索任务与 findings 一起保存在子 run.outputs，便于追溯。
+
+### 变更
+
+- 保留 query 与可选锚点、兼容旧调用；task 暂为可选，新调用由提示词引导填写。无额外规划模型调用；模型交接的语义完整性尚无自动保证。
+
+### 验证
+
+- ruff format --check、ruff check、严格 mypy 通过；全量 pytest：329 passed、1 skipped（未设置 TEST_DATABASE_URL，PostgreSQL 集成未执行）。沙箱内 SQLite 异步测试等待停滞后，改在沙箱外完成验证。
+- 新增跨轮追问交接与上下文隔离、参数/白名单拒绝、任务变化缓存隔离和成功任务归档测试；未进行真实模型端到端验收。
+
+## [Unreleased] - 2026-12-08 · 每轮 LLM 判断展示（ReAct 三要素补全）
+
+### 新增
+
+- **每轮完整三要素展示**（判断 → 工具请求 → 结果）：主流程模型轮与探索轮次卡的模型响应文本改为显式「LLM 判断」分区（`ChatMessages.vue` 主流程 + `ExplorationBlock.vue` 探索轮次卡，浅底分区样式），模型响应有文本时与工具调用请求/结果并列展示——此前响应文本无标签裸贴、且工具调用轮常无文本。
+- **判断要求注入提示词（数据层根因）**：doc_qa 与 explorer 系统提示加「每轮发起工具调用前，先用一句话写明本轮判断——要确认什么、为何走这条路」；探索任务文本（子 agent 首轮输入）末尾显式重复该要求（首轮 user 消息近因强化——实测仅系统提示时 explorer 判断文本仍全空，加任务文本后 5/5 轮全部输出）。
+
+### 验证
+
+- ruff format/check、mypy 通过；`npm run build`（vue-tsc + vite）通过；后端已重启。
+- **真实端到端两轮验证**（真实 GPT vision）：①主 run（doc_qa）模型轮判断文本出现（「我会先检索…确认检索到的段落是否包含完整实验条件」「检索结果指出 26 的不对称路线在 Scheme 5…我将继续查原文核实」）；②explorer 5 轮判断文本全部出现（「本轮先定位 Scheme 5…」「本轮已定位 Scheme 5 在第9页；现需细读 Scheme 图示」「本轮将视觉核对 Scheme 5 的图中条件脚注」…），且探索链路走完整渐进下钻（search 定位 → render_pages 渲染细读 → load_image 视觉核对 → submit_answer）；提交轮（submit_answer）无判断文本属预期（答案本身即产出）。
+
+## [Unreleased] - 2026-12-08 · render_pages 调用引导补强与探索预算调参
+
+### 变更
+
+- **视觉链路引导补强**（真实运行数据显示 `render_pages` 三次探索零调用——引导网络全部汇入 `lookup_figure→load_image`，`render_pages` 只有出口没有入口，"需要视觉确认"无判断标准）：`render_pages` 工具描述补适用场景（已定位相关页、需查看版面/跨页上下文/图中 caption 之外内容时；渲染后立即 `load_image` 查看）；`search_layout` notice 增加视觉分支（命中页涉及图表内容本身时用命中 `page_idx` 渲染查看）；`list_figures` notice 增加整页版面分支；explorer 系统提示明确"图表内容本身（结构式/数据点/趋势/表格数值）必须视觉确认"的判断标准与降级要求（仅凭 caption 的图形结论 confidence 降级并写入 gaps）。
+- **渐进式视觉下钻策略**（用户确认的探索路径）：`search_layout` 效果不佳时 → `render_pages(style=grid)` 渲染锚点页/命中页的**临近页拼图概览参考** → 需进一步信息时 `render_pages(style=single)` **细读具体某一页**，每次渲染后立即 `load_image` 查看。落地于 explorer 系统提示、探索任务文本（锚点页存在时提示"优先锚点附近检索 + 检索不佳先 grid 概览"）与 `render_pages` 描述（grid=概览 / single=细读的探索深度语义）。
+- **探索预算调参**（引导期先保证功能正常性，成本优化后续）：explorer 预算 8 步/8 模型/12 工具/240s → **16 步/16 模型/24 工具/480s**；`explore_document` 外层超时 360s→600s（覆盖内部 480s 留余量）；doc_qa wall time 600s→900s（容纳提升后的探索内部预算）。
+
+### 验证
+
+- ruff format --check、ruff check、mypy 通过；全量 pytest 通过（`test_explorer.py` 预算断言同步 480s，工具契约测试不依赖描述文案，无回归）。
+- **真实端到端已验证**（临时后端 18092 + 真实 GPT vision + 17 页论文会话，带 Figure 1 图像提问合成路线）：主 agent `search_document` → `explore_document`（query 含充分信息需求描述）→ explorer 子 agent 完整渐进下钻——`search_layout` → 并行 `search_document`×2+`search_layout`×2+`list_figures` → **`render_pages(pages=[0,1], style=grid)` → `load_image`（渲染拼图 blob，渲染后立即查看）** → `search_document` 复核 → `submit_answer`；findings（confidence=high）的 gaps 明确记录"图中化学结构已在页 1 视觉确认"——视觉证据进入探索结论；最终答案如实回答论文未给出该两个化合物的合成路线（引用 seg_11）。对比补强前三次探索 `render_pages` 零调用，引导生效。
+
+### 修复
+
+- **并行工具轮次错乱**（「第 1 轮」卡停在「进行中…」、后续轮次错位）：一轮模型响应可并行发起多个工具调用（如 search_layout + search_document + list_figures 同时），各 tool_call 子行按**完成时间**排序——先完成的排前面，轮次合并逻辑假设「model 后紧跟唯一同名工具」从而失配（发起者卡无工具数据、状态永远「进行中…」）。修复：轮次渲染改为**按模型轮分组**——model 步骤开新轮，其后全部 tool 步骤归入同一轮（容忍任意完成顺序），轮头显示发起的全部工具名，卡内每个工具一个小节（参数/结果/失败原因/缩略图）；轮状态 = 全部完成/任一失败/进行中。
+
+### 验证
+
+- `npm run build` 通过；真实会话浏览器验证（并行轮）：「第 1 轮 · search_layout、search_document、list_figures」完成态，卡内三个工具小节各带参数与结果，后接第 2 轮与提交卡——与 children 端点数据（MODEL tool_calls 三元 → 三个 TOOL 子行）严格对应。
+
+## [Unreleased] - 2026-12-07 · md 检索质量改进（停用词 + 词干归一 + REFERENCES 降权）
+
+> 本节下方编号展示及浏览器记录保留当时实测结果；当前区域与分子编号以 2026-12-09 条目为准。
+
+### 变更
+
+- `search_document` 检索打分改进（`documents/tools.py`，无协议改动）：**停用词过滤**（~70 个高频虚词不参与打分，消密度噪音）；**轻量词干归一**（剥 -ies/-es/-s/-ing/-ed/-ion/-al/-ly 后缀，剥后长度 ≥3；含数字的代号类 token 不动——LY3154207/D1 截断即失配）——modulator/modulation、clinical/clinically 变体互认提升召回；**REFERENCES 章节降权 0.2**（heading_path 判定，人名堆吸词撞车的检索价值极低；降权不删除，score 带权重）。query 改写仍由主 agent 自主完成（用户确认不做语义向量）。
+
+### 验证
+
+- 新增 2 项测试（`test_doc_qa.py`：变体互认命中正文段、REFERENCES 段降权且正文段排前）+ 既有 28 项检索相关测试全过；ruff format/check、mypy 全绿；后端已重启。
+- 真实文档实测（此前产生 `seg_117` 人名噪音的同一条 query）：前 5 命中全部变为正文段（seg_11/12 INTRODUCTION、seg_64/40/55 RESULTS），第 1 名即含「II 期临床」论据的 seg_11；REFERENCES 段退出前 5。
+
+### 变更
+
+- **空壳块不渲染不占编号**：MinerU layout 产物含无内容块（本样例 146 块中 23 个无 text/caption/footnote/子块/图片路径）——前端 `parseLayout` 过滤后热区/角标只含**有内容的合并块**（146→123），后端 `search_layout` 编号改为内容计数器（跳过空壳块，同口径）。两边编号体系对齐：`blk:{page}:{i}` ↔ 悬停角标 `i+1`，逐块实证一致（第 2 页 6 个内容块：`blk:1:2` ↔ 角标 3 = image_body Figure 1）。
+- 引用展示链路不变：`blk:X:Y` → 「第 X+1 页 · 块 Y+1」（formatRef/humanizeRefs 全量文本适用），与角标对应可人工定位。
+
+### 验证
+
+- `test_explorer.py` + `test_document_viewer.py` 29 项通过（fixture 块均有内容，编号语义不变）；ruff/mypy 全绿；前端 build 通过；后端已重启。
+- 真实样例逐块对齐脚本验证：前端过滤块序 ≡ 后端可检索块序（数量与顺序完全一致）；浏览器实测热区 123 个（空壳块不再渲染）。
+
+### 变更
+
+- **块编号展示最终形态（用户确认保留）**：查看器热区块角标（页内合并块编号，1-based）与引用展示的「第 X 页 · 块 N」保持对应；`blk:{page}:{i}` 的 i 即 `para_blocks` 合并块页内索引（后端 search_layout enumerate 与前端热区层 v-for 同一数组同源）。
+
+### 修复
+
+- **模型引用错位根因**：`search_layout` 的 `refs` 只进协议层（`ToolResult.refs` → seen_refs → 校验），`data.hits` 里没有每条的块编号——模型拿 notice「可用 blk:{page}:{i} 引用」却不知道 i 是几，**自行拼造编号**（如把第 2 页 text 块写成 `blk:1:1` 冒充 Figure 1 图注），前端按编号定位时对不上。修复：每条命中自带 `ref` 字段（与 refs 同源生成）；notice 明确「引用结论时必须使用该 ref，不要自行拼造编号」。
+- 前端编号体系核实无误：`blk:{page}:{i}` 的 i = `para_blocks`（合并块）页内索引，与查看器热区层 v-for 同一数组（悬停角标一致）；`_block_text` 已兼容 text/caption_text/img_caption 数组/sub_blocks caption 四种形态，caption 可被检索。
+
+### 验证
+
+- `test_explorer.py` 18 项通过（新增断言：hits 每条 `ref` 以 `blk:0:` 前缀且均在 `result.refs` 中；caption 形态命中同样带 ref）；ruff/mypy 全绿；后端已重启。
+- 真实 layout 数据核对：第 2 页 `para_blocks[1]` 确为 text 块、Figure 1 图注在 `para_blocks[3].sub_blocks`——旧探索记录里 `blk:1:1` 指向 text 块属模型历史错误引用（findings 已固化，新探索不再发生）。
+
+### 新增
+
+- **引用 ref 人类可读化**：`lib/layout.ts` 新增 `formatRef`/`refHasPage`——`blk:{page}:{i}` → 「第 {page+1} 页 · 块 {i+1}」（i 是 para_blocks **合并块**页内索引，与后端 `tools.py:436` 的 enumerate 同源）、`page:{n}` → 「第 n+1 页」、`seg_n` → 「检索段落 n+1」（切段在 merged.md 文本层，结构上无页码——如实不虚构定位）、`sha256:…` → 「图像 …」截短。展示统一 1-based；悬停保留原始 ref。
+- **查看器块编号角标**：`PdfPage` 热区层每块左上角显示页内编号（1-based，与引用展示一致；淡显、hover 加深）——引用的「第 X 页 · 块 N」可直接人工定位。citations 与探索 findings 引用、submit 答案卡的引用列表均经格式化；findings 的 `pageIdx` 仅在 ref 不含页码时补充。
+- **内联引用普适可读化**（`lib/layout.ts` `humanizeRefs`，幂等替换）：模型在**所有输出文本**里写的机器引用统一转为可读——组合括注「（blk:1:1，PDF第2页/0起始页1）」整段替换为「[第 2 页 · 块 2]」（不保留括号与冗余页码注释）；散置 `blk:X:Y` → `[第 X+1 页 · 块 Y+1]`、`page:N` → `[第 N+1 页]`、`seg_N` → `[检索段落 N+1]`、`PDF第N页/0起始页M` → `PDF第N页`。应用面：MarkdownContent（主回答正文/流式）、探索折叠头摘要（query/conclusion/error）、思考流、模型轮文本（主流程与子 agent）、relevance/gaps、任务行、submit 答案摘录。**不转换**：findings 的 quote（论文原文摘录，改动即失真）与工具结果 JSON（工具原始输出如实展示）。
+
+### 验证
+
+- `npm run build` 通过；Node 冒烟断言 8 例（中英文括号组合括注整段替换 / 散置 blk / page: / seg_ / 冗余页码注释 / 幂等不重复转换 / 无引用文本不动）全过；真实会话浏览器验证：citations「检索段落 12 / 第 2 页 · 块 2」、探索折叠头摘要内联引用全部转换（`（blk:1:1，PDF第2页/0起始页1）` → `[第 2 页 · 块 2]`，无 `blk:`/`0起始` 残留）、查看器第 1 页块角标 1/2/3 正常。
+
+## [Unreleased] - 2026-12-07 · 主流程每步参数与提交内容展示
+
+### 新增
+
+- **主 agent 每一步的内容展示**（回看过程轨迹）：工具条目徽标下渲染**参数键值行**（`search_document` 的 query/limit、`explore_document` 的 query/锚点——与子 agent 轮次卡同一 `parseToolArgs` 模式，参数中的 blob 引用渲染缩略）；`submit_answer` 条目显示**「提交最终答案」卡**：答案摘录（消息正文前 400 字）+ 引用列表；新增 **`validation` 校验步骤**（children 端点 `_step_dict` 新分支：runs 表 validation 子行的 status ok/failed）——「✓ 答案校验通过/✗ 未通过」。参数解析抽 `lib/exploration.ts` `parseToolArgs` 共用（ExplorationBlock 轮次卡同源）。
+
+### 验证
+
+- `npm run build` 通过；`ruff format/check` + `mypy` 全绿；`test_explorer.py` 18 项通过；后端已重启，实测 children 响应：tool 条目含 args（`{"query": "Figure 1 LY3154207 ASP4345 …", "limit": 5}`）、explore_document 参数完整、VALIDATION ok=True。
+- 真实会话浏览器验证：search_document 参数、explore_document 参数（完整 query）、嵌套探索区块、「提交最终答案」卡（摘录+引用 seg_11、blk:1:1）、「✓ 答案校验通过」全部渲染。
+
+## [Unreleased] - 2026-12-07 · 探索过程层级叙事（主/子 agent 流程重组）
+
+### 新增
+
+- **两层过程叙事**（用户确认的结构：主 agent 问了什么/调了什么工具 → explore_document 下嵌套子 agent 全过程（用什么工具、得到什么回答、返回什么）→ 主 agent 拿到结果继续作答）：
+  - 后端 `GET /runs/{run_id}/children` 响应新增 `agent_steps`（主 run 的模型轮与工具调用序列，含 explore_document；explorer 子 run 行不混入）；步骤行转换抽 `_step_dict`/`_child_steps` 复用；
+  - 前端 `lib/exploration.ts` 重构：`AgentFlowStep` 主流程条目——`explore_document` 按出现顺序与 `explorations` 配对挂接（缓存命中的调用跳过配对）；`ExplorationState` 增 `findings`（返回给主 agent 的引用列表/缺口/置信度）与 `hostCallId`（实时态关联宿主）；
+  - 流式气泡：主 agent 工具徽标按时间线渲染，`explore_document` 徽标（标注「派生子 agent 探索」）下方**缩进嵌套**探索区块（`explore.start` 时按最近进行中的宿主调用关联）；
+  - 历史回看「过程轨迹」：完整主流程时间线（模型轮 → 发起 X / 工具卡 + 结果）+ 嵌套探索区块；空态提示改「无过程记录或已清理（7 天）」。
+
+### 变更
+
+- `ExplorationBlock` 内部重组：回看时**模型轮与其发起的工具调用合并为「第 N 轮 · 工具」单卡**（原先两条卡重复表达同一件事）；卡片顺序 = 任务 → 轮次卡 → 提交最终答案 → **「返回给主 agent」区**（conclusion + `[kind] ref · 第 N 页` + 摘录 + 相关性 + 信息缺口 + 置信度）；实时态仍为工具卡序列 + 思考流（findings 完整版仅回看有——SSE explore.end 有界）。
+
+### 验证
+
+- `npm run build` 通过；`ruff format/check` + `mypy` 全绿；`test_explorer.py` 18 项通过；后端已重启，实测 children 响应 `agent_steps` 5 条（search_document → explore_document → submit_answer）+ explorations 1 条。
+- **真实会话浏览器验证**（Playwright 打开会话页 → 点「🔍 过程轨迹」）：主流程时间线 → explore_document 徽标下缩进嵌套探索区块（折叠头完整 conclusion）→ 展开后轮次卡（第 1/2 轮 · search_layout 参数+结果）→ 「返回给主 AGENT」区（findings 三条 [figure]/[text] 引用含页码摘录相关性、信息缺口、置信度 medium）→ 模型轮 → 发起 submit_answer。
+
+## [Unreleased] - 2026-12-07 · 探索工具执行结果展示（回看）
+
+### 新增
+
+- **工具卡执行结果区**（回看态）：children 端点 tool_call 步骤已有 `outputs.output`（工具结果文本，追踪层 200 字摘要）、`refs`（数量）、`truncated` 落库，但未透出 `error` 且前端未展示。后端补透出 `error`（工具失败原因，`r.error.message`）；前端工具卡在参数之后展示**执行结果**：JSON 可解析则美化缩进显示（截断 JSON 解析失败 → 原文如实展示），附元信息行（引用数、截断标注），工具失败原因红色显示——「调用了什么、返回了什么」每一步闭环。实时态 `explore.tool.end` 事件按协议不含结果（事件有界），结果经 `message.end` 后回看可见。
+
+### 验证
+
+- `npm run build` 通过；`ruff format/check` + `mypy` 全绿；`test_explorer.py` 18 项通过；后端已重启，实测 children 响应含 `output/refs/truncated/error` 字段。
+
+## [Unreleased] - 2026-12-07 · 探索过程模型轮步骤还原（"5 步只展示一点点"根因）
+
+### 修复
+
+- **模型轮步骤空壳展示**：explorer 的模型响应是纯 tool call（`outputs.content` 为空、回看 `text` 全空），模型轮卡只显示「模型轮响应」空标签——「已探索 5 步」却只看到 2 个工具卡。根因：runs 表 model_call 子行的 `outputs.tool_calls`（该轮发起的工具名，含 `submit_answer`）一直落库但 children 端点未透出。
+  - 后端 `api/agents.py`：model_call 步骤新增 `tool_calls` 字段（`outputs.tool_calls` 透出）；
+  - 前端模型轮卡三态渲染：`submit_answer` → 「提交最终答案」强调卡（绿色实线）；其他 → 「模型轮 → 发起 search_layout」；`text` 非空时附响应文本。回看展开后每一步可见：模型轮（发起 X）→ 工具执行卡（参数+缩略）→ … → 提交最终答案。
+- `submit_answer` 的 tool_call 子行不落库（不经过 `_execute_tools`）——实时态有该步骤徽标、回看由模型轮 `tool_calls` 承载，两端一致展示。
+
+### 验证
+
+- `npm run build` 通过；`ruff format/check` + `mypy` 全绿；`test_explorer.py` 18 项通过（children 断言按 `.get("name")` 匹配，新增字段无回归）；后端已重启，实测 children 响应含 `tool_calls: ['search_layout'] / ['submit_answer']`。
+
+## [Unreleased] - 2026-12-07 · 探索过程展示修复（每步完整可见 + 强制换行）
+
+### 修复
+
+- **步骤完成后参数消失**：`ExplorationBlock` 工具徽标沿用主级「进行中显示 args、完成后只剩 完成/失败」模式，导致已执行步骤的参数不可见（过程不全主因）。改为步骤卡：工具名+状态行 + **参数详情键值行持久显示**（`args_summary` 解析 JSON 逐行，解析失败原文显示，完成后不消失）。
+- **长文本不换行**：探索区块思考流/参数/模型轮文本/conclusion/error 及主级 `.tool-badge .args` 缺 `overflow-wrap: anywhere`——长 token（SMILES / blob_ref / URL）撑破容器宽度，后续内容不可见。全部文本容器补强制换行。
+- **`load_image` 看图不可见**：后端 `explorer.py _args_summary` 120 字截断把 `{"blob_ref":"sha256:…"}` 截成残缺 JSON（无法解析）。截断放宽至 500 字（blob_ref 完整到达），前端把参数中 `sha256:` 引用渲染为 84px 图像缩略（`blobUrl`）——「看了哪张图」直接可视化（`render_pages` 渲染产物同理）。主 agent 徽标的 120 字截断不受影响（`api/conversations.py` 独立实现）。
+- **回看只有工具步骤**：children 回看转换丢弃 model_call 步骤，回看时模型轮全无。改为保持后端 `started_at` 时序穿插映射——「模型轮响应」摘要文本（dim 虚线卡）与工具步骤交替展示，「每一步」完整还原（实时态由 token 思考流承载，不受影响）。
+
+- **折叠头单行省略观感**：折叠头摘要原为 `nowrap + ellipsis` 单行截断 + JS 120 字截断（「内容不完整」的另一来源）。改为**完整显示不截断**（可换行、无省略号，conclusion/error 全文）；思考流可视高度 180→240px。
+
+### 验证
+
+- `npm run build`（vue-tsc + vite）通过；后端 `ruff format --check` / `ruff check` / `mypy` 全绿；`tests/unit/test_explorer.py` + `test_streaming.py` 26 项通过（事件断言不含 args_summary 长度，放宽无回归）。
+- **真实浏览器回归**（Playwright + 构建产物 CSS + 与组件同构 DOM 的静态复现页，含超长 SMILES / 72 位 hex blob_ref / 无空格长 token）：正常布局宽度下思考流、参数行、blob_ref、conclusion、error、模型轮摘要、主级徽标 args 全部正确换行；布局宽度链（grid `minmax(0,1fr)` / `.chat min-width:0` / `.msg max-width` / `.explore-block max-width:100%`）实测无撑破。
+- **注意**：`args_summary` 500 字是后端 Python 改动，**必须重启后端进程**才生效（旧进程仍 120 字截断 → `load_image` 的 blob_ref 残缺 → 参数不完整且缩略图无法渲染）；前端旧产物同理需重新构建/强刷。
+- 浏览器验收待真实论文联调：步骤卡参数持久显示、`load_image` 缩略图、回看模型轮穿插、长 SMILES/conclusion 换行。
+
+## [Unreleased] - 2026-12-03 · 子 Agent 探索过程展示前端（web/）
+
+### 新增
+
+- **探索过程实时区块**（`web/src/components/ExplorationBlock.vue`）：SSE `explore.*` 事件驱动（`stores/app.ts` `handleSse` 新增 5 分支、`StreamingState.explorations` 按 `explore_id` 区分多轮探索），在流式气泡的工具徽标与正文之间渲染子 agent 思考文本流（`explore.token` 累积、区内自动滚动）+ 步骤徽标（复用 `.tool-badge` 状态机）；`explore.end` 后自动折叠为「🔍 已探索 N 步 · conclusion」摘要行，点击展开/收起（折叠本地 ref 不进 store）；失败态红色「🔍 探索失败 · 原因」并如实展示已执行步骤与完整失败原因。
+- **历史回看「探索轨迹」**：历史 assistant 消息（`run_id` 非空）尾部按钮 → 懒加载 `GET /api/v1/runs/{run_id}/children`（`api/client.ts` 新增 `getRunChildren`）→ `lib/exploration.ts`（新建纯函数库）转换回 `ExplorationState` 形状复用同一区块组件渲染（默认折叠）；`explorations: []` 灰字提示「探索记录已清理（7 天）或本次回答无探索」；加载失败显式 alert 不静默；会话内缓存按 `run_id` 键控、切会话即弃（权威在后端）。
+- **类型契约**（`src/types/index.ts`，与后端实现逐项对齐）：`SseExplore*` 五事件（`explore.end.error` 为条件键、失败时 `conclusion` 为空串，前端归一 null）；children 端点 `RunChildToolStep`/`RunChildModelStep` 判别联合（两种 `run_type` 键集不同）、`ExploreFindings` 系、`RunExploration`/`RunChildren`（`status` 为 stop_reason 原文，放宽 string）；`SseEvent` 联合扩展 5 成员。
+- **`context_note` 页码锚点**：`lib/molSummary.ts` `buildMoleculeContextNote` 签名扩展为携带页码的 picks，每图段尾括注「（该图位于文档第 N 页）」（page 0-based 显示 +1，与 Composer chips 同源），主 agent 发探索 query 时天然带页码锚点。
+
+### 变更
+
+- `stores/app.ts` `send()` 的两处 `streaming` 重置点同步携带 `explorations: []`（`message.end`/取消/错误的权威替换语义不变：流式区块随重置消失、回看入口接管）；分子摘要调用处改传全量 `contextPicks`（含 page）。
+
+### 验证
+
+- `npm run build`（vue-tsc -b + vite）通过；IDE 无新增诊断。
+- Node 冒烟（esbuild 打包 `molSummary.ts` 为 ESM 后断言，跑完即删）：两图段尾分别括注「（该图位于文档第 1 页）/（该图位于文档第 3 页）」、markush esmi 追加、`detect_only` 不入摘要、空 picks/未知图返回 null。
+- 真实论文手动验收（`web/docs/EXPLORER-PLAN.md` §7 十二项：实时区块/折叠/多轮/失败态/message.end 权威替换/回看懒加载/刷新后重看/`context_note` 页码逐字/7 天清理提示）待浏览器联调执行。
+
+## [Unreleased] - 2026-12-03 · 子 Agent 自主探索后端（explorer 嵌套 Runtime）
+
+### 新增
+
+- **explorer 探索子 agent**（`drugpaper/documents/explorer.py`，设计见 `docs/design/explorer-subagent.md`）：主 agent（doc_qa）上下文不足时调用 `explore_document` 工具，在一次工具调用内派生独立 explorer 子 Runtime（独立 thread / 独立预算 8 步 8 次模型调用 / `parent_run_id` 挂主 run、共享 `trace_id`）到论文原文自主检索，以 `ExploreFindings`（Schema 校验：query/findings[ref+页码+摘录+相关性]/conclusion/gaps/confidence）结构化回填主上下文。工具内嵌套 Runtime 的形态零 Runtime 核心语义改动；探索结束（成功/失败）即删子 thread checkpoint（回看走 runs 表）；同 `(run, scope, query, 锚点)` 幂等缓存；runner 经惰性 provider 注入绕开构造环。
+- **探索工具链**（`documents/tools.py`，scope_id=document_id，均前置校验绑定与 parsed 状态）：`search_layout`（layout.json 块级检索，兼容 `text`/`caption_text`/`img_caption`/`sub_blocks` caption 形态，块引用 `blk:{page}:{i}` 进 `ToolResult.refs` 走引用闭环）；`list_figures`（按页列图表块 caption+路径，refs 为空——需 `lookup_figure` 解析后才可引用）；`render_pages`（origin.pdf 渲染整页 JPEG / 2×2 拼图，0 起始页码 1–4 页，产物写回 BlobStore 以 blob_ref 作引用）。渲染共享实现 `tools/pdf_render.py` 从 `skills/pdf_pages` 移植（Skill 冻结快照不动，P1 统一共源）。
+- **`explore.*` SSE 事件**（`api/conversations.py`）：`explore.start / explore.token / explore.tool.start / explore.tool.end / explore.end`，`explore_id` 贯穿一轮内的多次探索；发射链路为 `ToolContext.stream` 执行副本（`_execute_tools` 内 `model_copy` 注入，`exclude=True` 保证回调对象不进 checkpoint）→ 工具内代理回调包装子 agent 事件直达外层 SSE 队列。非流式请求路径探索照常执行、不发射事件。
+- **`GET /api/v1/runs/{run_id}/children`**（`api/agents.py`）：主 run 的探索子运行树（explorations[]：query/status/steps[tool_call+model_call 摘要]/findings 原文）供前端回看折叠卡渲染；无探索返回空列表；跨用户与不存在统一 404。
+- **7 天清理**：`Services.purge_expired_explorations`（删 explorer 行 + 其子行 + 对应 `runs/<run_id>.jsonl`；`ended_at` 为空不清理、非 explorer 不动），`app.py` lifespan 周期任务每 24h 一轮；结论不受影响（最终回答与引用在 messages/blob，ref 均不指向子 run）。
+
+### 变更
+
+- `AgentDefinition` 新增可选 `answer_model`（业务 Agent 声明自己的最终答案 Schema，默认 `AgentAnswer`）与 `optional_scope_tools`（条件注册工具未注册时**静默不开放**，不触发装配失败——显式失败语义保留给必选工具缺失）；`AgentRunner` 构造新增 `agents` 注入合并（宿主层定义业务 Agent，框架零业务 import——explorer 由 `Services.runner()` 注入）；`run/resume` 新增 `parent_run_id`/`trace_id` 透传（`ToolContext` 字段与 tracer 链路已有）。
+- doc_qa 开放 `explore_document` 并调整预算为 600s/12 次模型调用（原 180s 会被内部 240s 探索拖垮），系统指引明确"上下文不足时发起探索、探索失败如实基于有限信息作答"。
+- findings 原文不经 tracer 落库（DbTracer payload 恒过 summarize 截断且 run_end 不写答案）：`explore_document` 成功后直接 UPDATE explorer 子 run 行 `outputs.findings/explore_id`（子 run 已 flush，无写竞态；失败仅告警不阻断回填）。
+- `StreamCallback` 协议新增 5 个 `on_explore_*` 方法（默认空体，显式继承即得默认行为）；`_QueueStreamCallback` 转发五事件；`AgentRunner` 的 agents 字典在构造时快照合并（运行中改 `DEFAULT_AGENTS` 不再生效，对应测试已改注入语义）。
+
+### 验证
+
+- `ruff format --check drugpaper tests skills`、`ruff check drugpaper tests skills`、`mypy` 全绿；全量 pytest 325 passed、1 skipped（未设置 TEST_DATABASE_URL）。
+- `tests/unit/test_explorer.py` 18 项覆盖设计 §12 全部计划：三工具契约与显式失败（命中/空结果/越界/重复页/>4 页/origin 缺失/未解析/未绑定）、嵌套往返（主 thread 无探索消息断言 / 子 thread checkpoint 已删 / 子 run 挂 parent+共享 trace / findings 落库 / 可选分子工具静默降级 / 无递归）、幂等缓存（同参数命中、不同锚点不命中）、预算耗尽与子 runtime 异常的显式 ok=false、探索失败主轮不中断（端到端）、SSE 事件序列与多轮 explore_id 递增、children 端点（含跨用户 404）、7 天清理（行+子行+jsonl、运行中与 7 天内保留、非 explorer 不动）。`test_pdf_render.py` 5 项覆盖渲染/拼接底层（JPEG 魔数、2×2 网格、页码校验、非 PDF 拒绝、>4 页拒绝）。
+
+## [Unreleased] - 2026-12-03 · 原生 Skill Creator 与编写指导
+
+### 变更
+
+- `skills/skill_creator/` 生成项目原生格式：Manifest、SKILL.md、输入输出 Schema、prompt/Python 入口与确定性回放。采用项目下划线命名，可限制 available_tools/model_tasks；官方 Codex 原包及来源 hash 完整保留在 upstream/ 和 upstream.json。
+- 丰富 SKILL.md 的需求拆解、实现选择、资源组织、修改流程与自检，新增框架契约、Prompt 编写、Python 编写及质量验收四份参考资料。运行时把相关指导实际注入生成模型；详细说明不挤占发现卡预算。
+- 生成包检查采用真实框架加载器，覆盖声明、Schema、Python 语法、路径、回放输入与工具桩；prompt 回放必须提供模型桩并与 Schema/expect 一致。Schema 限制为本地引用，避免静态检查解析外部资源。
+- 生成代码与 Jinja 不自动执行，结果仍为 needs_review、static_validated、replay_status=pending；可信代码通过既有注册回放后才能激活。README 明确静态检查、回放与真实语义质量的区别。
+
+### 验证
+
+- `ruff format --check drugpaper tests skills`、`ruff check drugpaper tests skills`、`mypy` 和生成器入口 strict mypy 通过；Skill Creator 加载无错误/警告，L0/L1 为 28/199 tokens。
+- 全量 pytest：302 passed、1 skipped（未设置 TEST_DATABASE_URL）。25 项 Skill Creator 测试覆盖原包 hash、实际指导注入、加载/发现、参数和白名单、无效声明/Schema/入口/回放拒绝、Artifact 保存与失败记录，以及生成包保存→注册双用例回放→Agent 工具调用的完整链路。
+
+## [Unreleased] - 2026-12-02 · 分子可视化前端（弹窗叠加 / 点击详情 / context_note 注入）
+
+### 新增
+
+- `web/` 图表块弹窗（`BlockPopup`）图片上新增**分子 bbox 叠加层**（`MoleculeOverlay.vue`）：`bbox / figure.width|height` 百分比定位（与弹窗图同源零换算，不依赖图片加载时序与 resize）；红实线（`recognized`，含黑底编号角标）/ 橙虚线（`detect_only`）/ 灰虚线（`failed`）三态样式；仅分子框激活 pointer-events，不遮挡图片交互。
+- 点击分子框弹出**单分子识别结果卡**（`MoleculeDetail.vue`）：图片容器底部中央定位（防小图溢出）；SMILES 等宽展示可复制（`smi ?? esmi` 兜底）、markush 分子附 E-SMILES 原文与 markush/SRU 徽标、置信度；`detect_only`/`failed` 如实显示失败原因；Esc 优先于弹窗关闭。
+- 弹窗头新增**分子状态条**：`molecular_status` 非 done 时显示（"分子识别中 (x/y)" 轮询进度 / "未配置" / 失败原因），不阻断既有图片与 caption 展示（`Promise.allSettled` 语义：分子层失败独立降级）。
+- **`context_note` 注入**：`send()` 对待发送 chips 中带图表来源的，经 `lib/molSummary.ts`（新建纯函数）按用户确认格式生成分子摘要（"图中红色方框，编号为0的分子，smiles为…"，markush 附 esmi，多图分段），随消息作为 `context_note` 发送（`sendMessage`/`streamMessages` 增可选参数，无 recognized 分子不携带）；气泡展示保持用户原文（后端契约）。Composer chip 追加 ` · N 分子` 徽标（store 实时派生，running 期间不过期）。
+- `DocumentCard` 新增分子状态徽标与**「重跑分子识别」入口**（parsed 且 none/failed 时显示）→ `POST /molecules/rerun`（409 透传提示）→ 5s 轮询 `GET /documents` 至终态刷新侧边栏；查看器同开时分子层立即进轮询。
+- 查看器 `openViewer()` 与清单/layout **并行拉取**分子数据（`GET /documents/{id}/molecules`）；`running` 时 5s 轮询（请求序号防切文档竞态）；关闭/切换清空（不缓存，权威在后端）。
+- `src/types/index.ts` 新增 `MolecularStatus`/`MoleculeInfo`/`MolecularFigure`/`MolecularTree`/`DocumentMolecules`（与后端 `documents/molecular.py` 契约一一对应，失败字段为 null 不省键）。
+
+### 变更
+
+- 后端 `workspace_dict` 文档摘要补 `molecular_status` / `molecular_error` 两键（`conversations/service.py`）：`DocumentCard` 徽标与重跑判断的数据源是 workspace 摘要快照，不补则需对每个任务额外 `GET /documents/{id}`（N+1）。
+
+### 验证
+
+- `npm run build`（vue-tsc + vite）通过；后端 ruff format/check、mypy 全绿，全量 pytest 274 项通过（`test_conversations.py` +1 断言：workspace 详情摘要含分子状态）。
+- 实现裁定（记入 `web/docs/MOLECULAR-PLAN.md` §8）：bbox 百分比定位替代 PDF 点换算（弹窗图是 CSS 自然缩放）；`ContextPick` 只存 `imgPath` 不存 `moleculeCount`（实时派生防 running 期间过期）；`images/` 中间产物查不到分子属正常降级（后端送检集合只含 `merged_images/`）。
+- 真实样例手动验收（`MOLECULAR-PLAN.md` §6 十三项）待浏览器联调：Figure 1 双红框重合、点击分子 smi=LY3154207/ASP4345、`context_note` Network 逐字验证、气泡原文回归、失败恢复 chips 保留、running 状态条轮询至 done。
+
+## [Unreleased] - 2026-12-03 · 分子子图写入目录视图（molecules/ 子目录）
+
+### 新增
+
+- 分子流水线的裁剪子图现在同步写入**目录视图**：`documents/{user_id}/{pdf_sha256[:16]}/molecules/{图表文件名}_mol{分子index}.{jpg|png}`——与 MinerU 解析产物同层级、同文档目录；文件名即所属图（去目录的 `merged_images/` 文件名 stem）+ 分子编号，与树里 (figure, molecule index) 定位约定一致。字节从 BlobStore 内容寻址对象读回写入（同一份字节，视图非权威）；扩展名按字节嗅探。
+- `index.json` 追加 `kind=molecular` 账本记录（`figure_index` / `img_path` / `files: [{path, blob_ref, local_path}]`），与解析记录共存于同一追加式账本。
+- **终态快照 `molecules/result.json`**：流水线结束（done 或 failed——部分结果同样有调试价值）时把完整树写一份本地可读 JSON（orjson 缩进），内容与 `GET /documents/{id}/molecules` 响应同构（`document_id` / `molecular_status` / `molecular_error` / `result` 自包含）；重跑覆盖；非权威，写失败只记 warning。
+- `MolecularService` 构造新增可选 `documents_for` 注入（`Services.molecular()` 传入，与 `DocumentService` 共用同一视图根）；**视图写入失败只记 warning 不阻断流水线**（非权威，AGENTS.md §2.4 辅助降级可见）；删除文档时 `delete_doc` 整目录删除自动覆盖 `molecules/`；未配置 `DOCUMENTS_ROOT`/S3 视图时不写任何文件。
+
+### 变更
+
+- 重跑覆盖语义：同图同分子写同路径（原子写内容相同跳过，幂等）；**边界**——重跑后分子数变少时旧视图文件会残留（非权威、无害；权威以 `molecular_result` 树为准），记入设计文档 §10。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 pytest 277 项通过（+3）。
+- `tests/unit/test_molecular.py` +3 项：视图写入（文件名约定、字节与 BlobStore 逐一一致、index.json 分子账本、result.json 快照与 API 响应同构、删除文档整目录清理含 molecules/）、视图后端故障只记 warning 且权威树不受影响、未配置视图时不写文件照常完成。
+
+## [Unreleased] - 2026-12-02 · 分子流水线后端（自动触发 / 树状 JSON / context_note 注入）
+
+### 新增
+
+- 新增 `MolecularService`（`drugpaper/documents/molecular.py`）：MinerU 解析成功后自动触发的后台分子流水线——遍历 `parse_result.files[]` 中 `merged_images/` 全部图表（按 path 排序稳定序），逐图执行 `detect_molecules`（YOLO 检测框）→ `crop_image_regions`（子图写回 BlobStore）→ `recognize_molecules`（≤16 分批识别，按 `input_index` 对位映射），结果聚合为树状 JSON 落 `documents.molecular_result`。流水线内部直调工具实例（`tool.run(ctx, input)`，不经过 ToolRegistry——宿主后台编排非模型调用），已由 `scripts/mol_pipeline_demo.py` 端到端验证。
+- 树状 JSON 契约（`document → figures → molecules`）：`figures[]` 覆盖全部图表一张不漏（失败带 `status=failed` 占位、0 分子空记录是显式结果）；`molecules[].index` 图内按 bbox 顺序显式重编号（不透传服务端 index）；单分子三态 `recognized`（完整识别）/ `detect_only`（检测到但识别失败，有 bbox+crop 无结构文本）/ `failed`（裁剪失败仅 bbox）；失败字段为 `null` 不省键。逐图**增量落库**（running 期间每图一事务写局部树），前端轮询可见进度。
+- 新增迁移 `0004_molecular`：`documents` 表增加 `molecular_status`（`none`/`running`/`done`/`failed`，默认 `none`）/ `molecular_result`（JSONB）/ `molecular_error` / `molecular_started_at` / `molecular_finished_at` 五列，模式对齐 `parse_*`。失败语义（AGENTS.md §2.4）：流水线失败不回滚文档 `status=parsed`（解析与分子独立）；单图失败继续其余图；单分子识别失败不中断同图；整体 `failed` 时部分结果保留。
+- 新增 API：`GET /api/v1/documents/{id}/molecules`（状态 + 树 + `progress`；`none` → 200 且 `result=null`，`running` → 局部树+进度；未解析 409 `NOT_PARSED`）与 `POST …/molecules/rerun`（202 手动重跑兜底，覆盖旧结果；running → 409 `ALREADY_RUNNING`；未配置 → 409 `MOLECULAR_SERVICES_UNCONFIGURED` 显式失败）。
+- 新增 `context_note` 消息协议（`POST /conversations/{id}/messages` 请求体新增可选字段，≤8000 字符）：前端生成的附加上下文文本（如分子摘要），后端只拼接不解释——注入 `content + "\n\n" + context_note` 进送模型的 `user_input`（进 checkpoint 多轮历史），`messages` 表与前端气泡保持用户原文。带图时 TextPart 为拼接文本、ImagePart 原样。
+- `GET /documents` 响应（`to_dict`）增加 `molecular_status` / `molecular_error` 字段，前端轮询文档详情即可驱动分子层状态。
+
+### 变更
+
+- `Settings.molparser_base_url` 兼容读取 `MOLPARSER_URL` 与 `MOLPARSER_BASE_URL` 两种环境变量命名（`AliasChoices`）——修复历史部署 `.env` 用旧名导致 `recognize_molecules` 工具从未注册的隐患；`.env` 新增 `YOLO_URL`（此前只有 yolo 服务自身的部署变量 `YOLO_BASE_URL`，检测工具地址从未配置）。
+- `DocumentService.delete` 的 blob 引用计算（refs 与 shared 两处）补遍历 `molecular_result` 树的 `molecules[].crop_blob_ref`——裁剪子图随文档删除清理，不再产生孤儿 blob；被其他文档引用的子图仍受共享保护。
+- `start_parse` 重新解析时重置分子五列（旧结果作废），解析成功后自动重跑流水线（`_finish` 成功分支经 `on_parsed` 回调注入，`Services` 层组合避免 service 循环依赖）；`Services.aclose` 等待流水线后台任务收尾。
+- `MolecularService` 与 `DocumentService` 同模式：进程内 `_running` 集合防同文档并发触发，不做跨进程协调；写库前校验 `molecular_status == running`，期间发生重新解析（重置为 `none`）则本任务写入全部跳过（旧结果作废，rerun 兜底）。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 pytest 274 项通过（+20，1 项 PostgreSQL 集成测试因未设置 `TEST_DATABASE_URL` 跳过）。
+- `tests/unit/test_molecular.py` 15 项（httpx2.MockTransport 假 YOLO/MolParser 共用 transport 按 URL 分发，PyMuPDF 构造确定性渐变图真实走完 detect→crop→recognize）：完整链路 2 图（2 分子/0 分子）树逐字段断言（index 连续/bbox 原值/空图占位/失败字段 null 不省键）、recognized 全字段、单图检测失败其余图正常整体 done、检测全局 500 整体 failed + 失败图占位一张不漏、识别 500 批落 detect_only 且 crop 保留、ok=true 但服务端漏条目对位校验落 detect_only、17 分子分 2 批识别且按序对位、未配置自动路径静默 none / rerun 显式 409、running 互斥 409、start_parse 重置五列 + 解析成功自动触发端到端、API 契约（none/running/done 各态响应、rerun 202/409、404/409 错误体一致）、to_dict 新键、Settings 双命名兼容、删除文档清理裁剪子图 blob（含 shared 保护）。
+- `tests/unit/test_conversations.py` +4 项：带 `context_note` 模型收到拼接文本且落库为用户原文、带图 + note TextPart 拼接 ImagePart 原样、不带 note 行为回归、超长 422、多轮历史含首轮注入文本。
+- Alembic 双向验证：空 SQLite `upgrade head` 幂等 + `downgrade 0003` + 再升回，5 列 PRAGMA 实库确认；开发 PG（`drugpaper_v2`）`upgrade head` → `alembic_version=0004_molecular`，`information_schema` 确认 5 列。
+- 测试基础设施发现并修正：带 `validation_alias` 的 Settings 字段在 init 时必须用 alias 名传参（字段名被忽略），测试夹具改用 `YOLO_URL=`/`MOLPARSER_URL=` 形式并 `_env_file=None` 隔离本机 `.env`（env 值优先级高于 kwargs）。
+- 真实服务手动 E2E（`add53facc553df30` 样例，17 图论文）：待前端联调时执行——`POST /rerun` → 轮询 GET 至 done → Figure 1 两分子 smi 与 demo 已验证真值一致（LY3154207 / ASP4345）→ 带图 + context_note 提问验证模型引用。
+
+## [Unreleased] - 2026-12-02 · 图像裁剪 Tool（crop_image_regions，串起分子链路）
+
+### 新增
+
+- 新增 `crop_image_regions` Tool（`drugpaper/tools/crop.py`）：按像素坐标 bbox 列表把一张图像裁剪为多个子图并写回 BlobStore，返回子图 `blob_ref` 列表——串起分子链路的中间一环：`detect_molecules`（图表 → 检测框）→ 本工具（bbox → 子图 blob_ref）→ `recognize_molecules`（子图 → E-SMILES）。纯本地计算（PyMuPDF Pixmap 的 samples 行切片裁剪，主依赖已有），无条件注册。
+- 坐标语义显式声明：`bbox` 为 `[x0,y0,x1,y1]` 像素坐标（左上原点），与 `detect_molecules` 的 `bbox_xyxy` 同一坐标系；`bbox_xywh_normalized` 需先乘宽高还原为像素再传入（写入工具描述，防止误用）。
+- 编码与色彩：子图输出 JPEG（默认）或 PNG；CMYK 输入统一转 RGB、带 alpha 的输入剥离 alpha（JPEG 不支持 alpha，且 Pixmap 1.28 无区域裁剪构造器——按行切片 samples 实现）。越界 bbox 夹取到图像边界（交集裁剪，检测框轻微越界是常态）；夹取后小于 4×4 像素的退化区域显式拒绝。
+- 显式失败路径：源 blob 缺失 / 非受支持图像类型（与 `load_image` 同白名单）、解码失败、色彩转换失败、bbox 逆序 / 非有限数字、区域过小均返回 `ok=false` 且带 `regions[i]` 定位（一条非法整次失败，不留部分成功态）；`refs` 为子图 `blob_ref` 列表（内容寻址、幂等重放）。`side_effect="write_fact"`（子图是写回存储的事实产物）。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过（pymupdf 无类型标注的 Pixmap/tobytes 调用处行内 `# type: ignore[no-untyped-call]` 压制，集中注释说明）；全量 pytest 254 项通过（+15）。
+- `tests/unit/test_crop_tool.py` 15 项（pymupdf 构造确定性测试图，不读磁盘 fixture）：正常裁剪两区域并写回（子图内容不同、refs 一一对应、JPEG 解码回验尺寸）、PNG 无损裁剪（行像素值精确断言：上黑下灰 128）、带 alpha PNG 源剥离 alpha 正常裁剪、越界 bbox 夹取到边界、blob 缺失 / 非图像 / 逆序 / 过小 / 图外区域显式失败、不可 coerce 的 bbox 与非法长度被 Schema 拒绝、空 regions / 33 个 regions 超限拒绝、NaN 直接构造绕过 Schema 验证 `_finite` 守卫、`regions[1]` 非法时整次失败带定位、白名单拒绝。
+
+## [Unreleased] - 2026-12-02 · 远程分子识别 Tool（recognize_molecules）
+
+### 新增
+
+- 新增 `recognize_molecules` Tool（`drugpaper/tools/mol_recognize.py`）：对 BlobStore 中的图像（按 `blob_ref` 列表，≤16，重复去重后上传一次）执行远程分子结构识别（MolParser 兼容单步协议 `POST /recognize`，multipart 字段 `files` + 表单 `rec_only`），返回每条识别结果（`smi` / `esmi` / `cxsmiles` / `markush` / `sru` / `groups` / `bbox` / `confidence`）与按服务端一致回退链（`esmi` → `caption` → `raw_caption`）提取的 `esmiles` 列表。定位与 `mineru_parse` / `detect_molecules` 一致——只做协议适配，不解释结果语义（Markush 替换、分子拼接由调用方处理）；`esmi` 是后续 `substitute_markush` 分子拼接的原料。`rec_only=false` 时先 MolDet 检测再逐框识别（一图多条带 bbox 的结果）。
+- 显式失败路径：blob 缺失、非受支持图像类型（与 `load_image` 同白名单）、超 10 MiB（客户端预检不发请求）、服务 4xx/5xx（detail 透传）、响应非 JSON、`results` 为空、结构不合法（input_index/字符串/布尔/bbox 逐项校验）、某条结果 esmi/caption/raw_caption 全空（拿不到结构文本不静默丢条）均返回 `ok=false`；网络错误统一显式失败。结果不写入存储，`refs` 为实际上传的去重图像引用。
+- `Settings` 新增 `molparser_base_url` / `molparser_timeout_s`（环境变量 `MOLPARSER_URL` / `MOLPARSER_TIMEOUT_S`）；bootstrap 条件注册：未配置 `MOLPARSER_URL` 不注册，引用它的调用方显式失败（与 `mineru_parse` / `detect_molecules` 同语义）。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 pytest 239 项通过（+27，1 项 PostgreSQL 集成测试因未设置 `TEST_DATABASE_URL` 跳过）。
+- `tests/unit/test_mol_recognize_tool.py` 27 项（httpx2.MockTransport，不访问真实端点）：协议形状（POST /recognize、multipart `files`、表单 `rec_only` true/false）、多图上传、重复引用去重（上传一次 + refs 去重）、正常返回与 `esmiles`、esmi 回退链（caption / raw_caption 两级）、三字段全空显式失败、参数 Schema 拒绝（空列表 / 17 张 / 非法 ref）、白名单拒绝、blob 缺失 / 非图像 / 超 10MiB 客户端预检、服务 400/413/500/503 显式失败（detail 透传）、非 JSON 响应、9 种畸形响应结构逐一显式失败、未配置地址拒绝构建、bootstrap 仅在配置后注册（side_effect / 超时覆盖断言）。
+
+## [Unreleased] - 2026-12-02 · 远程分子检测 Tool（detect_molecules）
+
+### 新增
+
+- 新增 `detect_molecules` Tool（`drugpaper/tools/mol_detect.py`）：对 BlobStore 中的图像（按 `blob_ref`）执行远程分子结构检测（YOLO 兼容单步协议 `POST /detect`），返回检测框（`class_name` / `confidence` / 像素 `bbox_xyxy` / 归一化 `bbox_xywh_normalized`）与图像尺寸。定位与 `mineru_parse` 一致——只做协议适配，不解释检测结果语义；输入与 `lookup_figure` 的返回直接衔接（PDF 版面图表 → `blob_ref` → 检测框），为后续"图表送检 → 结果处理"编排打基础。
+- 可选推理参数 `conf` / `iou` / `imgsz` 透传服务端（范围校验与服务端一致：conf/iou ∈ [0,1]、imgsz ∈ [32,4096]），省略不发送、由服务端用默认值；服务启用鉴权时经 `YOLO_API_KEY` 注入 `X-API-Key` 头。
+- 显式失败路径：blob 缺失、非受支持图像类型（与 `load_image` 同白名单，字节嗅探）、超 10 MiB（客户端预检，不发出请求）、服务端 4xx/5xx（detail 透传）、响应非 JSON 或结构不合法（width/height/detections/坐标/置信度逐项校验）均返回 `ok=false`；网络错误统一转显式失败，不依赖注册表兜底。结果不写入存储，`refs` 为被检测图像的 `blob_ref`。
+- `Settings` 新增 `yolo_base_url` / `yolo_api_key` / `yolo_timeout_s`（环境变量 `YOLO_URL` / `YOLO_API_KEY` / `YOLO_TIMEOUT_S`）；bootstrap 条件注册：未配置 `YOLO_URL` 不注册，引用它的 Skill / Agent 定义显式失败（与 `mineru_parse` 同语义）。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 pytest 212 项通过（+27，27.3s；1 项 PostgreSQL 集成测试因未设置 `TEST_DATABASE_URL` 跳过）——同时确认上一条目中"30 秒内未确认"的全量测试实际通过（耗时约 27s，超出当时的 30s 输出等待窗口属正常）。
+- `tests/unit/test_mol_detect_tool.py` 27 项（httpx2.MockTransport，不访问真实端点）：协议形状（POST /detect、multipart 字段 `file`、查询参数透传、省略不发送）、鉴权头、正常返回结构与 refs、参数 Schema 拒绝、白名单拒绝、blob 缺失 / 非图像 / 超 10MiB 客户端预检（不发请求）、服务 401/413/429/500 显式失败（detail 透传）、非 JSON 响应、13 种畸形响应结构逐一显式失败、未配置地址拒绝构建、bootstrap 仅在配置后注册（side_effect / 超时覆盖断言）。
+
+## [Unreleased] · Agent 回答 Markdown 展示
+
+### 新增
+
+- 前端历史与流式 Agent 回答支持 Markdown 标题、粗体、列表、链接、引用、表格和代码块，补充窄屏横向滚动样式；复用现有 markdown-it，禁用原始 HTML，用户消息与错误提示保持纯文本。
+
+### 验证
+
+- `npm run build --prefix web`（vue-tsc + Vite）通过；Markdown 块结构、原始 HTML/危险链接拒绝及未闭合流式片段的 Node 冒烟检查通过。
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 pytest 30 秒内无输出，超时终止，未确认测试通过。
+
+## [Unreleased] - 2026-12-02 · 会话历史消息顺序修复
+
+### 修复
+
+- 会话消息的最新窗口、展示顺序和 `before` 分页统一使用 `created_at + role + id` 稳定排序键；分页游标改为定位消息后按同一排序键继续向前读取。ULID 的随机位在同一毫秒内不保证单调递增，不能作为时间顺序。
+- 新一轮 user 与 assistant 消息写入时显式相隔 1 微秒，保证 user 排在该轮 assistant 前；旧数据的同时间戳消息使用 role 顺序兜底。
+
+### 验证
+
+- `ruff format --check`、`ruff check` 和 `mypy drugpaper/conversations/service.py` 通过。定向 pytest 回归用例在 30 秒内未结束，已停止；测试结果未确认。
+
+## [Unreleased] - 2026-12-01 · 文档查看器前端（PDF 渲染 + 版面块点击提取 + 右键上下文）
+
+### 新增
+
+- `web/` 新增 PDF 查看器右栏面板（`web/docs/PDF-VIEWER-PLAN.md` 阶段 1 全量）：任务会话解析完成后 `DocumentCard` 出现「打开文档」按钮 → `App.vue` 切三栏布局（`286px / 1fr / clamp(360px,38vw,640px)`，三档响应式断点）挂载 `PdfViewerPanel`。
+- 渲染：pdf.js 4.10 渲染 `_merged.pdf`（带版面标注默认项）+「版面 / 原稿」双 variant 即时切换（实例 LRU 缓存，origin 缺失禁用+提示）；页码输入/上下页（程序滚动与用户滚动双向同步）、缩放 −/+/适宽、`IntersectionObserver` ±120% 懒渲染（离屏释放 canvas、渲染任务 cancel 防竞态、devicePixelRatio 物理尺寸）。
+- 点击提取（文本块）：`layout.json` 热区层叠在 PDF 画布上（bbox × zoom 纯 CSS 换算，块间空白透传滚动；仅版面视图生效）；hover 高亮（图表块红色系）；点击弹 `BlockPopup`：类型徽标 + markdown-it 渲染 OCR 文本（`html:false, linkify:false`，OCR 按不可信输入）、复制原始 text（LaTeX 原文，2s「已复制」反馈）、Esc/点遮罩关闭。
+- 图表块弹窗：`merged_img_path` 优先回退 `img_path`，经清单 `assets` 解析 blob URL 显示图片 + caption/footnote（表格无结构化文本——如实显示图片，不伪造 markdown 表格；路径查不到显示「图片缺失」占位）。
+- 右键添加上下文（图像/表格块）：右键热区 → `BlockContextMenu`「添加到会话上下文」→ 以 chip（「▣ 文档 P{n} · 图像/表格」）挂到 Composer → 随下一条消息作为 `image_blob_refs` 发送（与本地附件合并、按 blob_ref 去重、合计 16 上限禁用+提示）；发送成功清空、失败/取消保留、切换会话清空；弹窗内提供同一动作的可见按钮。
+- 联动：切换到不同任务/普通会话自动收起面板并清 chips（同任务会话间保持）；重新解析中入口禁用 + 面板「内容可能过期」横幅（`pollDocument` 检测）；关闭/Esc 收起并销毁 pdf 实例（layout 缓存保留，重开秒开）；SSE 流式发送与面板互不影响。
+- 可拖拽分栏：聊天区与 PDF 面板之间新增 `PanelResizer` 分栏条（7px，hover 高亮），拖拽实时调整两侧宽度（指针捕获跟踪，拖拽期间锁定 `col-resize` 光标并禁选文本）；宽度 clamp（面板 ≥300px、聊天区保底 ≥320px），localStorage 持久化（重开面板/刷新保持用户宽度），双击恢复默认 38vw；≤560px 视口面板全屏覆盖时分栏条隐藏。拖拽只改容器宽度，不触碰渲染 zoom（需要随宽度自适应点面板「适宽」）。
+
+### 验证
+
+- `npm run build`（vue-tsc + vite）通过（74 modules；pdfjs worker 1.4 MB 独立资源按需加载）。无前端自动化测试（现状即无测试框架，见 `web/docs/CODEMAP.md` §8）。
+- 真实样例后端冒烟（17 页论文 `doc_01M8M2TG…`，新代码临时实例 18091，共享运行中 PG/MinIO，验证后已关闭）：viewer 清单 200 且结构与 TS 类型逐字段一致；`assets` 36 项（`images/` 19 + `merged_images/` 17）与规划实测一致；layout 17 页 146 块（title 18 / text 96 / image_body 21 / table_body 4 / list 7）一致；25 个图表块按「`merged_img_path` 优先、无则回退 `img_path`」解析的路径全部命中 `assets`；`merged.pdf`/`origin.pdf`/图片字节下载 200 且与清单 `bytes` 一致；layout.json sha256 = blob_ref、字节数一致；响应无 `local_path`/`doc_out` 泄漏。
+- 人工 UI 清单（`PDF-VIEWER-PLAN.md` §8 20 项）待浏览器联调逐项执行；其中「重开走 blob immutable 缓存」（Network 确认）与「真实模型看图回答」两项需人工完成。
+- 实现取舍（记入前端规划实现记录）：pdf.js 实例缓存 key 为 `docId#variant` 上限 4（规划「上限 2」无法表达同文档双 variant 即时切换）；pdfjs-dist 类类型带 `#private` nominal 字段，跨 vue-tsc props 推断报结构不兼容，组件统一用 `lib/pdf.ts` 导出的结构化 duck 类型。
+
+### 修复
+
+- 查看器 PDF 白屏（前端联调首报）：`PdfViewerPanel` 的 `pdfDoc` 此前用普通 `ref`，Vue 深度响应式 Proxy 包装 `PDFDocumentProxy` 后，pdf.js 类的 `#private` 字段（私有字段无法穿透 Proxy）访问抛 `TypeError: Cannot read from private field`，且被渲染 catch 静默吞掉 → canvas 恒为 0×0、页面只剩骨架占位。改为 `shallowRef`（只追踪引用替换、不代理实例内部），并把 `getPage` / 渲染任务失败从静默吞改为 `console.error` 显式暴露（本次排障正是被静默吞错掩盖了真实原因）。
+- 浏览器实测（无头 Chromium + 真实 17 页论文）：修复后渲染正常——右栏显示论文首页（标题/摘要/Figure 1/双栏正文，449×592 canvas、可视 2 页懒渲染、控制台零错误）；点击标题热区弹窗正常（「标题」徽标 + OCR 文本、LaTeX 片段 `^ { \prime }` 原样显示，符合 v1 边界）；右键 Figure 1 热区出菜单、25 个图表热区可交互、「添加到会话上下文」后 Composer 出现 chip「▣ 文档 P1 · 图像」。
+- 分栏拖拽实测（同环境，合成 PointerEvent 序列）：面板 486→674px（指针左移 200px）且 `localStorage` 写入「674」、拖拽结束 `panel-resizing` 锁定类正确移除；指针拖至极右被 clamp 至下限 300px；双击分栏条恢复 486px（38vw）并清除记忆；拖至 700px 在 1280px 视口被聊天区保底约束 clamp 至 674px（符合设计）；关闭重开面板后记忆宽度生效、canvas 渲染正常。
+
+## [Unreleased] - 2026-12-01 · 文档查看器后端（viewer 清单 + page_count 回填）
+
+### 新增
+
+- `GET /api/v1/documents/{id}/viewer`（`documents/service.py` 新增 `viewer_manifest` + 查找助手，`api/documents.py` 新增路由）：文档查看器清单，为前端 PDF 渲染面板提供两份数据——① 可渲染 PDF（`pdf.merged` 带版面标注、默认渲染项；`pdf.origin` 原稿对照，缺失为 `null` 不报错）；② 点击提取数据源 `*_layout.json` 与图片资产映射 `assets`（`images/` 与 `merged_images/` 两前缀的 image 条目，`path → {blob_ref, url, bytes, content_type}`；两目录文件名零交集，必须同时收集，块的 `merged_img_path` 与回退 `img_path` 两种解析路径才能全部命中）。文件字节复用既有 `GET /blobs/{ref}`（用户隔离 + immutable 缓存）；响应不含 `local_path` / `doc_out` 等存储布局信息。错误语义（显式失败）：`status != parsed` → 409 `NOT_PARSED`（`failed` 时 message 附 `parse_error` 摘要）；parsed 但缺 `_merged.pdf` 或 `*_layout.json` → 409 `VIEWER_SOURCE_MISSING`；不存在 / 跨用户 → 404。
+- `DocumentService._finish` 回填 `page_count`：解析成功时在事务外读取 `*_layout.json` blob，按顶层页数组长度写入（读取/解析失败只记 warning，不影响 `parsed` 状态；存量已解析文档不回填，重新解析时自然写入）。`GET /documents` 响应中此前恒为 `null` 的 `page_count` 变为实际页数；前端仍以 pdf.js `numPages` 为准。
+- 查看器「右键添加图像/表格块到会话上下文」**零生产代码改动**：复用既有 `POST /conversations/{id}/messages` 的 `image_blob_refs` 管道（viewer 清单 `assets` 的 `blob_ref` 由 MinerU 经同一用户 BlobStore 写入，可直接作为附件引用，无需重新上传），本次仅补齐回归测试。
+
+### 验证
+
+- `tests/unit/test_document_viewer.py` 新增 11 项：§4 契约与 `files[]` 字段一致性（`url == /api/v1/blobs/{ref}`；序列化全文断言无 `local_path` / `doc_out` / `task_id` / 存储路径泄漏）；assets 双前缀收集 + `content_type` 过滤（`images/notes.txt` 不进），缩微 layout（两种块引用形态）按「`merged_img_path` 优先、无则回退 `img_path`」解析出的路径全部命中；`uploaded` / `parsing` / `failed` → 409 `NOT_PARSED`（failed 含 parse_error 摘要）；缺 `merged` / 缺 `layout` → 409 `VIEWER_SOURCE_MISSING`；不存在 / 跨用户 → 404；无 `_origin.pdf` → 200 且 `origin=null`；错误体 `{error:{code,message,details}}` 与既有端点一致；`page_count` 正常回填（3 页缩微样例）与 layout 损坏（状态仍 `parsed`、`page_count=null`、caplog 断言 warning）；doc 绑定会话 `image_blob_refs`（取假产物 `images/` 条目 blob）→ 假模型收到解析后的 `ImagePart`（`data_b64` 非空、mime 按实际字节修正为 `image/png`）、`messages` 行记录 refs；超 16 个 refs → 422（pydantic `max_length` 标准校验错误体）。
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 184 项测试通过（+11），1 项 PostgreSQL 集成测试因未设置 `TEST_DATABASE_URL` 跳过（既有行为）。
+- 手动 E2E（真实 MinerU 样例 + 真实 vision 模型）待前端联调时执行：curl viewer 清单 → 浏览器渲染 `pdf.merged.url`（带版面框）→ `assets` 图片 URL 可显示 → `layout_json` 下载与本地 sha256 一致 → 取 `assets` blob_ref 经 `POST /messages` 携 `image_blob_refs` 提问、模型回答引用图中内容。
+
+## [Unreleased] - 2026-12-01 · merged_images 路径链路修复（lookup_figure / search_document）
+
+### 修复
+
+- `lookup_figure` 路径匹配重写为三级：完整路径 → 无目录时补 `merged_images/` 与 `images/` 前缀候选 → 文件名兜底（**唯一命中才采用**，多处命中显式拒绝）。此前仅回退 `images/` 前缀——而 `merged.md` 引用的是 `merged_images/`（成图）且两个目录文件名零交集，该回退是死代码；真实验证中模型猜测 `images/figure1` 被拒后无法看图。
+- `search_document` 命中段落附带 `images` 字段：本段及相邻段（ord±1）的 markdown 图片路径。切分规则把图片链接行与 caption 分成独立段落，只返回命中段会让模型拿不到路径而瞎猜；附带给模型后可直接 `lookup_figure → load_image`。工具描述与 `notice` 同步说明该字段。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 173 项测试通过（+5：lookup 精确/裸文件名前缀/目录写错的文件名兜底/歧义拒绝/检索附带相邻图片路径并闭环）。
+- 真实 E2E（JMC 论文 Figure 1，GPT）：修复前模型猜 `images/figure1` 失败、仅凭 caption 文本作答；修复后工具链 `search_document(ok) → lookup_figure(ok) → load_image(ok) → submit_answer(ok)`，回答"我查看了 Figure 1，两个化合物为 LY3154207 和 ASP4345"（引用 `seg_14`）。
+- 事实核对：`merged.md` 17 条图片引用全部指向 `merged_images/`；`parse_result.files` 含全部 17 条对应条目；`images/`（19 条版面裁切块）与 `merged_images/` 文件名零交集。
+
+## [Unreleased] - 2026-12-01 · SSE 打字机（最终答案流式）
+
+### 新增
+
+- 最终答案打字机：网关在流式消费 `submit_answer` 参数分片时，用增量 JSON 解析实时把 `answer` 字符串值的增量作为 `StreamDelta` 透出（`_extract_partial_answer` + `_decode_partial_json_string`：首个未转义 `"answer": "` 必为顶层键；尾部不完整转义序列（如截断的 `\\uXXXX`）保持未消费等下个分片）。两条流式路径都已挂接：chat_completions 的 `delta.tool_calls` 参数分片、responses 的 `response.function_call_arguments.delta` 事件（后者为此前未处理的新事件类型）。`message.end` 仍以权威内容整体替换；前端零改动。`_stream_with_retry` 的 emitted 语义天然防重：已透出答案增量后不再重试，避免 token 重复。
+
+### 边界
+
+- Qwen 回退端点（Hermes 文本工具调用）无增量提取：原始 `<function=…>` 标记以文本形式流出、结束时被替换。主路径（GPT/responses）不受影响。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 通过；全量 168 项测试通过（+6：提取器基础/分片增量/不完整转义等待/键缺失与内容转义、chat_completions 流式 submit_answer 增量透出且不影响 final 拼装、非 submit_answer 工具不透出）。
+- 真实 E2E（GPT `gpt-6-luna`，responses API）：SSE 事件序列 `message.start → 58×token（答案逐字流出）→ tool.start/end → message.end → done`，打字机文本与最终答案一致。
+
+## [Unreleased] - 2026-11-30 · 发布门槛修复（最终测试轮）
+
+### 修复
+
+- 新增 `GET /api/v1/conversations`（全部会话列表，updated_at 降序）：此前没有列表端点，页面刷新后普通会话从侧边栏消失，且无法再次到达。前端 `loadSidebar` 改为并行拉取任务与会话，本地按 `workspace_id` 分组。
+- 修正 `GET /conversations/{id}/messages` 分页语义：此前取"最旧一侧"，超过 limit 的会话最新消息（含刚发出的回复）永远不可见；改为返回**最新** limit 条（升序），`before` 为向上翻页游标。
+- checkpoint 语义统一（SSE 与非流式一致）：`stop_reason=answered / budget_exhausted / validation_failed`（图完整到达 END）保留 checkpoint；`stop_reason=error`（节点异常可能残留 pending 节点）与 runner 抛异常、取消/断开一样清空，避免下一轮被 run() 的 pending 守卫拒绝导致会话卡死。
+- `workspace_dict` 的 document 子对象补 `parse_error`；前端文档卡在解析失败时显示真实原因（此前显示恒为空的 `index_error`）。
+
+### 验证
+
+- `tests/unit/test_release_gates.py` 4 项：取消运行中的 SSE 流（真实 HTTP cancel 端点命中 RunningTurn 注册表 → done → 消息 cancelled → 注册表清空）；错误轮次后下一轮正常完成（checkpoint 清空语义）；消息窗口分页（超限会话返回最新 limit 条 + before 游标）；会话列表端点。
+- 前端修复后 `vue-tsc -b && vite build` 通过。全量：ruff format/check、mypy 通过；162 项测试通过。
+
+## [Unreleased] - 2026-11-30 · Vue 前端初版
+
+### 新增
+
+- 新增 `web/` 目录：Vue 3.5 + Vite + TypeScript + Pinia 前端初版。功能：侧边栏（普通会话 + 任务树，任务可展开会话列表 / 新建会话 / 删除）、消息流（用户/助手气泡、附件图片、引用 block_id、错误/取消态）、SSE 流式消费（`fetch` + `ReadableStream` 解析，乐观渲染 + `message.end` 权威替换 + 工具徽标）、输入框（Enter 发送 / 附件图片经 `POST /blobs` 上传 / 停止按钮调 `cancel`）、会话内上传 PDF 升级任务（`POST /documents` → `POST /workspaces` → 触发解析 + 轮询状态，文档卡显示解析进度）。UI 为手写 CSS（未接 Naive UI/Tailwind）；vite 代理 `/api` → `BACKEND_URL`（默认 8000）。
+
+### 验证
+
+- `vue-tsc -b && vite build` 通过（42 modules，gzip 46 KB）。
+- 真实端到端（vite 代理 → 后端 18090 → GPT）：`GET /api/v1/agents` 代理 200；SSE 多轮历史累积（input_tokens 477→609，第二轮回答引用上文）；升级全链路（上传幂等 → workspace created → 会话绑定 → 解析 87 s parsed）；文档问答（`doc_qa` 调 `search_document`，答案引用 `seg_14`，内容与 Figure 1 caption 一致）。
+- 后端全量：ruff format/check、mypy 通过；158 项测试通过。
+
+## [Unreleased] - 2026-11-30 · SSE 流式输出与取消
+
+### 新增
+
+- `ModelClient.chat_stream` 协议与 `StreamEvent`（`StreamDelta` / `StreamToolCall` / `StreamFinal`）：`OpenAICompatClient` 对 chat_completions 与 responses 两种 API 实现流式，delta 文本增量、分片 tool_calls 按 index 拼接、流末拼出与 `chat()` 等价的完整 `ChatResponse`（usage、Hermes 文本兜底、工具名改写/还原）；`_stream_with_retry` 只在未向下游产出事件时重试，防止 token 重复。`RoutedModelClient.chat_stream` 镜像候选回退 / 限流 / 任务参数注入，emitted 后不回退；下游客户端无 `chat_stream` 时退化为 `chat()` + 单个 final。
+- `AgentRuntime` 流式回调 `StreamCallback`（on_token / on_tool_start / on_tool_end，同步）：`_chat()` 在有回调且请求非结构化时走流式；图结构与状态机不变；`on_tool_start` 基于最终响应统一触发，保证与 `on_tool_end` 成对（流式 / 非流式 / 退化路径对称）。
+- `POST /api/v1/conversations/{id}/messages` 双模式：`Accept: text/event-stream` 返回 SSE（事件 `message.start` / `token` / `tool.start` / `tool.end` / `message.end` / `error` / `done`），否则保持非流式 JSON。`POST /conversations/{id}/cancel`：进程内注册表（`RunningTurn`）取消运行任务；无运行任务时数据库兜底置 cancelled。非流式路径同样注册 `RunningTurn`。
+- 取消 / 客户端断开 / 运行异常均有明确终态：`cancelled`（含清空该会话 LangGraph checkpoint——pending 节点若保留，下一轮会从断点续跑旧流程，悬空 tool-call 违反消息成对协议；展示历史在 `messages` 表不受影响）、`error`（含兜底答案的失败运行，`stop_reason=error` 即终态 error）。`BudgetedModel.chat_stream` 补齐 Skill 预算约束（任务白名单、次数、max_tokens 封顶），不因流式绕过 manifest 契约。
+
+### 验证
+
+- `ruff format --check`、`ruff check`、`mypy` 全部通过；完整测试 158 项通过，1 项 PostgreSQL 集成测试因未设置 `TEST_DATABASE_URL` 跳过。
+- `tests/unit/test_streaming.py` 8 项 + `tests/unit/test_streaming_cancel.py` 4 项：chunk 拼装（文本 / 分片 tool_calls / usage / Hermes / 工具名还原）、候选回退（未产出事件时回退）、运行时回调成对触发、SSE 事件序列、同会话进行中 409、取消数据库兜底、运行异常终态 error（非 cancelled）、多轮流式历史累积、取消后同会话新消息从全新上下文正常完成（P0 修复验证）、`BudgetedModel.chat_stream` 预算约束。
+
 # Changelog
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。仅记录当前仓库仍然存在的实现；已经移除的历史业务模块不再保留在本文件中。

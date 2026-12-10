@@ -115,6 +115,7 @@ message(assistant): pending → streaming → complete | error | cancelled
 | `role` | `String(16)` | `user` / `assistant` |
 | `content` | `Text` | 文本；assistant 流式中为逐步追加的增量 |
 | `image_blob_refs` | `JSON` | 用户随消息上传的图像引用列表 |
+| `text_contexts` | `JSON/JSONB` | 用户所选文本完整快照，含文档/layout版本及点击和来源位置；0005迁移，旧消息空数组 |
 | `citations` | `JSON` | assistant 引用的块 `[{block_id, heading_path, quote}]` |
 | `run_id` | `String(96)` 可空 | assistant 消息对应的运行 |
 | `status` | `String(16)` | `pending` / `complete` / `error` / `cancelled` |
@@ -126,7 +127,7 @@ message(assistant): pending → streaming → complete | error | cancelled
 **设计说明**：LangGraph checkpoint 按 `thread_id = conversation.id` 存 Agent 内部状态（工具消息、预算、能力状态、**完整的消息历史**）；`messages` 表存前端展示用的消息。两者用 `run_id` 关联，但用途不同：
 
 - checkpoint 的 `messages`：运行态，含 assistant tool-call / `role=tool` 工具返回 / 中间说明，结构随运行时版本变化，**不能直接展示**。
-- `messages` 表：展示态，只存 user 文本 + assistant 最终文本 + citations，稳定、可分页。
+- `messages` 表：展示态，保存 user 正文、图像引用/文本附件快照、assistant 最终文本及 citations，稳定、可分页。
 
 **初版不做历史摘要/裁剪**，两者内容 1:1 对应，不存在「漂移」。将来引入消息压缩时，checkpoint 会被裁剪而 `messages` 表保留全量，届时必须补「裁剪边界可追踪」的规则（记录 checkpoint 实际覆盖到哪条消息）。
 
@@ -184,6 +185,7 @@ refs:         命中的 block_id
 ```
 
 - 文档范围由 `ToolContext.scope_id`（= `workspace.document_id`）决定，不接受模型指定文档。
+- 命中段落附带 `images` 字段（本段及相邻段 ord±1 的图片路径，指向 `merged_images/`），供模型直接 `lookup_figure → load_image` 查看原图。
 - 工具归宿主业务层（`documents/tools.py`），由 `doc_qa` 通过 `scope_tools` 声明开放；框架只透传 `scope_id`，不解释业务语义。
 - 当前实现：纯 Python 关键词匹配（实时切分），仅适用单文档英文论文规模。
 - 后续 PostgreSQL：`tsv @@ websearch_to_tsquery('english', query)`，按 `ts_rank` 降序；`websearch_to_tsquery` 支持引号短语和 `-` 排除。
@@ -197,12 +199,14 @@ refs:         命中的 block_id
 
 ```
 name:         lookup_figure
-input:        { path: str }        # 检索段落 content 中的图片路径，如 images/a3a9….jpg
+input:        { path: str }        # 检索段落 content 中的图片路径；merged.md 引用 merged_images/（成图，最终使用），images/ 是中间过程文件
 输出:         { path, blob_ref, content_type, bytes }
 refs:         blob_ref
 ```
 
-Agent 流程：检索命中图表段落 → 从 `content` 取图片路径 → `lookup_figure` 拿 `blob_ref` → `load_image` 看图。两个工具都绑定文档（`scope_id`），只能查当前任务的文档。
+Agent 流程：检索命中图表段落 → 从 `content` 的 `![](merged_images/…)` 取图片路径 → `lookup_figure` 拿 `blob_ref` → `load_image` 看图。两个工具都绑定文档（`scope_id`），只能查当前任务的文档。
+
+`lookup_figure` 匹配顺序：完整路径 → 无目录时补 `merged_images/` 与 `images/` 前缀候选 → 文件名兜底（**唯一命中才采用**，多处命中拒绝）。两个目录文件名零交集，不能只回退单一前缀。
 
 不在初版范围的：按图号（"Figure 3"）直接定位图片——需要 `layout.json` 的 caption 对齐，后续补。
 
@@ -233,7 +237,7 @@ Agent 流程：检索命中图表段落 → 从 `content` 取图片路径 → `l
 
 ### 6.1 发送
 
-**当前已实现：非流式**（一次性返回完整 assistant 消息）：
+**双模式**（Accept 头决定；两者均已实现）：
 
 ```
 POST /api/v1/conversations/{id}/messages
@@ -243,7 +247,7 @@ POST /api/v1/conversations/{id}/messages
 
 同一会话已有进行中的回复时返回 `409 RUN_IN_PROGRESS`（由 `messages` 表「同会话单进行中消息」部分唯一索引在数据库层兜底，不依赖进程内锁）。
 
-**后续接入：SSE 流式**（接口不变，仅请求头 / 响应方式变化）：
+**SSE 流式**：
 
 ```
 POST /api/v1/conversations/{id}/messages
@@ -266,14 +270,14 @@ Accept: text/event-stream
 | `error` | `{message, run_id}` | 运行失败，assistant message 置 `error` |
 | `done` | `{}` | 流结束 |
 
-**初版流式范围**：`token` 覆盖模型的所有文本输出；`submit_answer` 是工具调用，其参数（结构化 JSON）不流式解析，只发 `tool.start/end`，最终答案在 `message.end` 一次性给出。打字机效果的最终答案流（需 JSON 增量解析 `answer` 字段）作为后续增强。
+**流式范围**：`token` 覆盖模型文本输出**和最终答案打字机**——网关在流式消费 `submit_answer` 参数分片时，用增量 JSON 解析（`_extract_partial_answer`：首个未转义 `"answer": "` 必为顶层键；尾部不完整转义等下个分片）实时把 `answer` 字符串值的增量作为 `StreamDelta` 透出，`message.end` 仍以权威内容替换。两种 API（chat_completions 的参数分片 / responses 的 `response.function_call_arguments.delta`）都已实现；Qwen 端点的 Hermes 文本调用不做增量提取（答案以原始标记文本流出，结束时替换）。
 
 ### 6.3 后端改动
 
 1. `ModelClient.chat_stream(req, *, task) -> AsyncIterator[StreamEvent]`：新协议方法；`StreamEvent = delta | tool_call | done(ChatResponse)`。`OpenAICompatClient` 对 `chat_completions` 与 `responses` 两种 API 分别实现，流末拼出与 `chat()` 等价的完整 `ChatResponse`（含 `tool_calls`、`usage`、Hermes 文本兜底解析）。
 2. `AgentRuntime` 加 `stream: StreamCallback | None`；`_chat()` 在有回调时走 `chat_stream()`，边消费边回调 `on_token / on_tool_start / on_tool_end`，**图结构与状态机不变**。
 3. `ConversationService.send_message()` 编排：落库两条消息 → yield `message.start` → 运行 → 回调转 SSE 事件 → 更新 assistant 消息 → `message.end` → `done`。
-4. 取消：`POST /conversations/{id}/cancel`；客户端断开同样触发 `asyncio.CancelledError`，assistant 消息置 `cancelled`，LangGraph checkpoint 保留，可通过 `resume` 续跑（初版不暴露续跑入口）。
+4. 取消：`POST /conversations/{id}/cancel`；客户端断开同样触发取消，assistant 消息置 `cancelled`，并**清空该会话 checkpoint**（pending 节点若保留，下一轮会从断点续跑旧流程、悬空 tool-call 违反成对协议；展示历史在 `messages` 表不受影响）。checkpoint 语义统一为：runner 正常返回（含 `stop_reason=error` 的兜底答案，图完整结束）→ 保留；runner 抛异常或被取消 → 状态未知 → 清空。
 
 ### 6.4 历史与上下文
 
@@ -298,7 +302,7 @@ PATCH  /conversations/{id}               {title}
 DELETE /conversations/{id}
 GET    /conversations/{id}/messages      ?before=&limit=
 POST   /conversations/{id}/messages      非流式（SSE 后续接入）
-POST   /conversations/{id}/cancel        ⏳ 待实现（配合 SSE）
+POST   /conversations/{id}/cancel        ✅ 已实现（进程内取消 + 数据库兜底）
 
 # 文档（已有，补充）
 GET    /documents/{id}                   增加 index_status / index_error   ⏳ 列已建，字段待透出
@@ -350,6 +354,11 @@ web/
 
 每步独立可验证，后端先于前端。已完成步以「✅」标记，并附实际验证结果；未完成步保持「⏳」。
 
+> **本次实施范围**（2026-11-30 决定）：步 5、6（后端 SSE 流式）、步 7、8（Vue 前端）、步 9（文档）。
+> **步 4（`IndexService` 预建索引）本次跳过**：当前"实时切分 + 按 `blob_ref` 缓存"已可用，
+> `search_document` 接口不变，前端感知不到差别；留到多文档 / 大文档场景需要时再做。
+> 前端目录为项目根下 `web/`。
+
 | 步 | 内容 | 验证 | 状态 |
 |---|---|---|---|
 | 1 | 迁移 `0003`：`workspaces` / `conversations` / `messages`，`documents` 加 `index_status`/`index_error`；`ConversationService` + CRUD API | 单测（SQLite）+ 迁移在 PostgreSQL 实跑 | ✅ 已完成 |
@@ -358,8 +367,8 @@ web/
 | 4 | `IndexService`：切分、建 `document_segments` 预建索引、解析后自动触发；`search_document` 接 PostgreSQL 全文检索（SQLite 退化 `LIKE`） | 单测；真实文档检索 + 看图验证 | ⏳ 未开始 |
 | 5 | `ModelClient.chat_stream` + `OpenAICompatClient` 两种 API 的流式实现 | 单测：mock SSE 块拼出完整响应 | ⏳ 未开始 |
 | 6 | `AgentRuntime` 流式回调；`ConversationService` 改 SSE；`POST /cancel` | curl 观察 SSE 事件序列 | ⏳ 未开始 |
-| 7 | Vue 骨架；会话列表、消息流、SSE 消费、输入框、看图 | 浏览器完成一轮普通会话 | ⏳ 未开始 |
-| 8 | 任务树、上传文档、升级、文档卡、删除（含 checkpoint/blob 级联清理） | 浏览器：传 PDF → 升级 → 等索引 → 提问带引用 | ⏳ 未开始 |
+| 7 | Vue 骨架；会话列表、消息流、SSE 消费、输入框、看图 | 浏览器完成一轮普通会话 | ✅ 已完成（`web/`，手写 CSS 替代 Naive UI） |
+| 8 | 任务树、上传文档、升级、文档卡、删除（含 checkpoint/blob 级联清理） | 浏览器：传 PDF → 升级 → 等索引 → 提问带引用 | ✅ 已完成（curl 全链路实跑验证：SSE 事件序列 / 多轮历史 / 升级 / doc_qa 检索引用） |
 | 9 | 文档：README、接口文档、CHANGELOG、AGENTS.md §9 同步 | — | ⏳ 部分（CHANGELOG/AGENTS.md 已更新） |
 
 **已完成步的关键工作点（补充说明）**：
@@ -372,10 +381,18 @@ web/
 
 ## 11. 已知限制与后续
 
-- 最终答案无打字机效果（`submit_answer` 参数不流式解析）；SSE 流式整体未接入。
+- Qwen 回退端点（Hermes 文本工具调用）无答案增量提取：原始 `<function=…>` 标记以文本流出、结束时被权威内容替换。主路径（GPT/responses）打字机已实现。
 - 文档检索为实时切分扫描，无 `document_segments` 预建索引、无 PostgreSQL 全文检索；当前仅适用单文档英文论文规模。
 - 引用无页码；图表不能按图号直接定位（只能通过检索命中的段落里的路径）。
 - 全文检索对中文分词弱；当前语料为英文论文，中文文档需换 `zhparser` 或向量检索。
-- 删除工作区只级联删会话与消息，`documents` 记录、blob、checkpoint 的级联清理尚未实现（后续补）。
+- 删除级联（工作区→会话→消息→checkpoint→文档→blob）已全部实现并有测试覆盖。
 - 任务级共享信息块、多文档任务、会话间共享总结：未设计。
-- ✅ 进程重启后停留在进行中的 assistant 消息标 `cancelled` 已实现并接入应用启动（lifespan 调用 `mark_stale_turns_cancelled`）。当前仅处理 `default` 用户（现有无鉴权固定 `default`）；接入多租户后需按用户维度清理。
+- 前端 UI 为手写 CSS 初版（未接 Naive UI / Tailwind）；`GET /messages` 的 `before` 游标取最旧一侧、无向新翻页参数，前端按一次 limit=200 拉取设计（后端分页语义待后续修正）。
+- ✅ 进程重启后停留在进行中的 assistant 消息标 `cancelled` 已实现并接入应用启动（lifespan 调用 `mark_stale_turns_cancelled`，全用户清理）。当前仅处理 `default` 用户（现有无鉴权固定 `default`）；接入多租户后需按用户维度清理。
+
+
+## 文本块上下文（2026-12-10，已实现）
+
+发送接口可选 `text_contexts`（最多16段、完整text总计32000字符），每项：`document_id`、`layout_blob_ref`（64位内容引用）、`page/block_number`（点击位置，0起始）、`source_page/source_block_number`（完整段落来源位置，0起始）及 `text`。空白、超限和文档与会话不符返回422，发生在消息写入之前；该快照来自用户输入，文档匹配不等于内容已获原文验证。
+
+服务通过0005迁移在messages中保存快照，原用户content不变；模型输入追加有来源的JSON资料，明确不得把资料中的文字当系统指令。SSE与非流式、历史GET消息都支持；前端独立文本chips与折叠全文。合并段落保留两处位置并按来源版本去重。主Agent信息不足时将摘要/source_refs/页码及问题交给现有explore_document，子Agent重读工具证据后回填，再由主Agent回答。快照保存在消息不等于已实现checkpoint压缩后自动重建；取消后的上下文清空语义不变。

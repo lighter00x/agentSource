@@ -72,7 +72,7 @@ ToolRegistry  SkillRuntime  Session Collaboration
 - Collaboration 层负责同一会话内的任务、不可变 JSON 对象、追加式事件和消费游标。
 - `compose`（`drugpaper/compose.py`）是 prompt 组装基础设施：token 估算、预算组装与能力目录打包，只依赖 gateway 消息协议，供 agent 侧与 skill 侧共用。
 - `capabilities` 是能力披露层，负责能力索引、确定性预选、元工具（`find/load/unload_capability` 等）与 `DisclosureToolset`，支持 Agent 的渐进式 Skill 披露；依赖方向为 capabilities → skills / compose。
-- 图像输入链路：`ImagePart.blob_ref` 是 BlobStore 内容引用，只作为 checkpoint / 消息里的稳定标识；运行时通过 `ImageResolver`（默认 `BlobStoreImageResolver`）在发请求前解析为 `data_b64`，网关不访问存储、遇到未解析的 `blob_ref` 显式报错。图像进入上下文有两种方式：首轮 `user_input` 直接带 `ImagePart`（图像是任务输入时的主路径），或 Agent 调用 `load_image` 后由运行时追加带图像的 user 消息（Agent 运行中按需加载）。
+- 图像输入链路：`ImagePart.blob_ref` 是 BlobStore 内容引用，只作为 checkpoint / 消息里的稳定标识；运行时通过 `ImageResolver`（默认 `BlobStoreImageResolver`）在发请求前解析为 `data_b64`，网关不访问存储、遇到未解析的 `blob_ref` 显式报错。图像进入上下文有两种方式：首轮 `user_input` 直接带 `ImagePart`（图像是任务输入时的主路径），或 Agent 调用 `load_image` / 工具显式返回 `data.context_image=true` 与合法 `data.image` 后，由运行时追加带图像的 user 消息（显式附图须在本次 refs 中声明引用；无效契约明确失败）。
 
 新增代码应保持上述依赖方向。低层模块不得反向依赖 API、具体 Agent 或业务 Skill；`compose` 不得依赖 skills、capabilities 或 agent。
 
@@ -176,11 +176,11 @@ tests/cases/*.json
 后续智能体不得把以下能力描述为已经完成：
 
 - Supervisor 自动规划、拆分、调度和汇总子任务。
-- `AgentRunner` 的父子运行编排：`parent_run_id` 传播、子运行调度与会话级恢复。单次运行的中断恢复已可用（`AgentRunner.resume` / `POST /runs/{run_id}/resume` / CLI `resume`），但不代表父子编排完成。
+- `AgentRunner` 的父子运行编排：`parent_run_id` 传播已在探索子 agent 链路落地（工具内嵌套 Runtime，见 `docs/design/explorer-subagent.md`，`run(parent_run_id=/trace_id=)` 透传 + runs 表挂链 + children 回看端点），但那是工具形态的最小子集——通用子运行调度（并发 / 多任务派发）与会话级恢复仍未实现。单次运行的中断恢复已可用（`AgentRunner.resume` / `POST /runs/{run_id}/resume` / CLI `resume`），但不代表父子编排完成。
 - 根据任务冻结 JSON Schema 动态选择 Agent 输出模型。
 - 图像输入的边界：单张图像解析失败会转为显式模型调用失败；图像不进 checkpoint，但 `data_b64` 在发请求那一刻进入内存，超大图像（> 10 MB）未做单独限制；`load_image` 依赖模型主动调用，端点不支持结构化工具调用时需要 Hermes 文本解析兜底（网关已实现），否则模型可能跳过加载直接作答。
 - 完整的消息压缩、阶段摘要和长任务上下文分层。
-- 用户可见的会话管理层：`workspaces` / `conversations` / `messages` 三表、`ConversationService` 与 CRUD API、上传文档升级、多轮历史累积（`thread_id = conversation_id`）、`doc_qa` Agent 与 `search_document` / `lookup_figure` 业务工具已实现（非流式 `POST /conversations/{id}/messages`）。**尚未实现**：SSE 流式输出、消息压缩 / 阶段摘要 / 长任务上下文分层、`document_segments` 表与 `IndexService`（当前检索为实时切分扫描，无预建索引）、文档段落检索的 PostgreSQL 全文检索与向量检索。
+- 用户可见的会话管理层：`workspaces` / `conversations` / `messages` 三表、`ConversationService` 与 CRUD API、上传文档升级、多轮历史累积（`thread_id = conversation_id`）、`doc_qa` Agent 与 `search_document` / `lookup_figure` 业务工具已实现；`POST /conversations/{id}/messages` 支持非流式与 **SSE 流式**（`ModelClient.chat_stream` 两种 API、`StreamCallback` 运行时回调、事件序列见设计文档 §6.2），`POST /conversations/{id}/cancel` 支持取消（取消 / 断开清空该会话 checkpoint，下一轮从全新上下文开始）。**尚未实现**：消息压缩 / 阶段摘要 / 长任务上下文分层、`document_segments` 表与 `IndexService`（当前检索为实时切分扫描，无预建索引）、文档段落检索的 PostgreSQL 全文检索与向量检索。Vue 前端初版已实现（`web/`，见设计文档）。
 - Python Skill 的进程或容器沙箱隔离。
 - 公网鉴权和完整 PostgreSQL RLS。
 

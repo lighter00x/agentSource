@@ -62,7 +62,8 @@ packages = ["drugpaper"]
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["tests/fixtures"]
+# Keep pinned upstream sources byte-for-byte intact.
+extend-exclude = ["tests/fixtures", "skills/skill_creator/upstream"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "SIM"]
@@ -84,8 +85,9 @@ strict = true
 
 [[tool.mypy.overrides]]
 # PyMuPDF 部分函数没有类型标注
-module = ["drugpaper.render.*"]
+module = ["drugpaper.render.*", "drugpaper.tools.pdf_render"]
 disallow_untyped_calls = false
+warn_return_any = false
 
 [[tool.mypy.overrides]]
 module = "tests.*"
