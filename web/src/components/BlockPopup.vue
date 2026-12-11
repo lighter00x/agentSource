@@ -12,6 +12,7 @@ import { useAppStore } from "@/stores/app";
 import type { LayoutBlock, MoleculeInfo } from "@/types";
 import type { PdfDocLike } from "@/lib/pdf";
 import { findMergedTextSource, regionText } from "@/lib/mergedText";
+import FigureClassification from "./FigureClassification.vue";
 import MoleculeDetail from "./MoleculeDetail.vue";
 import MoleculeOverlay from "./MoleculeOverlay.vue";
 
@@ -191,6 +192,13 @@ function onAddContext(): void {
 
         <!-- 图像/表格块：图片 + 分子叠加层 + caption/footnote（无结构化表格文本——如实显示图片） -->
         <template v-else-if="isFigure">
+          <FigureClassification
+            :document-id="store.viewerDocId"
+            :layout-ref="store.viewerManifest?.layout_json?.blob_ref ?? null"
+            :block-ref="`blk:${sel.page}:${block.block_index}`"
+            :image-ref="store.viewerManifest?.assets[figureImagePath(block) ?? '']?.blob_ref ?? null"
+            :stale="store.viewerStale"
+          />
           <div v-if="figureUrl" class="mol-figure-wrap">
             <img class="popup-img" :src="figureUrl" :alt="block.caption_text ?? block.type" />
             <MoleculeOverlay v-if="figureMolecules" :figure="figureMolecules" @select="onSelectMolecule" />

@@ -115,3 +115,26 @@ assert.match(textContextError([{...textPick,text:" "}]), /没有/);
 assert.match(textContextError([{...textPick,text:"x".repeat(32001)}]), /32000/);
 assert.equal(textContextError([{...textPick,text:"x".repeat(32000)}]), null);
 console.log("text attachment identity, merged-source deduplication and explicit budgets passed");
+
+// 图表分类必须对应当前合并区域与图像版本，复用结果不能串到历史区域。
+const { classificationLabel, matchingClassification, currentClassificationDetail } = await loadTs("../src/lib/figureClassification.ts");
+const classificationCase = JSON.parse(await readFile(new URL("../../docs/validation/figure-classification-2026-12-11.json", import.meta.url), "utf8")).results[0];
+const classificationItem = { block_ref: classificationCase.source.block_ref, source_image_blob_ref: classificationCase.source.source_image_blob_ref,
+  classification_id: classificationCase.classification_id, status: "succeeded" };
+const classificationPage = { job_id: "current-job", layout_blob_ref: classificationCase.source.layout_blob_ref, items: [classificationItem] };
+const classificationSource = { ...classificationCase.source, job_id: "current-job" };
+const classificationDetail = { ...classificationCase, is_current: true, current_sources: [classificationSource], current_sources_truncated: false };
+const identity = [classificationSource.layout_blob_ref, classificationSource.block_ref, classificationSource.source_image_blob_ref];
+assert.equal(matchingClassification(classificationPage, ...identity), classificationItem);
+assert.equal(matchingClassification(classificationPage, "old-layout", ...identity.slice(1)), null);
+assert.equal(matchingClassification(classificationPage, identity[0], "blk:0:999", identity[2]), null);
+assert.equal(matchingClassification(classificationPage, identity[0], identity[1], "other-image"), null);
+assert.equal(matchingClassification({ ...classificationPage, items: [classificationItem, classificationItem] }, ...identity), null);
+assert.equal(currentClassificationDetail(classificationDetail, classificationPage, classificationItem, ...identity), true);
+assert.equal(currentClassificationDetail({ ...classificationDetail, is_current: false }, classificationPage, classificationItem, ...identity), false);
+assert.equal(currentClassificationDetail({ ...classificationDetail, current_sources: [{ ...classificationSource, job_id: "old-job" }] }, classificationPage, classificationItem, ...identity), false);
+assert.equal(currentClassificationDetail({ ...classificationDetail, current_sources_truncated: true }, classificationPage, classificationItem, identity[0], identity[1], "other-image"), false);
+assert.equal(classificationLabel(null), "暂无法确定类型");
+assert.equal(classificationLabel("Other"), "其他类型");
+assert.equal(classificationLabel("Synthetic_Scheme_Multi"), "多路线合成图");
+console.log("figure classification: current region/image/layout/job identity, duplicate rejection and uncertain/Other labels passed");

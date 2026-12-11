@@ -1,6 +1,8 @@
 // 后端 REST API 封装。所有路径以 /api/v1 为前缀（开发期由 vite proxy 转发）。
 
 import type {
+  FigureClassificationPage,
+  FigureClassificationDetail,
   Conversation,
   Document,
   DocumentMolecules,
@@ -156,4 +158,16 @@ export async function uploadImage(file: File): Promise<UploadedBlob> {
 
 export function blobUrl(ref: string): string {
   return `${BASE}/blobs/${ref}`;
+}
+
+
+// ---------------- 合并图表分类（只读，不触发模型调用）
+export function getFigureClassification(documentId: string, blockRef: string, signal?: AbortSignal): Promise<FigureClassificationPage> {
+  const query = new URLSearchParams({ block_ref: blockRef, limit: "1" });
+  return request(`/documents/${encodeURIComponent(documentId)}/figure-classifications?${query}`, { signal });
+}
+
+export function inspectFigureClassification(documentId: string, classificationId: string, jobId: string, blockRef: string, signal?: AbortSignal): Promise<FigureClassificationDetail> {
+  const query = new URLSearchParams({ job_id: jobId, block_ref: blockRef });
+  return request(`/documents/${encodeURIComponent(documentId)}/figure-classifications/results/${encodeURIComponent(classificationId)}?${query}`, { signal });
 }

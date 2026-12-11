@@ -429,3 +429,20 @@ html.panel-resizing, html.panel-resizing * { cursor: col-resize !important; user
 .block-zone.focused { outline: 3px solid #3977bc; background: rgba(57,119,188,.15); }
 .block-index { opacity: .9; font-size: 11px; }
 .explore-thumbs a { display: inline-block; }
+
+/* 已持久化的图表分类：与当前合并区域/图像版本匹配后展示。 */
+.figure-classification { margin: 0 0 14px; padding: 12px; border: 1px solid #dfe5dc; border-radius: 10px; background: #f6f8f4; overflow-wrap: anywhere; }
+.classification-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.classification-title { font-size: 11px; color: #72806e; }
+.classification-category { font-size: 13px; color: var(--green-dark); }
+.classification-review { padding: 2px 7px; border-radius: 10px; color: #986313; background: #fff0d2; font-size: 11px; }
+.classification-refresh { margin-left: auto; padding: 3px 6px; border: 0; border-radius: 5px; color: #5e7259; background: transparent; font-size: 11px; }
+.classification-refresh:hover:not(:disabled) { background: #e7eee2; }
+.classification-refresh:disabled { opacity: .55; cursor: wait; }
+.classification-notice { margin: 7px 0 0; color: #7a8377; font-size: 12px; line-height: 1.6; }
+.classification-warning { margin: 7px 0 0; color: #946214; font-size: 12px; }
+.classification-evidence { margin-top: 8px; font-size: 12px; line-height: 1.65; color: #52614f; }
+.classification-evidence summary { cursor: pointer; color: #617a57; }
+.classification-evidence p { margin: 7px 0 0; }
+.classification-evidence-label { font-weight: 600; }
+.classification-evidence ul { margin: 3px 0 0; padding-left: 19px; }

@@ -336,3 +336,57 @@ export interface RunChildren {
   agent_steps: RunChildStep[];
   explorations: RunExploration[]; // 无探索或已清理 → []
 }
+
+
+// 合并图表分类，来源 documents/figure_classification/{schemas,service}.py。
+export type FigureCategory =
+  | "Synthetic_Scheme_Single" | "Synthetic_Scheme_Multi" | "SAR_Table" | "Reported_Structures"
+  | "Molecular_Docking" | "PROTAC_Architecture" | "Metabolic_Pathway" | "Pharmacophore_Model"
+  | "Property_Plot" | "Other";
+
+export interface FigureClassificationItem {
+  block_ref: string;
+  source_image_blob_ref: string | null;
+  classification_id: string | null;
+  status: "pending" | "running" | "succeeded" | "failed" | "cancelled" | "stale";
+  error: string | null;
+  primary_category: FigureCategory | null;
+  category_id: number | null;
+  decision: "classified" | "uncertain" | null;
+  review_required: boolean | null;
+}
+
+export interface FigureClassificationPage {
+  no_full_job?: boolean;
+  job_id?: string;
+  layout_blob_ref?: string;
+  status?: string;
+  items: FigureClassificationItem[];
+}
+
+export interface FigureClassificationSource {
+  block_ref: string;
+  layout_blob_ref: string;
+  source_image_blob_ref: string;
+  job_id: string;
+}
+
+export interface FigureClassificationDetail {
+  classification_id: string;
+  is_current: boolean;
+  current_sources: FigureClassificationSource[];
+  current_sources_truncated: boolean;
+  review_required: boolean;
+  review_reasons: string[];
+  output: {
+    decision: "classified" | "uncertain";
+    primary_category: FigureCategory | null;
+    secondary_categories: FigureCategory[];
+    mixed_content: boolean;
+    confidence: number;
+    visual_evidence: string[];
+    caption_evidence: string[];
+    ambiguities: string[];
+    image_quality: "adequate" | "limited" | "unreadable";
+  };
+}

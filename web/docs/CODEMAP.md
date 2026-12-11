@@ -2,7 +2,7 @@
 
 使用流程与主子 Agent/工具/Skill 总览见 [Agent 工作流程与能力说明书](../../docs/agent-workflow-guide.md)。
 
-> 更新日期：2026-12-10。编号、聊天图表及追问链路以本文当前契约为准。
+> 更新日期：2026-12-11。编号、聊天图表及追问链路以本文当前契约为准。
 
 本文档是 `web/` 前端子项目的代码地图，供后续智能体和人快速定位代码。描述均基于当前仓库真实实现，不包含计划中的能力（未实现项见 §8）。
 
@@ -53,6 +53,7 @@ web/
     │   ├── layout.ts       # layout.json 容错解析 + 块分类 + 图片路径解析
     │   ├── textContext.ts  # 文本附件去重身份与独立数量/字符预算
     │   ├── mergedText.ts   # 空文本热区与完整合并段落的文字匹配
+    │   ├── figureClassification.ts # 分类中文名及区域/图像/layout/job匹配
     │   ├── molSummary.ts   # 选图定位/分子框摘要、路径与版本匹配、聊天唯一 blob 匹配
     │   ├── exploration.ts  # 两层叙事形状：ExplorationState（子 agent）+ AgentFlowStep（主流程条目，explore_document 配对探索区块）+ children 回看转换
     │   └── markdown.ts     # markdown-it 单例（html:false）
@@ -72,7 +73,8 @@ web/
     │   ├── DocumentCard.vue    # 任务文档状态卡 + 查看器入口 + 分子徽标/重跑按钮
     │   ├── PdfViewerPanel.vue  # 右栏 PDF 面板外壳（工具栏/状态条/滚动容器）
     │   ├── PdfPage.vue         # 单页：canvas 懒渲染 + 版面热区层
-    │   ├── BlockPopup.vue      # 块详情浮层（文本渲染/图片/复制/加入上下文 + 分子层挂载）
+    │   ├── BlockPopup.vue      # 块详情浮层（文本/图像/分类/分子层/上下文）
+    │   ├── FigureClassification.vue # 只读类型、需复核标记、依据、刷新与状态提示
     │   ├── BlockContextMenu.vue# 图表块右键菜单
     │   ├── MoleculeOverlay.vue # 分子 bbox 叠加层（弹窗图上：红/橙/灰框 + 编号角标）
     │   ├── MoleculeDetail.vue  # 单分子识别结果卡（smi/esmi/markush/状态/失败原因）
@@ -281,6 +283,8 @@ DocumentCard「打开文档」(parsed 可用) → store.openViewer()
 | `/documents/{id}/viewer` | GET | `getDocumentViewer` | 查看器清单（渲染 PDF + layout + assets） |
 | `/documents/{id}/molecules` | GET | `getDocumentMolecules` | 分子流水线结果（状态+树+progress；轮询用） |
 | `/documents/{id}/molecules/rerun` | POST | `rerunMolecules` | 手动重跑（202；409 ALREADY_RUNNING/NOT_PARSED/未配置） |
+| `/documents/{id}/figure-classifications?block_ref=...&limit=1` | GET | `getFigureClassification` | 读取当前区域最新分类项，含独立单图作业 |
+| `/documents/{id}/figure-classifications/results/{classification_id}?job_id=...&block_ref=...` | GET | `inspectFigureClassification` | 核对区域当前性并读取分类依据/current_sources |
 | `/blobs` | POST | `uploadImage` | 上传图片（raw body） |
 | `/blobs/{ref}` | GET | `blobUrl`（img src） | 展示图片 / 下载 PDF 与 layout.json |
 | `/runs/{run_id}/children` | GET | `getRunChildren` | 过程回看树：`agent_steps`（主 agent 模型轮/工具调用序列）+ `explorations`（探索子树，步骤摘要 + findings 原文）；历史消息「过程轨迹」懒加载 |
@@ -307,7 +311,7 @@ PdfViewerPanel/PdfPage ─→ lib/pdf.ts（pdfjs） / lib/layout.ts / lib/markdo
 api/sse.ts ─→ api/client.ts（ApiError）
 ```
 
-约定：组件不直接 import `api/*` 的例外是 `Sidebar.vue`（创建/删除会话、删除任务直接调 api）与 `Composer.vue`（`uploadImage`）、`ChatMessages.vue`（独立读取当前文档分子结果）与 `ChatFigure.vue`（`blobUrl`）——均为简单只读或独立动作，复杂编排一律在 store。`lib/*` 为纯函数库，不依赖 store / api。
+约定：组件不直接 import `api/*` 的例外是 `Sidebar.vue`（创建/删除会话、删除任务直接调 api）与 `Composer.vue`（`uploadImage`）、`ChatMessages.vue`（独立读取当前文档分子结果）与 `ChatFigure.vue`（`blobUrl`）、`FigureClassification.vue`（独立读取所选区域分类）——均为简单只读或独立动作，复杂编排一律在 store。`lib/*` 为纯函数库，不依赖 store / api。
 
 ## 7. 编码约定（本目录现状）
 
@@ -376,3 +380,56 @@ api/sse.ts ─→ api/client.ts（ApiError）
 `api/sse.ts` / `api/client.ts` 支持 `text_contexts`；`types.TextContext` 与后端契约同步。`ChatMessages` 显示可展开的完整文本快照、点击页/区域及合并文本起始页/区域；服务器持久化后刷新恢复，用户消息正文不混入机器上下文。主Agent按需核对来源并委派现有explorer补证。
 
 真实前端会话 `conv_01M9DVYDF69PHK9CGTQ9ME079Q` 验证：第12页空块的3556字完整段落、与第11页来源块重复添加去重、发送后清空、刷新全文保留、主Agent解释及追问派发子Agent，无浏览器异常。Node检查覆盖去重身份、版本变化、空白/数量/字符预算。存储依赖后端0005迁移；现有服务已迁移并加载。
+
+
+## 13. JSON版本工具的前端边界（2026-12-10）
+
+后端第一阶段已实现，操作说明见 [JSON工作文件指南](../../docs/json-files-guide.md)。当前代码对应关系：
+
+| 能力 | 当前状态 |
+|---|---|
+| 初始化、局部读取、Patch、版本历史、reset | 已由后端API及json_editor提供；无前端JSON面板 |
+| `src/api/client.ts` / `src/types/index.ts` | 尚未新增JSON工作文件的专用请求函数和类型；现有text_contexts指聊天文本附件，与工作JSON版本不是同一对象 |
+| `stores/app.ts` / Composer / BlockPopup | 图表和文本“加入上下文”保持现有行为，不会自动创建可写JSON文件、writer任务或提交Patch |
+| 主/子Agent工作流 | 本阶段未把普通聊天或explorer自动切换为json_editor；运行入口是后端Agent API及显式session/task |
+| 版本展示、差异、回退管理 | 尚无对应UI；宿主可经API查看历史或将初始快照恢复为新版本，旧版本保留 |
+
+后续若建设JSON界面，应复用后端file_id与version/hash，基于已读版本提交；不能直接修改MinIO对象。历史分页固定版本，不把重复请求的旧回执误当最新结果；可编辑范围/写入任务以宿主策略为准。
+
+本阶段前端仅更新代码地图说明，没有新增前端功能，不能把后端的MinIO/API验证写成浏览器JSON编辑验收。既有图像和文本上下文的浏览器验证记录仍见前文。
+
+
+## 合并图表分类展示（2026-12-11）
+
+点击右侧查看器中的图像或表格，`BlockPopup.vue` 在图片上方挂载 `FigureClassification.vue`。显示中文类型、后端1～10编码、需复核标记；展开“查看分类依据”可读模型自评置信度、视觉/图注依据及歧义。Other显示“其他类型”，uncertain显示“暂无法确定类型”，不混淆。
+
+- `types/index.ts`：与后端同步Category、目录项与详情的前端消费字段。
+- `api/client.ts`：getFigureClassification按block_ref读取最新区域作业，inspectFigureClassification带job_id/block_ref读取详情；均为GET，不发起识别或重跑。
+- `lib/figureClassification.ts`：中文名称、layout/blob/区域唯一匹配，以及详情当前作业关联核对；跨layout复用时使用current_sources。
+- `FigureClassification.vue`：局部只读状态，不依赖分子层；watch与AbortController在切图/关弹窗/切文档时取消并丢弃旧请求。未分类、失败、取消、过期与网络错误明确显示；pending/running每5秒重读，离开即停止；刷新按钮只刷新读取结果。
+- 后端目录接口支持block_ref：无job_id时选该区域最新作业（包括单块作业），普通无block_ref目录仍是最新全量作业。详情GET可带成对job_id/block_ref核对该区域当前性，避免新单块结果被旧全量目录遮盖。
+
+这是组件独立读取的例外：复杂聊天与查看器编排仍在store。原有选图、分子叠加和文本附件行为保持。
+
+验证：build和test:layout通过；真实Chromium逐一点击测试论文17个合并区域，类别与持久化结果一致，复核标记与展开依据正确，刷新恢复。浏览器响应桩覆盖未分类/失败/uncertain/过期/网络错误，以及延迟请求下快速切图和关闭，未发生串扰或运行异常。记录见[弹窗验收](../../docs/validation/figure-classification-popup-2026-12-11.md)。
+
+尚无前端分类启动/重跑/人工修改或批量管理界面，详见[后端使用指南](../../docs/figure-classification-guide.md)。
+
+### 单路线概览纠错后的界面记录（2026-12-11）
+
+后端已将“详细反应图或连续结构优化路线概览”纳入Single，不再因缺少试剂/温度、空心箭头或Figure图题判Other；独立平行路线仍为Multi。前端不按页码、图像ID或化合物名称修补类别，只显示当前持久化结果及服务端编码。
+
+```text
+点击合并图表 → BlockPopup传入文档/layout/区域/原图引用
+  → FigureClassification → getFigureClassification(block_ref)
+  → inspectFigureClassification(classification_id, job_id, block_ref)
+  → 校验current_sources和图像版本 → 中文类别/数字编号/复核状态/依据
+```
+
+当前测试论文第3页区域0显示“单路线合成图（1）”，真实Chromium在既有5174前端验证通过，无运行异常。当前整批17张只有图形摘要1项需复核；前文弹窗首次验收的“2项复核”属于旧提示词阶段记录。源图、layout、分子JSON及既有聊天未改动。
+
+提示词变化自动进入新的策略版本；后端重分类已持久化后，可点击“刷新分类”或关闭重开弹窗读取。刷新只GET，不提交识别、不覆盖旧历史。过期/失败/未分类等状态仍如实显示，不能将历史结果静默当作当前结果。
+
+检查入口：`npm run build`（含vue-tsc）、`npm run test:layout`（覆盖分类身份/错配拒绝与Other/uncertain标签）；这些检查已在前端实现阶段执行通过。本次仅同步文档，未重新构建或运行浏览器/模型。
+
+详细记录：[当前提示词纠错及结果](../../docs/validation/figure-classification-route-correction-2026-12-11.md)、[弹窗实现验收](../../docs/validation/figure-classification-popup-2026-12-11.md)。分类启动/重跑/人工修改管理、类别提取Skill与自动路由仍未实现。
