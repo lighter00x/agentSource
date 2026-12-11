@@ -16,6 +16,8 @@ Tool 的 Skill 可在用例中通过 `tool_results` 提供确定性返回值；�
 
 当前 `kind: python` 的 Skill 在进程内执行；不要加载不可信来源的 Skill。
 
+`skills/molecule_assemble/` 是独立业务Skill（当前2.0）：固定MolParser后处理提交，支持原始定义替换及带来源hash/证据的结构操作计划、任意宿主位置标签映射、模板片段、缩合基团与环内原子替换，输出候选与实际操作轨迹。首次扫描前需 `uv sync --extra molecule-assembly`；不下载识别权重、不调用模型。入口仍由SkillRuntime执行，化学计算在可终止的子进程内完成，不代表框架已实现通用Skill沙盒。详见[使用指南](../docs/molecule-assembly-guide.md)。
+
 `skills/skill_creator/` 根据 Codex skill-creator 编写原则生成项目原生技能包，保留 Manifest、
 输入输出 Schema、执行入口和确定性回放格式。官方原包在 `upstream/`，逐文件 hash 在 `upstream.json`。
 本项目 SKILL.md 与 references 提供需求分析、Prompt/Python 实现、失败语义与质量验收指导；

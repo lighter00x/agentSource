@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     # 目录不存在时 includes 解析会显式报错，热加载监听自动跳过。
     prompts_root: Path = Path("./prompts")
     blob_root: Path = Path("./data/blobs")
+    json_file_max_bytes: int = Field(default=5 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+    json_patch_max_bytes: int = Field(default=256 * 1024, ge=128, le=10 * 1024 * 1024)
+    json_patch_max_operations: int = Field(default=128, ge=1, le=1024)
+    json_file_max_depth: int = Field(default=64, ge=1, le=128)
+    json_patch_max_changed_bytes: int = Field(default=256 * 1024, ge=128, le=100 * 1024 * 1024)
+    figure_classification_auto: bool = False
+    figure_classification_concurrency: int = Field(default=2, ge=1, le=8)
+    figure_classification_timeout_s: float = Field(default=180, ge=1, le=180)
+    figure_classification_revision: str = "1"
     # S3 兼容对象存储（MinIO）。endpoint 非空时 BlobStore 与文档目录视图都走对象存储，
     # blob_root 仅供 Skill 快照等进程内文件使用。
     s3_endpoint_url: str = Field(default="", validation_alias="S3_ENDPOINT_URL")

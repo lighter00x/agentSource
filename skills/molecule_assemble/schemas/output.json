@@ -1,0 +1,475 @@
+{
+  "$defs": {
+    "AdaptationPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "source_esmiles_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Esmiles Sha256",
+          "type": "string"
+        },
+        "base_smiles": {
+          "maxLength": 8192,
+          "minLength": 1,
+          "title": "Base Smiles",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "position_map": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "maximum": 999999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "maximum": 999999,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          },
+          "maxProperties": 128,
+          "propertyNames": {
+            "maxLength": 128,
+            "minLength": 1
+          },
+          "title": "Position Map",
+          "type": "object"
+        },
+        "operations": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "attach": "#/$defs/AttachOperation",
+                "replace_atom": "#/$defs/ReplaceAtomOperation"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AttachOperation"
+              },
+              {
+                "$ref": "#/$defs/ReplaceAtomOperation"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_esmiles_sha256",
+        "base_smiles",
+        "reason",
+        "evidence_refs",
+        "operations"
+      ],
+      "title": "AdaptationPlan",
+      "type": "object"
+    },
+    "AttachOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "attach",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "fragment": {
+          "$ref": "#/$defs/FragmentExpression"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "fragment"
+      ],
+      "title": "AttachOperation",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "esmiles": {
+          "title": "Esmiles",
+          "type": "string"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Smiles"
+        },
+        "atom_count": {
+          "title": "Atom Count",
+          "type": "integer"
+        },
+        "graph_validated": {
+          "title": "Graph Validated",
+          "type": "boolean"
+        },
+        "is_concrete": {
+          "title": "Is Concrete",
+          "type": "boolean"
+        },
+        "residual_annotations": {
+          "title": "Residual Annotations",
+          "type": "string"
+        },
+        "operations": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "esmiles",
+        "smiles",
+        "atom_count",
+        "graph_validated",
+        "is_concrete",
+        "residual_annotations"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Diagnostic",
+      "type": "object"
+    },
+    "FragmentExpression": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smiles"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        }
+      },
+      "title": "FragmentExpression",
+      "type": "object"
+    },
+    "MemberResult": {
+      "additionalProperties": false,
+      "properties": {
+        "member_id": {
+          "title": "Member Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "ambiguous",
+            "needs_input",
+            "unsupported",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "definitions": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Definitions",
+          "type": "object"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "title": "Diagnostics",
+          "type": "array"
+        },
+        "positions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Positions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "member_id",
+        "status",
+        "definitions",
+        "evidence_refs",
+        "candidates",
+        "diagnostics"
+      ],
+      "title": "MemberResult",
+      "type": "object"
+    },
+    "ReplaceAtomOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "replace_atom",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "definition": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "definition"
+      ],
+      "title": "ReplaceAtomOperation",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "atom_map": {
+          "anyOf": [
+            {
+              "maximum": 999999,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Atom Map"
+        },
+        "position_key": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Key"
+        }
+      },
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "resolved",
+        "needs_review",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "engine": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Engine",
+      "type": "object"
+    },
+    "scaffold_esmiles": {
+      "title": "Scaffold Esmiles",
+      "type": "string"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/MemberResult"
+      },
+      "title": "Members",
+      "type": "array"
+    },
+    "candidate_count": {
+      "title": "Candidate Count",
+      "type": "integer"
+    },
+    "chemistry_verified": {
+      "const": false,
+      "default": false,
+      "title": "Chemistry Verified",
+      "type": "boolean"
+    },
+    "adaptation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdaptationPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "status",
+    "engine",
+    "scaffold_esmiles",
+    "members",
+    "candidate_count"
+  ],
+  "title": "AssemblyOutput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

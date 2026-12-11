@@ -368,9 +368,11 @@ async def test_http_run_endpoint_and_run_record(tmp_path: Path) -> None:
                 assert {item["name"] for item in agents.json()} == {
                     "assistant",
                     "collaborator",
+                    "json_editor",  # 显式会话JSON局部编辑入口
                     "viewer",
                     "doc_qa",
                     "explorer",  # 宿主注入的探索子 agent（Services.runner() 合并）
+                    "figure_classifier",  # 宿主注入的持久化合并图表分类入口
                 }
 
                 response = await client.post(

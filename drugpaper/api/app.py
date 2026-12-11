@@ -17,7 +17,17 @@ from typing import Any
 from fastapi import FastAPI
 
 from drugpaper import __version__
-from drugpaper.api import agent_sessions, agents, blobs, conversations, documents, skills, workspaces
+from drugpaper.api import (
+    agent_sessions,
+    agents,
+    blobs,
+    conversations,
+    documents,
+    figure_classifications,
+    json_files,
+    skills,
+    workspaces,
+)
 from drugpaper.api.errors import install_error_handlers
 from drugpaper.services import Services
 
@@ -54,6 +64,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         # 进程重启后把停留在进行中的 assistant 消息标为 cancelled，避免它们永远挂在 in_progress。
         await sv.conversations().mark_stale_turns_cancelled()
         bundle = await sv.skills()
+        sv.start_classification_workers()
         stop = asyncio.Event()
         tasks = []
         if sv.settings.skills_watch_enabled:
@@ -74,6 +85,10 @@ def create_app(services: Services | None = None) -> FastAPI:
             await asyncio.gather(*tasks, return_exceptions=True)
             if bundle.watcher.redis:
                 await bundle.watcher.redis.aclose()
+            for worker in sv._figure_workers:
+                worker.cancel()
+            await asyncio.gather(*sv._figure_workers, return_exceptions=True)
+            sv._figure_workers.clear()
             if owns:
                 await sv.aclose()
 
@@ -92,6 +107,8 @@ def create_app(services: Services | None = None) -> FastAPI:
         documents.router,
         skills.router,
         agent_sessions.router,
+        json_files.router,
+        figure_classifications.router,
         workspaces.router,
         conversations.router,
     ):

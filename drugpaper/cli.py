@@ -143,3 +143,49 @@ def resume(
             await services.aclose()
 
     asyncio.run(_resume())
+
+
+@app.command("classify-figures")
+def classify_figures(
+    document_id: str,
+    request_id: Annotated[str | None, typer.Option(help="幂等请求ID")] = None,
+    job_id: Annotated[str | None, typer.Option(help="恢复已有作业")] = None,
+    force: Annotated[bool, typer.Option(help="强制重新分类并保留历史")] = False,
+    user_id: str = "default",
+) -> None:
+    """分类文档全部合并图表，或恢复数据库中的中断作业。"""
+    from drugpaper.documents.figure_classification.schemas import CreateJob, ListClassifications
+    from drugpaper.documents.figure_classification.service import TERMINAL
+    from drugpaper.domain.ids import new_id
+    from drugpaper.services import Services
+
+    async def execute() -> None:
+        services = Services.from_settings()
+        try:
+            svc = services.figure_classification()
+            rid = request_id or new_id("classify")
+            job = (
+                await svc.resume(user_id, document_id, job_id, rid)
+                if job_id
+                else await svc.create(user_id, document_id, CreateJob(request_id=rid, force=force))
+            )
+            while job["status"] not in TERMINAL:
+                await svc.process_one(user=user_id, doc=document_id, job_id=job["job_id"])
+                job = await svc.job(user_id, document_id, job["job_id"])
+                if job["status"] not in TERMINAL:
+                    await asyncio.sleep(0.1)
+            typer.echo(
+                json.dumps(
+                    await svc.listing(
+                        user_id, document_id, ListClassifications(job_id=job["job_id"], limit=20)
+                    ),
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            if job["status"] != "completed":
+                raise typer.Exit(code=1)
+        finally:
+            await services.aclose()
+
+    asyncio.run(execute())

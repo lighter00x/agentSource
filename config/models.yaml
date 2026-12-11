@@ -86,7 +86,10 @@ stages:
   chat: {pool: llm, fallback_on_retry_exhausted: true, requires: [tool_calling]}
   vision: {pool: vlm, fallback_on_retry_exhausted: true, requires: [image, structured_output, tool_calling]}
 
+  figure_classification: {pool: vlm, fallback_on_retry_exhausted: true, requires: [image, structured_output]}
+
 tasks:
   default: {stage: default, temperature: 0, max_tokens: 2048, timeout_s: 60, thinking: true}
   chat: {stage: chat, temperature: 0.3, max_tokens: 2048, timeout_s: 60, thinking: true}
   vision: {stage: vision, temperature: 0, max_tokens: 2048, image_max_side: 1600, timeout_s: 120}
+  figure_classification: {stage: figure_classification, temperature: 0, max_tokens: 1200, image_max_side: 2400, timeout_s: 120}

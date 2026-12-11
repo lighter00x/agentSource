@@ -152,6 +152,8 @@ def explorer_definition() -> AgentDefinition:
         # 分子检索工具是条件注册的（远程服务未配置时不在注册表）——列为可选：
         # 未注册时静默不开放，相关需求落 gaps；显式失败语义留给必选工具缺失。
         optional_scope_tools=[
+            "list_figure_classifications",
+            "inspect_figure_classification",
             "search_document",
             "lookup_figure",
             "detect_molecules",

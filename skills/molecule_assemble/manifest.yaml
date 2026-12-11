@@ -1,0 +1,21 @@
+name: molecule_assemble
+version: 2.0.0
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces:
+  artifact_type: molecule_assembly
+tools: []
+model_tasks: {}
+budgets:
+  max_model_calls: 0
+  max_wall_time_s: 60
+cache:
+  enabled: false
+disclosure:
+  audiences: [chat, agent]
+  invocation: tool_call
+  toolkit: chemistry
+  triggers:
+    keywords: [molecule_assemble, Markush, E-SMILES, 拼接, 分子拼接, 通式, 取代基, scaffold, substituent]

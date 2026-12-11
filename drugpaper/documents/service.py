@@ -13,12 +13,17 @@ from datetime import UTC, datetime
 from typing import Any
 
 import orjson
-from sqlalchemy import select
+from sqlalchemy import or_, select, update
 
 from drugpaper.domain.ids import new_id
 from drugpaper.gateway.base import ToolCall
 from drugpaper.persistence.db import Database
-from drugpaper.persistence.models import DocumentRow
+from drugpaper.persistence.models import (
+    DocumentRow,
+    FigureClassificationJobRow,
+    FigureClassificationResultRow,
+    JsonFileVersionRow,
+)
 from drugpaper.storage.base import BlobStore, sha256_hex, sniff_content_type
 from drugpaper.storage.documents import DocumentStore
 from drugpaper.tools.protocol import ToolContext, ToolResult
@@ -253,6 +258,41 @@ class DocumentService:
                     if isinstance(rec, dict) and isinstance(rec.get("blob_ref"), str):
                         shared.add(rec["blob_ref"])
                 shared.update(molecular_blob_refs(o.molecular_result))
+            # Older parse versions may survive only in another document's classification history.
+            image_refs: list[str | None] = list(
+                await s.scalars(
+                    select(
+                        FigureClassificationResultRow.payload["source"]["source_image_blob_ref"].as_string()
+                    ).where(
+                        FigureClassificationResultRow.user_id == user_id,
+                        FigureClassificationResultRow.document_id != document_id,
+                    )
+                )
+            )
+            shared.update(ref for ref in image_refs if ref)
+            layout_refs = await s.scalars(
+                select(FigureClassificationJobRow.layout_ref).where(
+                    FigureClassificationJobRow.user_id == user_id,
+                    FigureClassificationJobRow.document_id != document_id,
+                )
+            )
+            shared.update(layout_refs)
+            # Storage reference accounting spans this user's sessions, without reading JSON payloads.
+            # Retained JSON snapshots/audits must survive deletion of their source document.
+            candidates = list(refs)
+            for start in range(0, len(candidates), 200):
+                batch = candidates[start : start + 200]
+                snapshots = await s.execute(
+                    select(JsonFileVersionRow.blob_ref, JsonFileVersionRow.patch_blob_ref).where(
+                        JsonFileVersionRow.user_id == user_id,
+                        or_(
+                            JsonFileVersionRow.blob_ref.in_(batch),
+                            JsonFileVersionRow.patch_blob_ref.in_(batch),
+                        ),
+                    )
+                )
+                for blob_ref, patch_ref in snapshots:
+                    shared.update((blob_ref, patch_ref))
             await s.delete(row)
 
         to_delete = sorted(refs - shared)
@@ -312,19 +352,28 @@ class DocumentService:
         if row.status == STATUS_PARSING or document_id in self._running:
             raise DocumentError("ALREADY_PARSING", "该文档正在解析中", status=409)
         async with self.db.session(user_id) as s:
-            current = await s.get(DocumentRow, document_id)
-            if current is None:
-                raise DocumentError("NOT_FOUND", "文档不存在", status=404)
-            current.status = STATUS_PARSING
-            current.parse_error = None
-            current.parse_result = None
-            current.parse_started_at = utcnow()
-            # 重新解析：分子流水线旧结果作废（五列重置；解析成功后自动重跑）
-            current.molecular_status = MOL_STATUS_NONE
-            current.molecular_result = None
-            current.molecular_error = None
-            current.molecular_started_at = None
-            current.molecular_finished_at = None
+            changed = await s.execute(
+                update(DocumentRow)
+                .where(
+                    DocumentRow.id == document_id,
+                    DocumentRow.user_id == user_id,
+                    DocumentRow.status != STATUS_PARSING,
+                )
+                .values(
+                    status=STATUS_PARSING,
+                    parse_generation=DocumentRow.parse_generation + 1,
+                    parse_error=None,
+                    parse_result=None,
+                    parse_started_at=utcnow(),
+                    molecular_status=MOL_STATUS_NONE,
+                    molecular_result=None,
+                    molecular_error=None,
+                    molecular_started_at=None,
+                    molecular_finished_at=None,
+                )
+            )
+            if changed.rowcount != 1:  # type: ignore[attr-defined]
+                raise DocumentError("ALREADY_PARSING", "该文档正在解析中或已删除", status=409)
         self._spawn(user_id, document_id, row.pdf_blob_ref, row.filename)
         return await self.get(document_id, user_id=user_id)
 

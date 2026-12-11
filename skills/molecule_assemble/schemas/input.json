@@ -1,0 +1,443 @@
+{
+  "$defs": {
+    "AdaptationPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "source_esmiles_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Source Esmiles Sha256",
+          "type": "string"
+        },
+        "base_smiles": {
+          "maxLength": 8192,
+          "minLength": 1,
+          "title": "Base Smiles",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "position_map": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "maximum": 999999,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "maximum": 999999,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          },
+          "maxProperties": 128,
+          "propertyNames": {
+            "maxLength": 128,
+            "minLength": 1
+          },
+          "title": "Position Map",
+          "type": "object"
+        },
+        "operations": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "attach": "#/$defs/AttachOperation",
+                "replace_atom": "#/$defs/ReplaceAtomOperation"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AttachOperation"
+              },
+              {
+                "$ref": "#/$defs/ReplaceAtomOperation"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Operations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_esmiles_sha256",
+        "base_smiles",
+        "reason",
+        "evidence_refs",
+        "operations"
+      ],
+      "title": "AdaptationPlan",
+      "type": "object"
+    },
+    "AttachOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "attach",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "fragment": {
+          "$ref": "#/$defs/FragmentExpression"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "fragment"
+      ],
+      "title": "AttachOperation",
+      "type": "object"
+    },
+    "Fragment": {
+      "additionalProperties": false,
+      "properties": {
+        "smiles": {
+          "maxLength": 8192,
+          "minLength": 1,
+          "title": "Smiles",
+          "type": "string"
+        },
+        "attachment_atom": {
+          "anyOf": [
+            {
+              "maximum": 511,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attachment Atom"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "smiles"
+      ],
+      "title": "Fragment",
+      "type": "object"
+    },
+    "FragmentExpression": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Definition"
+        },
+        "smiles": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smiles"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Template"
+        }
+      },
+      "title": "FragmentExpression",
+      "type": "object"
+    },
+    "FragmentRef": {
+      "additionalProperties": false,
+      "properties": {
+        "fragment_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Fragment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fragment_id"
+      ],
+      "title": "FragmentRef",
+      "type": "object"
+    },
+    "Member": {
+      "additionalProperties": false,
+      "properties": {
+        "member_id": {
+          "maxLength": 96,
+          "minLength": 1,
+          "title": "Member Id",
+          "type": "string"
+        },
+        "definitions": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "maximum": 64,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "items": {
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "$ref": "#/$defs/FragmentRef"
+              }
+            ]
+          },
+          "maxProperties": 32,
+          "propertyNames": {
+            "maxLength": 128,
+            "minLength": 1
+          },
+          "title": "Definitions",
+          "type": "object"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "positions": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxProperties": 32,
+          "propertyNames": {
+            "maxLength": 96,
+            "minLength": 1
+          },
+          "title": "Positions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "member_id"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "ReplaceAtomOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "replace_atom",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "definition": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "definition"
+      ],
+      "title": "ReplaceAtomOperation",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "atom_map": {
+          "anyOf": [
+            {
+              "maximum": 999999,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Atom Map"
+        },
+        "position_key": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Key"
+        }
+      },
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scaffold_esmiles": {
+      "maxLength": 8192,
+      "minLength": 1,
+      "title": "Scaffold Esmiles",
+      "type": "string"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/Member"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Members",
+      "type": "array"
+    },
+    "fragments": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Fragment"
+      },
+      "maxProperties": 32,
+      "propertyNames": {
+        "maxLength": 96,
+        "minLength": 1
+      },
+      "title": "Fragments",
+      "type": "object"
+    },
+    "max_outputs_per_member": {
+      "default": 16,
+      "maximum": 32,
+      "minimum": 1,
+      "title": "Max Outputs Per Member",
+      "type": "integer"
+    },
+    "max_total_outputs": {
+      "default": 128,
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Max Total Outputs",
+      "type": "integer"
+    },
+    "repeat_policy": {
+      "default": "best_effort",
+      "enum": [
+        "best_effort",
+        "strict",
+        "preserve"
+      ],
+      "title": "Repeat Policy",
+      "type": "string"
+    },
+    "terminal_policy": {
+      "default": "preserve",
+      "enum": [
+        "preserve",
+        "hydrogen"
+      ],
+      "title": "Terminal Policy",
+      "type": "string"
+    },
+    "adaptation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdaptationPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "scaffold_esmiles",
+    "members"
+  ],
+  "title": "AssemblyInput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

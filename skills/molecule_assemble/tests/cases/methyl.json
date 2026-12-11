@@ -1,0 +1,47 @@
+{
+  "inputs": {
+    "scaffold_esmiles": "*c1ccccc1<sep><a>0:R[1]</a>",
+    "members": [
+      {
+        "member_id": "methyl",
+        "definitions": {
+          "R1": "Me"
+        }
+      }
+    ]
+  },
+  "target": {
+    "ref": "assembly-example",
+    "type": "generic"
+  },
+  "expect": {
+    "payload": {
+      "status": "resolved",
+      "candidate_count": 1,
+      "chemistry_verified": false,
+      "members": [
+        {
+          "member_id": "methyl",
+          "status": "resolved",
+          "definitions": {
+            "R1": "Me"
+          },
+          "evidence_refs": [],
+          "candidates": [
+            {
+              "esmiles": "Cc1ccccc1<sep>",
+              "smiles": "Cc1ccccc1",
+              "atom_count": 7,
+              "graph_validated": true,
+              "is_concrete": true,
+              "residual_annotations": "",
+              "operations": []
+            }
+          ],
+          "diagnostics": [],
+          "positions": {}
+        }
+      ]
+    }
+  }
+}

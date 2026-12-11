@@ -15,8 +15,10 @@ if TYPE_CHECKING:
     from drugpaper.agent.runner import AgentRunner
     from drugpaper.collaboration.service import CollaborationService
     from drugpaper.conversations.service import ConversationService
+    from drugpaper.documents.figure_classification.service import FigureClassificationService
     from drugpaper.documents.molecular import MolecularService
     from drugpaper.documents.service import DocumentService
+    from drugpaper.json_files.service import JsonFileService
     from drugpaper.skills.bootstrap import SkillServices
     from drugpaper.tools.registry import ToolRegistry
 
@@ -44,7 +46,10 @@ class Services:
     store: BlobStore
     _skills: SkillServices | None = field(default=None, repr=False)
     _collaboration: CollaborationService | None = field(default=None, repr=False)
+    _json_files: JsonFileService | None = field(default=None, repr=False)
     _documents: DocumentService | None = field(default=None, repr=False)
+    _figure_classification: FigureClassificationService | None = field(default=None, repr=False)
+    _figure_workers: list[asyncio.Task[None]] = field(default_factory=list, repr=False)
     _molecular: MolecularService | None = field(default=None, repr=False)
     _conversations: ConversationService | None = field(default=None, repr=False)
     _runner: AgentRunner | None = field(default=None, repr=False)
@@ -156,12 +161,68 @@ class Services:
             )
         return self._molecular
 
-    async def _on_document_parsed(self, document_id: str, user_id: str) -> None:
-        """DocumentService._finish 成功分支回调：自动触发分子流水线。
+    def figure_classification(self) -> FigureClassificationService:
+        if self._figure_classification is None:
+            from drugpaper.documents.figure_classification.schemas import ClassificationError
+            from drugpaper.documents.figure_classification.service import FigureClassificationService
 
-        触发失败只记日志（解析与分子处理独立）；MolecularService.trigger 自身
-        对未配置 / 未 parsed / 已 running 静默跳过，编排级失败落 molecular_error。
-        """
+            async def models() -> tuple[Any, dict[str, Any]]:
+                if self.model_override is not None:
+                    return self.model_override, {"override": type(self.model_override).__qualname__}
+                bundle = await self.skills()
+                router = bundle.models.router
+                if not router.has_task("figure_classification"):
+                    raise ClassificationError(
+                        "CLASSIFIER_UNCONFIGURED", "figure_classification model task missing", 503
+                    )
+                return bundle.models, router.public_config("figure_classification")
+
+            self._figure_classification = FigureClassificationService(
+                self.db,
+                self.store_for,
+                models,
+                revision=self.settings.figure_classification_revision,
+                timeout_s=self.settings.figure_classification_timeout_s,
+            )
+        return self._figure_classification
+
+    def start_classification_workers(self) -> None:
+        if not self._figure_workers:
+            from drugpaper.documents.figure_classification.worker import work
+
+            self._figure_workers = [
+                asyncio.create_task(work(self.figure_classification()))
+                for _ in range(self.settings.figure_classification_concurrency)
+            ]
+
+    async def _on_document_parsed(self, document_id: str, user_id: str) -> None:
+        # Independent postprocessors: classification failure cannot suppress molecular processing.
+        if self.settings.figure_classification_auto:
+            import logging
+
+            from drugpaper.documents.figure_classification.schemas import CreateJob
+            from drugpaper.domain.ids import new_id
+
+            try:
+                row = await self.figure_classification().document(user_id, document_id)
+                await self.figure_classification().create(
+                    user_id, document_id, CreateJob(request_id=f"auto-{row.parse_generation}")
+                )
+            except Exception as exc:
+                logging.getLogger(__name__).exception("automatic figure classification could not start")
+                async with self.db.session(user_id) as s:
+                    s.add(
+                        RunRow(
+                            id=new_id("fauto"),
+                            user_id=user_id,
+                            scope_id=document_id,
+                            run_type="event",
+                            component="figure_classification",
+                            status="failed",
+                            error={"message": str(exc)[:1000]},
+                            ended_at=datetime.now(UTC),
+                        )
+                    )
         await self.molecular().trigger(document_id, user_id=user_id)
 
     async def _delete_thread(self, thread_id: str) -> None:
@@ -220,6 +281,25 @@ class Services:
     async def _delete_document(self, document_id: str, *, user_id: str) -> int:
         return await self.documents().delete(document_id, user_id=user_id)
 
+    def json_files(self) -> JsonFileService:
+        if self._json_files is None:
+            from drugpaper.json_files.patch import JsonLimits
+            from drugpaper.json_files.service import JsonFileService
+
+            s = self.settings
+            self._json_files = JsonFileService(
+                self.db,
+                self.store_for,
+                JsonLimits(
+                    max_bytes=s.json_file_max_bytes,
+                    max_patch_bytes=s.json_patch_max_bytes,
+                    max_operations=s.json_patch_max_operations,
+                    max_depth=s.json_file_max_depth,
+                    max_changed_bytes=s.json_patch_max_changed_bytes,
+                ),
+            )
+        return self._json_files
+
     def conversations(self) -> ConversationService:
         if self._conversations is None:
             from drugpaper.conversations.service import ConversationService
@@ -237,6 +317,7 @@ class Services:
                 await self.start()
             from drugpaper.agent.runner import AgentRunner
             from drugpaper.documents.explorer import explorer_definition
+            from drugpaper.documents.figure_classification import classifier_definition
 
             bundle = await self.skills()
             # explorer 子 agent 定义由宿主层（documents）注入合并：框架层不 import 业务
@@ -247,7 +328,7 @@ class Services:
                 tracer=self._tracer,
                 checkpointer=self._checkpointer,
                 model=self.model_override,
-                agents={"explorer": explorer_definition()},
+                agents={"explorer": explorer_definition(), "figure_classifier": classifier_definition()},
             )
         return self._runner
 
@@ -275,6 +356,11 @@ class Services:
 
     async def aclose(self) -> None:
         self._runner = None
+        for worker in self._figure_workers:
+            worker.cancel()
+        if self._figure_workers:
+            await asyncio.gather(*self._figure_workers, return_exceptions=True)
+        self._figure_workers.clear()
         if self._molecular is not None:
             await self._molecular.wait_idle()
             self._molecular = None

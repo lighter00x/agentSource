@@ -109,7 +109,9 @@ async def bootstrap(services: Services) -> SkillServices:
     # 会话协作与内置工具是框架级能力；具体 Agent 仍需通过 toolset/disclosure 显式开放。
     from drugpaper.collaboration.tools import collaboration_tools
     from drugpaper.documents.explorer import explore_document_tool
+    from drugpaper.documents.figure_classification.tools import classification_tools
     from drugpaper.documents.tools import document_tools
+    from drugpaper.json_files.tools import json_file_tools
     from drugpaper.tools.crop import crop_image_regions_tool
     from drugpaper.tools.images import load_image_tool
     from drugpaper.tools.mineru import MineruTimeouts, mineru_parse_tool
@@ -119,6 +121,7 @@ async def bootstrap(services: Services) -> SkillServices:
     tools = ToolRegistry(
         [
             *builtin_tools(),
+            *json_file_tools(services.json_files()),
             *collaboration_tools(services.collaboration()),
             load_image_tool(services.store_for),
             # 图像区域裁剪（纯本地计算）：检测框 → 子图，衔接 detect_molecules 与
@@ -128,6 +131,7 @@ async def bootstrap(services: Services) -> SkillServices:
             # 声明开放。explore_document 的 runner 经惰性 provider（方法引用）注入，
             # 执行时再 resolve——绕开「注册工具需要 runner、runner 装配依赖工具」的构造环。
             *document_tools(services.db, services.store_for),
+            *classification_tools(services.figure_classification()),
             explore_document_tool(services.db, services.runner),
         ]
     )

@@ -1,0 +1,42 @@
+{
+  "inputs": {
+    "scaffold_esmiles": "C<sep><a>0:R</a>",
+    "members": [
+      {
+        "member_id": "one",
+        "definitions": {
+          "R": "Me"
+        }
+      }
+    ],
+    "adaptation": {
+      "source_esmiles_sha256": "7dd5c6ecc4c799ed059d78a8074906d5f77a801c1bebce51068535eb559163ff",
+      "base_smiles": "[CH4:1]",
+      "reason": "Reviewed single connection site",
+      "evidence_refs": [
+        "fixture:site"
+      ],
+      "operations": [
+        {
+          "kind": "attach",
+          "target": {
+            "atom_map": 1
+          },
+          "fragment": {
+            "definition": "R"
+          }
+        }
+      ]
+    }
+  },
+  "target": {
+    "ref": "adaptation-fixture",
+    "type": "generic"
+  },
+  "expect": {
+    "payload": {
+      "status": "resolved",
+      "candidate_count": 1
+    }
+  }
+}

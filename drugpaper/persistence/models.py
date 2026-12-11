@@ -138,6 +138,8 @@ class DocumentRow(Base):
     page_count: Mapped[int | None] = mapped_column(Integer)
     # uploaded → parsing → parsed | failed
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="uploaded")
+    parse_generation: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
+    classification_revision: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     parse_task_id: Mapped[str | None] = mapped_column(String(64))
     parse_result: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
     parse_error: Mapped[str | None] = mapped_column(Text)
@@ -461,3 +463,114 @@ class SessionCursorRow(Base):
     user_id: Mapped[str] = _user_col()
     last_event_id: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class JsonFileRow(Base):
+    """Mutable head of a session-scoped logical file; content lives in immutable blobs."""
+
+    __tablename__ = "json_files"
+    __table_args__ = (
+        UniqueConstraint("user_id", "session_id", "logical_key", name="uq_json_files_key"),
+        Index("ix_json_files_session", "user_id", "session_id"),
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(String(64), ForeignKey("agent_sessions.id"), nullable=False)
+    logical_key: Mapped[str] = mapped_column(String(256), nullable=False)
+    writer_task_id: Mapped[str] = mapped_column(String(64), ForeignKey("agent_tasks.id"), nullable=False)
+    editable_paths: Mapped[list[Any]] = mapped_column(JsonType, nullable=False)
+    creation_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    head_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    head_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class JsonFileVersionRow(Base):
+    """Append-only successful revisions, including no-op submissions and explicit resets."""
+
+    __tablename__ = "json_file_versions"
+    __table_args__ = (
+        UniqueConstraint("file_id", "version", name="uq_json_file_version"),
+        UniqueConstraint("file_id", "request_id", name="uq_json_file_request"),
+        Index("ix_json_file_versions_session", "user_id", "session_id", "file_id"),
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(String(64), ForeignKey("agent_sessions.id"), nullable=False)
+    file_id: Mapped[str] = mapped_column(String(64), ForeignKey("json_files.id"), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    parent_version: Mapped[int | None] = mapped_column(Integer)
+    base_sha256: Mapped[str | None] = mapped_column(String(64))
+    blob_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    patch_blob_ref: Mapped[str] = mapped_column(String(64), nullable=False)
+    byte_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    operation_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    request_id: Mapped[str] = mapped_column(String(96), nullable=False)
+    request_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    writer_task_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    run_id: Mapped[str | None] = mapped_column(String(96))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FigureClassificationJobRow(Base):
+    __tablename__ = "figure_classification_jobs"
+    __table_args__ = (
+        UniqueConstraint("user_id", "document_id", "request_id", name="uq_figure_classification_request"),
+        Index("ix_figure_jobs_scope", "user_id", "document_id", "revision"),
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    document_id: Mapped[str] = mapped_column(String(64), ForeignKey("documents.id", ondelete="CASCADE"))
+    generation: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer)
+    layout_ref: Mapped[str] = mapped_column(String(64))
+    source_hash: Mapped[str] = mapped_column(String(64))
+    policy_hash: Mapped[str] = mapped_column(String(64))
+    request_id: Mapped[str] = mapped_column(String(96))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    full_document: Mapped[bool] = mapped_column(Boolean)
+    force: Mapped[bool] = mapped_column(Boolean)
+    retry_of: Mapped[str | None] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), default="queued")
+    error: Mapped[str | None] = mapped_column(Text)
+    policy: Mapped[dict[str, Any]] = mapped_column(JsonType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FigureClassificationResultRow(Base):
+    __tablename__ = "figure_classification_results"
+    __table_args__ = (Index("ix_figure_results_cache", "user_id", "document_id", "input_signature"),)
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    document_id: Mapped[str] = mapped_column(String(64), ForeignKey("documents.id", ondelete="CASCADE"))
+    input_signature: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[dict[str, Any]] = mapped_column(JsonType)
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FigureClassificationItemRow(Base):
+    __tablename__ = "figure_classification_items"
+    __table_args__ = (
+        UniqueConstraint("job_id", "block_ref", name="uq_figure_classification_block"),
+        Index("ix_figure_items_work", "status", "lease_until"),
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    document_id: Mapped[str] = mapped_column(String(64), ForeignKey("documents.id", ondelete="CASCADE"))
+    job_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("figure_classification_jobs.id", ondelete="CASCADE")
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    block_ref: Mapped[str] = mapped_column(String(32))
+    source: Mapped[dict[str, Any]] = mapped_column(JsonType)
+    input_signature: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), default="pending")
+    attempt: Mapped[int] = mapped_column(Integer, default=0)
+    lease_token: Mapped[str | None] = mapped_column(String(64))
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    result_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("figure_classification_results.id"))
+    cached: Mapped[bool] = mapped_column(Boolean, default=False)
+    error: Mapped[str | None] = mapped_column(Text)

@@ -12,6 +12,7 @@ dependencies = [
     "httpx2>=2.13.1",
     "jinja2>=3.1.6",
     "jsonpointer>=3.1.1,<4",
+    "jsonpatch==1.33",
     "jsonschema>=4.26.0",
     "langchain-core>=1.6.6",
     "langgraph>=1.2.12",
@@ -38,6 +39,11 @@ dependencies = [
 [project.scripts]
 drugpaper = "drugpaper.cli:app"
 
+[project.optional-dependencies]
+molecule-assembly = [
+    "molparser @ git+https://github.com/dptech-corp/MolParser.git@380367c87d8b5fbbaed492cc8cab0c605908aa6b",
+]
+
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
@@ -57,6 +63,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["drugpaper"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
