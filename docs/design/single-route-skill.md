@@ -1,10 +1,13 @@
 # 单路线合成图解析 Skill 设计
 
+> 上传处理与调用总方案见[文献任务、串行生命周期与进度设计](document-processing-progress.md)：分类属于基础处理，详细解析默认关闭，首期串行执行，前端按实际步骤展示进度条。本文负责单图 Skill 内部契约。
+> 2026-12-12 补充：[自主解析、补证及双阶段检查协议与 Schema 候选](route-schema-and-review.md)。字段统一以Figure 2草稿的节点内groups数组、substituents和positions为基准，字段表在该文唯一维护；本文不再保留平行variants方案。Schema仍待逐项确认。
+
 > 日期：2026-12-11。状态：需求已确认，设计待评审，尚未实现。
-> 本文不表示已有 Skill、提取入口、审查 Agent、拼接函数或前端解析按钮。
+> 完整提取Skill、提取入口、审查闭环和前端解析按钮尚未实现；独立molecule_assemble 2.0已实现，接入图表回填仍待开发。
 > 相关实现：[代码地图](../code-map.md)、[分类指南](../figure-classification-guide.md)、[JSON 工作文件](../json-files-guide.md)、[Skill 协议](../../drugpaper/skills/protocol.py)。
 > 字段调整提案：[结构准备契约](molecular-structure-preparation.md)：区分位点角色、带类型的成员值、编号规则、连接端口及缺口原因；第一阶段不填SMILES，第二阶段再编译现有拼接Skill的操作计划。该准备层尚未实现，本文较早字段方案需随最终Schema确认同步。
-> Schema 讨论样例：[后台 Figure 2 的结构化草稿](../validation/figure2-structured-draft-2026-12-11.json)。直接看图整理，未执行 Skill/独立审查。最新样例按用户反馈将十个成员放入 `n1.groups`、十五个成员放入 `n2.groups`，分别以同论文 Table 1/2 补齐取代基及连接位置；`variable_definitions` 仅作候选说明。本文下方顶层 variants 方案为此前设计，最终成员容器与字段以后续 Schema 确认为准，尚未实现。
+> Schema 讨论样例：[后台 Figure 2 的结构化草稿](../validation/figure2-structured-draft-2026-12-11.json)。直接看图整理，未执行 Skill/独立审查。最新样例按用户反馈将十个成员放入 `n1.groups`、十五个成员放入 `n2.groups`，分别以同论文 Table 1/2 补齐取代基及连接位置；`variable_definitions` 仅作候选说明。该样例作为统一字段基准，通用扩展与必填项仍待确认，未冻结正式Schema。
 
 ## 1. 目标与已确认需求
 
@@ -17,7 +20,7 @@
 - 识别每个可见步骤的反应物、反应条件和产物。条件保持原文，有 `1/2/3`、`i/ii`、`a/b` 等编号则原样保留，没有则仅记录实际条件，不强制拆分试剂/温度等字段。
 - 保存图中化合物指代符号和组指代。通式只展开图中或已核实来源明确列出的成员，不把 X/Y 候选自动做笛卡尔积。取代基字段统一为 `substituents`。
 - 独立审查最多三轮。未通过时将问题反馈到原解析上下文，通过现有 JSON Patch 工具局部修改；第三轮仍不通过时保留最后一版供复核，不回填。
-- 分子回填读取已保存的 SMILES/eSMILES；通式拼接函数后续提供，未提供时保持待回填，不能声称生成了具体结构。
+- 分子回填读取已保存的 SMILES/eSMILES；复用已实现的独立拼接能力，宿主接线尚未完成；不可用时保持待回填，不能声称生成了具体结构。
 - 前期先做好一个 Skill。未来可配置解析后自动执行，也可在图表弹窗手动点击“解析”；自动调度与前端入口不属于首期实现。
 
 “Single”包含结构优化概览，因此箭头不一定代表经过实验验证的反应。条件、步骤性质及结构变化均以原文为准，不把概览补写成实验合成过程。
@@ -55,14 +58,14 @@ Skill 逻辑输入只包含 `extraction_id`、`file_id`、冻结的 `source_bund
 1. 图表属于当前用户、文档、layout、解析代次和有效顶层合并区域；成图存在，不能回退任意子图。
 2. 当前分类为 `classified + Synthetic_Scheme_Single`，分类结果、作业关联及当前来源均核对成功。uncertain、过期、未分类直接返回前置失败；带复核标记的分类先返回 `CLASSIFICATION_REVIEW_REQUIRED`，首期不自动越过。
 3. 冻结原图、图注、layout、分类结果和策略签名，以及同路径、同原图版本的完整分子目录。目录计算内容 hash，不把 `figures[].index` 当作区域号。
-4. 现有分子结果优先复用。检测缺失时通过已注册 ToolRegistry 工具补充；检测、裁剪和识别失败分别记录。无检测器且无可用目录时返回明确前置失败，不能默认所有可见结构都变成仅指代节点。
+4. 现有分子结果优先复用。缺失时可先读原图，由解析者判断是否需要检测/识别；需要时通过已注册ToolRegistry工具按缺失环节补充，失败分别记录。服务未配置时明确缺口，不能虚构分子index、把所有可见结构都改成仅指代节点，或将“无结果”当作图中无分子。
 5. 分子索引图内唯一且稳定。补充检测不能覆盖既有 index；按 bbox 核对并为新条目追加编号。分子识别失败仍可完成结构识别，回填明确未解析。
 6. 冻结 bbox/index 标注图，不加入本次 YOLO 未识别的箭头或条件框；标注使用图内原始0起始 index，避免遮挡指代和条件。解析和审查同时获得原图，避免标注遮挡造成误判。
 7. 创建显式协作 session/task，冻结任务输出 Schema，并初始化工作文件，writer 为该提取 task。已有 session 可复用，但必须归属于同一宿主任务边界；`conversation_id` 不能冒充 `session_id`。
 
 分子目录中的未连接条目也要解释：试剂、催化剂、取代基图、重复展示或不确定。检测到的每个分子不必都成为反应物/产物节点；图中的配体结构可能只是条件的一部分。
 
-`source_bundle_id` 建议引用同一协作 session 内经 Schema 校验的不可变来源对象，其 payload 保存上述冻结元数据和 Blob 引用，不内嵌图片字节。冻结分子目录后再次运行 YOLO/MolParser 不会改变本次目录；重新采用新结果必须开启新来源版本与提取，不能只因原图相同就沿用旧审查。
+`source_bundle_id` 建议引用同一协作 session 内经 Schema 校验的不可变来源对象，其 payload 保存上述冻结元数据和 Blob 引用，不内嵌图片字节。冻结分子目录后再次运行YOLO/MolParser不改变旧目录；按需补全创建新不可变目录版本并显式关联，不能只因原图相同就沿用旧审查。旧节点/位点依赖被改变时必须重新核对并使受影响的批准失效，不能原地换编号。
 
 ### 3.2 补充证据
 
@@ -84,6 +87,8 @@ Skill 只通过 `ctx.tools.call()` 调用 manifest 声明的检索/选块工具�
 例如 Figure 2：本图得到 `n1=1–10`、`n2=16–27,45–47` 及候选变量后，产生“逐成员取代基/位置未知”的缺口；解析者检索定位 Table 1/2，实际查看表格图像，将十项及十五项对应关系分别写入 `n1.groups`、`n2.groups`，并绑定表格证据。仅从候选基团排列组合不能得到这些编号对应关系。
 
 补证不仅用于通式展开，也用于条件脚注、化合物别名、指代归属、步骤衔接与表格中的连接位置。每次补证必须说明它解决哪个缺口，禁止把其他图的反应条件自动移植到本图的优化箭头上。
+
+两个阶段每次读取具体图像都遵循[结构准备契约中的统一读图协议](molecular-structure-preparation.md#8-两个阶段共用的读图材料协议)：同图同版本已有分子结果时向VLM提供bbox/index标注图及结构参考；无结果或部分缺失时允许解析者按需调用检测/裁剪/识别工具，并将新结果冻结后重新组装材料。不能只把检测结果JSON送回模型而遗漏新标注图。
 
 若任务涉及跨图的完整独立路线，本 Skill 只记录外部衔接与缺口，不能悄悄扩大到全论文。新证据可作为冻结证据集合的追加版本；每次审查绑定准确的证据集合 hash。
 
@@ -113,86 +118,20 @@ Skill 只通过 `ctx.tools.call()` 调用 manifest 声明的检索/选块工具�
 
 用节点/步骤 ID 为键的对象，减少数组位置变化导致的 Patch 错位。`node_id`、`step_id`、`variant_id` 一旦分配不重编号；阅读次序单独保存，不用次序推断连接关系。
 
-### 4.2 节点、分子 index 与指代
+### 4.2 唯一字段契约与Figure 2基准
 
-- `node_id`：图关系节点，例如 `n0`。同一个检测结构通常对应一个节点；必要时可区分不同角色/出现位置，并记录关联。
-- `molecule_index`：冻结目录中的 index，可为 null；不是图中化合物编号。
-- `references`：图中真实指代，例如 `5`、`5′`、`TM-1`、`sas5–10`，保留大小写、撇号及范围原文，不擅自归一化成分子编号。
-- `kind`：`concrete | generic | reference_only | unresolved`。有结构图但识别失败不等于 reference_only。
-- 一个节点可有多个指代；同一指代可因局部上下文重复，不能仅按字符串自动合并。
+字段类型及示例统一维护在[Schema候选第5节](route-schema-and-review.md#5-结构化输出候选以figure-2为基准)，不在多份文档重复定义。以[Figure 2原始草稿](../validation/figure2-structured-draft-2026-12-11.json)为主体：
 
-反应物/产物使用 `node_id`，通过节点表解析到 index 和 reference。避免每一步复制不同版本的分子信息。产物为通式时，节点记录组指代，`variants` 保存具体成员；效果等价于需求中的 `product:{index,reference,groups:[...]}`。
+- route.nodes/steps为稳定ID字典；node_id不等于molecule_index，reactants/products引用node_id。
+- 通式节点references保存组指代，variable_definitions仅记录候选域；groups数组逐项保存variant_id、reference、scaffold、positions、substituents、source_row、evidence。不使用顶层variants或assignments替代。
+- 取代值采用text/molecule/unresolved联合类型；第一阶段无SMILES或机器原子映射。跨图索引增加明确目录来源。
+- 条件原文与编号分开保存，not_reported与unreadable区分；图上无中间体时不因多条条件凭空拆步骤，明确多个箭头/中间体时分别建步骤。
+- relation_kind区分实验反应、结构优化与未确定；允许分支、汇合、多产物、可逆或循环，不用无环假设删除关系。
+- route.evidence保存实际来源，unresolved记录待补/冲突；宿主来源对象不可由模型虚构。
 
-### 4.3 步骤与条件
+groups保留数组以贴合样例，variant_id稳定。修订前按固定版本及variant_id定位并test核对，避免数组下标错位；节点/步骤等稳定ID不随显示顺序重编号。组内已明确范围可建未解决成员占位，但不得用候选组合冒充确定映射。
 
-每个 `step` 包含：
-
-- `reactants`、`products`：node_id 数组，允许多个反应物、多个产物和分支。
-- `label`：图中步骤编号原文或 null，不凭空补步骤编号；内部 step_id 不作为原文显示。
-- `conditions`：有序原文条目，每项包含 `label`（原编号或 null）、`text` 和证据。只有一段无编号条件时使用单条 `label=null`；完全未给出则空列表并注明 `conditions_status=not_reported`。模糊不可读用 `unreadable`，不能与“未给出”混淆。
-- `relation_kind`：`reaction | optimization | unspecified`，避免把结构演进示意认定为实验反应。
-- `evidence`：箭头/端点/条件的图像区域或经核实的文字来源。箭头不靠页面左右排序决定方向。
-
-图上一个箭头带 `i/ii/iii` 条件但没有画出中间体时，保存一个步骤的多个条件条目；图上明确画出多个中间体和箭头时分别建步骤。步骤顺序保存为 `display_order`，拓扑边由反应物和产物决定。
-
-不预设关系一定为 DAG。可逆箭头、回到前一中间体或循环优化关系按原图保存方向/关系标记，校验时检查意外自连接与证据，不自动删边来满足无环约束。可逆关系的具体字段由正式 Schema 定义。
-
-有未识别端点时创建 unresolved/reference_only 节点并显式记录问题，不删除箭头来凑完整结果。无法判定箭头方向、身份或归属是审查阻断项。
-
-### 4.4 通式与成员
-
-`variants` 以稳定 variant_id 为键，每个成员含 `reference`、`scaffold_node_id`、`scaffold`、`substituents` 和证据。`scaffold` 在第一阶段仅是 `{molecule_index: ...}` 引用，不让 VLM 发明骨架 SMILES。
-
-取代基采用显式联合类型：
-
-- `text`：保存 `Me`、`Cl`、`CH3` 等原文，不在结构阶段自动改写成结构字符串。
-- `molecule`：保存冻结目录中的 `molecule_index`，后续从对应裁剪图识别结果回填。
-- `unresolved`：保存看不清或缺失原因；不猜测未知基团。
-
-只对明确成员建立 variant。仅见 `sas5–10`，却无六个成员与取代基的确定对应时，保留组指代及缺口，不生成六份猜测结构。X/Y 可以是原文其他名称，不限两个位点。多通式或多个变体族之间的配对只有原文明确时才保存，不能默认所有组合都存在。
-
-以下是虚构的结构示例，只示范两个明确给出的成员，并非附件图片的实际解析结果：
-
-```json
-{
-  "nodes": {
-    "n0": {"kind": "concrete", "molecule_index": 0, "references": ["4"]},
-    "n1": {"kind": "generic", "molecule_index": 1, "references": ["sas5–10"]},
-    "n2": {"kind": "reference_only", "molecule_index": null, "references": ["TM-1"]}
-  },
-  "steps": {
-    "s0": {
-      "reactants": ["n0"], "products": ["n1"], "label": null,
-      "display_order": 0, "relation_kind": "reaction",
-      "conditions_status": "reported",
-      "conditions": [{"label": "i)", "text": "Pd/C, AcOH (98%)", "evidence": ["ev0"]}],
-      "evidence": ["ev0"]
-    },
-    "s1": {
-      "reactants": ["n1"], "products": ["n2"], "label": null,
-      "display_order": 1, "relation_kind": "unspecified",
-      "conditions_status": "not_reported", "conditions": [], "evidence": ["ev1"]
-    }
-  },
-  "variants": {
-    "v0": {
-      "reference": "sas5", "scaffold_node_id": "n1", "scaffold": {"molecule_index": 1},
-      "substituents": {"X": {"kind": "text", "text": "Me"}, "Y": {"kind": "molecule", "molecule_index": 2}},
-      "evidence": ["ev2"]
-    },
-    "v1": {
-      "reference": "sas6", "scaffold_node_id": "n1", "scaffold": {"molecule_index": 1},
-      "substituents": {"X": {"kind": "text", "text": "Cl"}, "Y": {"kind": "text", "text": "H"}},
-      "evidence": ["ev2"]
-    }
-  },
-  "unresolved": [{"code": "INCOMPLETE_MEMBER_MAPPING", "node_id": "n1", "detail": "尚无sas7–10的明确取代基对应"}]
-}
-```
-
-示例为 `/route` 内容节选；`ev*` 为示例占位。正式 Schema 必须定义完整证据表并要求引用存在。图内证据记录原图 blob、像素 bbox 和原文；文字证据记录实际工具 refs、来源对象/hash、Pointer 或定位。目录卡与输入 target_ref 不能冒充证据。
-
-`source_object_id/source_pointer/source_payload_sha256` 用于引用真正的协作权威 JSON；Blob 来源使用 blob_ref/hash 与对应目录 Pointer，不伪造一个协作对象 ID。步骤 ID、节点 ID 和 evidence 局部键也不直接放入 ToolResult.refs。
+source_object_id/source_pointer/source_payload_sha256仅引用真实权威JSON；Blob来源用实际blob/hash和目录定位。目录卡、局部节点ID与输入target_ref不能冒充ToolResult.refs。
 
 ## 5. 阶段一：提取、审查、修订
 
@@ -206,7 +145,7 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 确定性校验检查 Schema、边引用、index 存在性、bbox 范围、证据归属、变体位点和资源预算。候选经过校验后，Skill 将其转换为初始 add 操作，经 `patch_json` 保存。解析者得到真实提交回执，不能把内存候选当作已提交结果。
 
-初次候选校验不通过可将具体错误反馈给解析者，最多两次格式修复尝试；此预算独立于三轮审查，仍受总模型调用上限约束。两次仍失败时运行失败，保留已存在草稿和原始错误记录，不交给审查者一个无效 JSON。
+初次候选校验不通过可将具体错误反馈给解析者，使用独立且有界的格式修复预算（上限待配置），不占正式审查或第二阶段格式检查次数。预算耗尽时明确失败，保留已存在草稿和原始错误记录，不交给审查者一个无效 JSON。
 
 只有完成当前责任范围的步骤覆盖、成员映射与必要补证，或已明确记录仍需审查判断的问题后，才申请审查；不能仅凭自信跳过已知缺口。全文确实无对应信息、预算耗尽或服务失败时，保留最后草稿及准确原因，不把“不再检索”当作信息完整。
 
@@ -229,11 +168,13 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 ### 5.3 三轮精确定义
 
+正式审查只能由解析者显式申请，不能由patch_json成功、版本变化或探索结束自动触发。申请前，解析者自主看图、自查、补证和多次Patch，不消耗审查轮次；存在影响正确性的已知缺口时继续补证或保存受阻草稿，不能靠提交审查代替补证。详见[完整自主循环与提交门槛](route-schema-and-review.md#2-解析者的自主循环)。
+
 1. 草稿 Vn → 审查1；通过即固定结构，否则反馈并 Patch。
 2. 修改后 Vm → 审查2；通过即固定结构，否则反馈并 Patch。
 3. 修改后 Vk → 审查3；通过即固定结构，否则终止，保留 Vk 和第三轮问题清单供复核。
 
-三轮是三次审查，最多两次基于审查反馈的修订。第三轮失败后不再产生未经审查的新“最终版”。模型服务错误不是化学审查否决：明确报告模型调用失败，不能把异常计为通过或用历史 pass 顶替。
+三轮是最多三次有效的正式审查结论，包含最多两个审查间自主修订阶段，每阶段不限一次Patch。第三轮失败后不再产生未经审查的新“最终版”。服务异常、无效审查输出不产生有效结论，持久化调用尝试/失败并消耗调用预算，不能假装通过或无限重试；一次申请及其版本在恢复时幂等，不重复扣轮次。
 
 其中每次“修订”是一个有界补证与Patch阶段，可以包含多次检索、读图和局部提交，不限于一个Patch请求。第一次审查前同样允许多轮补证。三轮上限限制审查次数，不是把全文检索限制为三次；追加证据或重试不能清零本次执行的审查轮号。
 
@@ -280,14 +221,22 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 1. 读取审定版本及冻结分子目录，根据节点 molecule_index 确定性取回 SMILES/eSMILES、crop 与原始状态，不让 VLM 重写结构字符串。
 2. concrete 节点有有效识别结果时填充；缺失或失败标 unresolved，保留原因。reference_only 节点仍待补证，不凭名字猜结构。
-3. generic 节点保留骨架 eSMILES/Markush 信息；每个 variant 读取已确认 scaffold/substituents，分别回填文字或图像取代基来源。
-4. 将确定的组合交给后续拼接函数。协议建议为 `assemble(scaffold, substitutions, attachment_mapping) → resolved|unresolved|failed + structure + diagnostics`，其中连接位点映射必须明确；仅有 X/Y 原文不足以保证可计算连接。
+3. generic 节点保留骨架 eSMILES/Markush 信息；每个groups成员按variant_id读取已确认scaffold/substituents/positions，分别回填文字或图像取代基来源。
+4. 解析者在Skill指导下自主准备、补证、调用拼接能力和修订，必要时多次交互，不因为一次拼接或Patch自动发起检查。已有独立molecule_assemble 2.0协议，接线需遵循非递归Skill边界；连接位点映射必须明确，仅有X/Y原文不足以保证可计算连接。
 5. 拼接函数未配置返回 `ASSEMBLER_UNAVAILABLE`，`hydration_status=partial|pending`；识别到取代基和骨架不等于已经合成具体 SMILES。
-6. 回填只写 `/hydration`，按 node_id/variant_id 记录结果、来源 index/hash、算法/版本与错误。若发现结构阶段映射有误，标 `structure_revision_required` 并停止，不在回填中偷偷修改审定流程。
+6. 回填只写 `/hydration`，按node_id及groups中的variant_id记录结果、来源 index/hash、算法/版本与错误。若发现结构阶段映射有误，标 `structure_revision_required` 并停止，不在回填中偷偷修改审定流程。
 
 保留原始 SMILES/eSMILES与后续可选规范化值；结构字符串不等于分子式。分子式计算、化学有效性/立体化学检查应由明确的确定性函数完成，未实现前不作为已有能力。
 
-首期交付可实现 concrete 的确定性回填和 generic 的组成清单，通式拼接保留明确接口。结构已通过但仍有成员无法回填时，整体为 `partial`，不能报告完整解析成功。结构审查只保证流程审核，后续拼接正确性须另行验证。
+首期交付可实现 concrete 的确定性回填和 generic 的组成清单，通式拼接接入现有独立能力，未接通时明确未执行。结构已通过但仍有成员无法回填时，整体为 `partial`，不能报告完整解析成功。结构审查只保证流程审核，第二阶段正式检查仅验证字段格式，不能将其声明为拼接内容已被独立审查。
+
+### 7.1 第二阶段独立格式检查
+
+解析者认为回填/拼接结果已可提交时，显式申请确定性格式检查：只检查字段类型、必填项、枚举、容器形状及Draft 2020-12 Schema合规性，不进行图像对照或字段具体内容审查，不调用内容审查Agent。拼接工具执行期间的化学/算法诊断属于工具执行结果，不是这里的格式检查。
+
+使用独立的format_check计数，不占第一阶段最多三次结构审查；次数上限待用户确认，未配置前不激活该提交闭环。普通Patch结构校验、工具诊断和自主修订不扣正式格式检查次数，但都受总体预算约束。有效校验报告（pass或invalid）才消耗一次，服务/执行异常记录独立attempt并受重试预算限制。未通过时返回字段路径和格式错误，解析者自主修订后重新申请。
+
+格式通过只表示schema_valid，不表示化学内容正确、全部成员已解决或任务完整成功；第二阶段业务完成度仍按真实resolved/partial结果交付。具体规则见[双计数协议](route-schema-and-review.md#4-两个阶段独立计数)。
 
 ## 8. 子 Agent 如何依据分类调用
 
@@ -320,7 +269,7 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 首期业务适配器需要持久化提取执行状态、源签名、轮次计数、审查记录引用、writer/文件头、执行占用与最终 Artifact 关联。建议使用专用 `route_extractions` 运行表；具体列/索引在实现阶段细化，涉及数据库必须提供新 Alembic 迁移及 SQLite/PostgreSQL 验证。
 
-状态由宿主控制：`prepared → extracting → enriching → reviewing → revising → structure_approved → hydrating → completed|partial`；enriching可有界循环，审查反馈后的revising也允许回到enriching；另外有 `needs_review/failed/cancelled/interrupted/stale`。不能依赖模型写入 status=approved。审查轮号持久化，重新调用不能重置三轮上限。
+状态由宿主控制：`prepared → extracting/enriching/revising（自主循环）→ reviewing（显式申请）→ structure_approved → hydrating（自主循环）→ format_checking（显式申请）→ completed|partial`；enriching可有界循环，审查反馈后的revising也允许回到enriching；另外有 `needs_review/failed/cancelled/interrupted/stale`。不能依赖模型写入 status=approved。审查轮号持久化，重新调用不能重置三轮上限。
 
 执行领取需数据库 CAS/唯一约束及租约，取消、来源变更或占用失效后拒绝迟到提交。模型调用、Blob 上传均在数据库事务外，最终文件头和执行记录通过版本号关联核对；跨 Blob、文件和 Artifact 的失败通过可追溯状态显式处理。
 
@@ -342,7 +291,7 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 ### B. 分子回填
 
-复用冻结 SMILES/eSMILES、具体节点确定性回填、通式组成清单、拼接协议与 unavailable 状态；拼接函数后续独立实现和验收。验证不改审定 route、目录更新不串版本、缺失结构不编造、partial 不当 completed。
+复用冻结 SMILES/eSMILES、具体节点确定性回填、通式组成清单、拼接协议与 unavailable 状态；接入现有独立molecule_assemble 2.0并验证真实工具回执及写回。验证不改审定 route、目录更新不串版本、缺失结构不编造、partial 不当 completed。
 
 ### C. 调用与持久化验收
 
@@ -354,6 +303,6 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 ### D. 后续自动/手动入口
 
-待 Skill 覆盖充分后，增加可配置自动模式：文档解析成功、当前分类完成、分子准备完成后按源版本幂等派发；关闭自动模式不创建执行。前端图表详情可增加“解析”按钮，展示执行进度、结构/回填状态、复核与历史。两种入口复用同一宿主提取任务，不另写一套解析逻辑。
+待 Skill 覆盖充分后，按[上传处理与进度总方案](document-processing-progress.md)接入自动/手动入口：详细解析默认关闭，但基础分子处理及图表分类仍执行。开启时基础环节收尾后按源版本幂等派发详细解析，首期逐图串行，探索/审查也依次执行；关闭时不创建自动详细解析执行。前端图表详情可增加“解析”按钮，两种入口复用同一宿主提取任务。前端按计划中的实际步骤展示进度条，开启详细解析才追加Skill步骤，不固定步骤数量；持久化进度并推送，支持刷新/断线恢复。多图并发与分层并发额度留待后续，不将现有分类worker并发描述为已经改造。
 
 可视化由节点、步骤及端点生成：每个 step 作为可连接多个反应物与产物的关系，渲染时可用步骤中间节点保留超边语义，避免多反应物×多产物连线误读成多次独立反应。坐标与拖拽结果单独存展示数据，不改变权威流程关系。首期只交付可重建的 JSON，不实现前端图编辑器。

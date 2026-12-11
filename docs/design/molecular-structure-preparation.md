@@ -1,5 +1,7 @@
 # 图表解析到分子拼接：结构准备契约
 
+> 上传基础处理、默认关闭的详细解析、串行生命周期及前端进度条见[总体设计](document-processing-progress.md)。本契约用于详细解析的结构准备与补证读图，不改变基础处理计划。
+
 > 2026-12-11。设计提案，尚未接入图表解析Agent或实现准备工具。
 > 对齐现有 [molecule_assemble 2.0](../molecule-assembly-guide.md)；配合[单路线解析设计](single-route-skill.md)。不修改现有Figure 2样例或已执行的拼接结果。
 
@@ -13,70 +15,32 @@
 
 本提案的字段是下一版图表Schema候选，不代表当前图表Schema已冻结或现有Skill自动接受这些字段。准备编译器负责将它们转换成Skill 2.0输入，不能将整份图表JSON直接传入拼接器。
 
-## 2. 第一阶段补充的结构信息
+## 2. 基准字段与结构准备扩展
 
-| 字段/对象 | 记录内容 | 作用 |
-|---|---|---|
-| `sites` | 节点内稳定site_id、原变量符号、语义角色及证据 | 区分同样写作X/Y/R的不同结构作用 |
-| `site_kind` | substituent、linker、atom_type、bond_type或repeat_unit | 决定后续使用哪类操作，不能都当外接基团 |
-| `visual_anchor` | 源图及实际键端/原子/位点的点或小区域；未定位为null | 为原子映射提供视觉依据，整分子bbox不能冒充连接点 |
-| `attachment_ports` | 可见连接端口、键类型、端口数量及证据；未知为null | 区分单端连接、桥连、多端片段和信息不足 |
-| `numbering_schemes` | 位置编号规则的适用骨架/区域、原标记和来源 | 保存2、2′等不同编号空间，避免仅按数字匹配 |
-| `groups[].assignments` | 成员reference、site_id、带类型的实际取值、位置及逐字段来源 | 保持每个成员和取代/原子状态的一一对应 |
-| `special_features` | 可见立体、同位素、重复或特殊连接的原文/图像证据 | 即使当前无法处理，也必须保留 |
-| `gaps` | 缺口类别、影响的JSON Pointer、证据及待完成动作 | 为补证和修订指定具体目标 |
+以[统一Schema候选](route-schema-and-review.md#5-结构化输出候选以figure-2为基准)及Figure 2为基准：成员保存在节点groups数组，保留variant_id、scaffold、substituents、positions、source_row、evidence。本契约不再用assignments替代substituents，不另建同义gaps容器，缺口统一为unresolved。
 
-`substituent`是可附加片段；`linker`可能含多个连接端；`atom_type`是原子自身状态；`bond_type`是已有键的性质；`repeat_unit`是重复结构。识别语义不代表当前拼接器全部支持。未知角色保留未确定状态，不强行归类为substituent。
+| 扩展 | 作用及必填边界 |
+|---|---|
+| sites | 节点内稳定site_id、原变量符号、角色及来源；语义清楚的简单图无需强制增加复杂嵌套 |
+| site_kind | substituent/linker/atom_type/bond_type/repeat_unit；未知允许unknown，不能强行视为外接基团 |
+| visual_anchor | 实际原子/键端/位点的点或小区域证据，未知为null；整分子bbox不冒充连接点 |
+| attachment_ports | 端口、键类型及证据；端口数量未知为null |
+| numbering_schemes | 骨架编号规则及原文来源，区分2与2′等空间；机器atom-map属于第二阶段 |
+| special_features | 可见立体、同位素、重复、特殊连接的原文/证据，无法执行也不丢弃 |
+| field_evidence | 拟按相对Pointer绑定逐变量/位置证据，不另存第二份取代值 |
+| unresolved | 复用统一缺口容器及category/targets，指导补证或映射操作 |
 
-逐成员值使用明确类型：原子状态、缩合基团文字、来源子图引用、已核实的文本值或未解析值。单独的`N`与`SO(NH)Me`不能靠同一个无类型字符串字段决定执行方式；原文仍须保留。阶段一只记录原子符号/标记，未观察到的氢数、电荷、立体配置不补造。
+成员的substituents仍以text/molecule/unresolved联合类型保留原始值。外接基团、连接片段与环内原子角色由sites及上下文区分，不能只靠N或SO(NH)Me的字符串猜操作；未观察到的氢数、电荷与立体配置不补造。
 
-`assignments`作为拟议的新权威成员表达，原`substituents`可作为历史样例/输入适配来源；不长期维护两份彼此独立可写的同义数据。最终迁移方式须在Schema确认时确定。
+## 3. 与Figure 2基准的对应
 
-## 3. 第一阶段示例
+Figure 2的n1.groups包含10个成员，positions记录CHO/XCHYZ原文位置，substituents记录X/Y/Z；n2.groups包含15个成员，记录R/X/Y，46/47的不同氯位置保存在positions.X。source_row保留表格原文，evidence关联实际表格。
 
-以下为字段草图，ev_*是占位引用，正式输入必须对应实际证据；没有具体结构字符串或原子编号。
+结构准备读取这些字段，必要时补充sites/编号规则/端口证据，再产出独立准备对象。成员数组保留variant_id，准备结果通过node_id、variant_id、来源Pointer及hash绑定，不能把数组下标当稳定身份。
 
-```json
-{
-  "molecule_index": 2,
-  "sites": {
-    "site_R": {
-      "symbol": "R",
-      "site_kind": "substituent",
-      "visual_anchor": null,
-      "attachment_ports": null,
-      "evidence_refs": ["ev_scaffold"]
-    },
-    "site_T": {
-      "symbol": "T",
-      "site_kind": "atom_type",
-      "visual_anchor": null,
-      "evidence_refs": ["ev_scaffold"]
-    }
-  },
-  "groups": [
-    {
-      "reference": "A1",
-      "assignments": [
-        {
-          "site_id": "site_R",
-          "value": {"kind": "condensed_group", "text": "COOMe"},
-          "position": {"numbering_scheme_id": "scheme_A", "label": "4"},
-          "evidence_refs": ["ev_member_row"]
-        },
-        {
-          "site_id": "site_T",
-          "value": {"kind": "atom_state", "text": "N"},
-          "position": null,
-          "evidence_refs": ["ev_member_row"]
-        }
-      ]
-    }
-  ]
-}
-```
+完整字段类型和实例只在[统一Schema候选](route-schema-and-review.md)维护，原[Figure 2草稿](../validation/figure2-structured-draft-2026-12-11.json)保留原样。本文件不再提供不同命名的平行JSON草图。
 
-null锚点表示准备工作尚未完成，不能据此声称可直接拼接。site_id在节点内稳定，跨图引用必须同时带文档/图像/目录版本；molecule_index、site_id、论文编号与atom-map分别使用自己的命名空间。
+null锚点表示对应准备工作尚未完成，不代表整张图无法解析；缺少实际必需映射时不能声称可直接拼接。分子index、位点ID、论文编号与atom-map分别有自己的命名空间，跨图引用带图像/目录版本。
 
 ## 4. 第二阶段：从证据到执行计划
 
@@ -108,12 +72,57 @@ null锚点表示准备工作尚未完成，不能据此声称可直接拼接。s
 
 审查分开检查：流程/成员事实是否忠实于图文，以及结构准备是否忠实地把这些事实映射到原子和操作。一个阶段通过不能替代另一个阶段。
 
-补充成员事实写入route的语义字段；机器映射和操作计划保存为独立、带版本的准备产物，按来源Pointer/hash引用route。不要为了补机器映射重写已批准的语义事实。若准备过程中发现成员语义确实错误，则通过Patch修订route，并使旧批准结果失效、重新审查。
+补充成员事实写入route的groups/substituents/positions等语义字段；机器映射和操作计划保存为独立、带版本的准备产物，按来源Pointer/hash引用route。不要为了补机器映射重写已批准的语义事实。若准备过程中发现成员语义确实错误，则通过Patch修订route，并使旧批准结果失效、重新审查。
 
 建议区分事实完成度、准备完成度和拼接状态；名称尚待Schema确认。事实齐全而映射未完成时，状态应为“待映射”，不能宣称拼接成功，也不能伪装成文献缺失。能力不支持时允许其他成员继续，保留部分结果。
 
 ## 7. 落地顺序与验收
 
-先确认sites、typed assignments、numbering schemes、ports与gap分类的图表Schema；再实现原子编号可视化/结构准备工具及确定性编译器，最后接入图表解析Agent和现有JSON Patch流程。通用Runtime不增加化学分支。
+先确认Figure 2主体字段及sites、编号规则、端口与unresolved扩展的图表Schema；再实现原子编号可视化/结构准备工具及确定性编译器，最后接入图表解析Agent和现有JSON Patch流程。通用Runtime不增加化学分支。
 
 验收要覆盖不同骨架、同符号不同角色、同编号不同图、未知/多端口、表格补证、位置跨环、原子替换、错误识别、结构版本变化、源冲突、不能迁移的立体/重复信息和超预算。Figure 2只作为已知回归样例，不能替代这些场景，也不以25项通过证明全覆盖。
+
+## 8. 两个阶段共用的读图材料协议
+
+该协议同时适用于流程识别、结构准备/回填中的初始图与全文补充图。list_figures/search只用于发现候选；实际选中并读取某张图时，必须组装与其身份一致的视觉材料。
+
+### 8.1 有已有分子结果
+
+- 按用户、文档、layout/解析代次、完整图像路径及原图blob匹配分子结果，核对原图尺寸与bbox坐标；不能按同名文件、页码或图表处理序号猜配。
+- 有有效检测框时向VLM发送在原图上绘制全部bbox和稳定index的标注图；原图同时保持可读取，必要时一并提供，避免框/标签遮挡条件或文字。图内index不重新压缩，不把页/区域号当作分子号。
+- 附加对应的分子参考：index、bbox、识别状态、已有SMILES/eSMILES及未解析标记、裁剪引用和错误（字段以是否真实存在为准），并携带源图/目录版本。机器识别结果作为可核对的参考，不自动成为正确事实。
+- bbox存在但识别失败/缺失时仍显示框和明确状态；不要删掉失败条目。参考信息可有界分页，但必须固定目录快照，提供total/has_more/下一页方式；标注图中的框号与JSON里的index一致。
+- 截断的结构字段显式标记，不能用于实际拼接；需要时按权威目录Pointer/分页读取完整值。第一阶段可以把已有结构参考作为输入，输出仍使用分子index与语义字段，不复制具体结构字符串。
+
+### 8.2 没有或只有部分分子信息
+
+解析者可以先读原图，按任务需求决定是否补检测/识别，而不是强制对每张补充图都重跑。没有结果、检测出零个、仅有bbox、部分识别失败是不同状态；没有记录不等于图中没有分子。
+
+按缺失环节执行：
+
+1. 无可靠bbox且需要定位分子：对干净source_image调用detect_molecules。
+2. 有bbox但缺可用裁剪：将该原图的像素bbox交给crop_image_regions；不在带标注框图上重新检测或裁剪。
+3. 有裁剪但缺结构：仅对需要的子图调用recognize_molecules，保留input_index到裁剪/index的对应。已有可靠步骤可直接复用，不重跑整篇文档。
+4. 核对输出后创建本次任务的不可变分子目录，保存原图引用、尺寸、bbox/index、裁剪、识别结果及hash；用它生成新标注图，再把标注图和分子参考一起送VLM继续推理。
+
+新检测结果必须与已有框做明确对应，稳定保留已使用的index；不能把检测服务本次返回顺序当作可覆盖旧编号的依据。无法可靠对应时创建新目录版本并声明旧引用需要重新核对。
+
+按需结果默认属于本次解析任务/会话，不自动覆盖documents.molecular_result或源layout。额外图中的分子引用必须包含源图、目录对象/hash及index，不能只存一个跨图不唯一的整数。
+
+### 8.3 材料组装和工具边界
+
+当前inspect_layout_block已能匹配已有同图结果、绘制bbox/index图，返回分子参考和显式context_image。普通AgentRuntime会将图像送入后续模型请求。现有explorer也已具备按条件开放的检测/识别及裁剪工具。
+
+但“按需检测/识别后冻结临时目录、生成新标注图并按固定快照读取”的统一材料组装链路尚未实现。再次调用inspect_layout_block不会自动读取尚未写入文档目录的临时结果；不得把这一步描述为已有。
+
+拟由宿主业务层提供稳定的材料组装入口，复用现有标注函数并经ToolRegistry调用底层工具，声明读、计算及新增Blob/目录副作用。首次读取只复用已有数据，模型明确选择补齐/重做时才调用远端服务。Skill只调用Manifest声明的入口，不能绕过注册表直接执行检测函数。
+
+detect_molecules/recognize_molecules是条件注册工具。准备入口应在被请求时检查可用性并返回明确错误，不为缺少远端服务而禁止读取已有结果；不能假装当前Skill Manifest已有可选Tool机制。
+
+Python Skill内部调用工具不会自动复现AgentRuntime的图像注入。控制器必须将授权的标注图解析为真正图像输入，并与同一快照的分子JSON一起放入VLM请求；只传blob_ref/path字符串不算已经看图。按需结果也须以同样方式进入独立审查者上下文。
+
+### 8.4 失败、预算与验收
+
+服务未配置、超时、零检测、裁剪失败、单项识别失败、标注失败均有明确状态和来源，不能默认为空成功；解析者可继续其他不受影响的部分，但被阻断成员保留缺口。补检测、读图、分页及VLM材料受总预算限制，重复失败不能无限重试。
+
+新增验收场景：已有结果自动带标注及结构；仅bbox按需补识别；无目录按需检测全链；零检测与无分子事实区分；跨图同index隔离；错图/旧版本拒绝；框号与结构分页一致；临时结果不覆盖文档原结果；标注图与JSON真正进入解析/审查模型；工具不可用及部分失败可追溯。
