@@ -1,0 +1,774 @@
+{
+  "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+  "job": {
+    "job_id": "fjob_01M9HKHMAE5WADRAM9BZJ9ZCTE",
+    "status": "completed",
+    "is_current_source": true,
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "generation": 0,
+    "job_revision": 13,
+    "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+    "policy_hash": "ed5bc79f23082820fd5979db09c7b76f673ce560a031314881501e1efa83958c",
+    "full_document": true,
+    "retry_of_job_id": null,
+    "target_count": 17,
+    "counts": {
+      "succeeded": 17
+    },
+    "no_targets": false,
+    "error": null
+  },
+  "reuse_job_id": "fjob_01M9HKKKKDZ89RFSA925VQ3NRS",
+  "probes": [
+    {
+      "job_id": "fjob_01M9HKGRAMFV7XG6YSCPWEYW9H",
+      "classification_id": "fcls_01M9HKH27NEXQA4H70GQ6V47FG",
+      "model_run_id": "fmodel_01M9HKGS1PSVA9KJV810PYXNCZ",
+      "output": {
+        "decision": "classified",
+        "confidence": 0.98,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "多个可辨认的双芳环化学结构由空心箭头连续连接，形成结构演进路径。",
+          "图示从左上起始结构经1–10系列、结构3和16–27/45–47通式系列，最终到化合物26。",
+          "通式旁标出R、X、Y取代基变化，符合单一主干上的结构优化概览。"
+        ],
+        "caption_evidence": [
+          "图注称该图从初始命中化合物出发寻找新的合成调节剂。"
+        ],
+        "primary_category": "Synthetic_Scheme_Single",
+        "secondary_categories": []
+      }
+    },
+    {
+      "job_id": "fjob_01M9HKH2EC1EBCJC6ZT7TYTF7C",
+      "classification_id": "fcls_01M9HKHB4MJAXJWXGX453DYSD4",
+      "model_run_id": "fmodel_01M9HKH2PRTDN3GXNWXCMX7DJC",
+      "output": {
+        "decision": "classified",
+        "confidence": 0.97,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "起始双芳环醛结构经箭头连接至带XCHYZ取代的结构系列（1–10）。",
+          "结构系列继续沿箭头到化合物3，再向下连接至取代基可变的结构系列（16–27、45–47）。",
+          "末端系列由箭头指向具体化合物26（UCM-1306），形成一条连续结构演进主干。"
+        ],
+        "caption_evidence": [
+          "图注称从最初识别的hit出发寻找新的合成D₁R调节剂。"
+        ],
+        "primary_category": "Synthetic_Scheme_Single",
+        "secondary_categories": []
+      }
+    },
+    {
+      "job_id": "fjob_01M9HKHB8WN09QDFTAC7VKS15R",
+      "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+      "model_run_id": "fmodel_01M9HKHBB2D7B0ZBFFHJY386ME",
+      "output": {
+        "decision": "classified",
+        "confidence": 0.98,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中多个双芳基化学结构以连续空心箭头连接：起始结构→1–10通式系列→结构3→16–27、45–47系列→目标26。",
+          "结构逐步改变，箭头链由左上经右上向下再向右延续，最终指向单一目标化合物26（UCM-1306）。",
+          "图中标注了取代基R、X、Y的变化范围，但未显示具体试剂或反应条件。"
+        ],
+        "caption_evidence": [
+          "图注称从最初发现的hit出发，寻找新的D₁R合成调节剂。"
+        ],
+        "primary_category": "Synthetic_Scheme_Single",
+        "secondary_categories": []
+      }
+    }
+  ],
+  "results": [
+    {
+      "classification_id": "fcls_01M9HKJFK02TX60PAGK0V61D2G",
+      "result_sha256": "de442bf46c69beeefb5b2be162b902d3c1bc0b89c8c3f7bdc06328d04bb7d1e9",
+      "source": {
+        "caption": "",
+        "img_path": "merged_images/a94eca0ba517e23b1cc2c5b82789c8c8582bc4cbd70d2c84f1b1b61763f9adab.jpg",
+        "block_ref": "blk:0:8",
+        "generation": 0,
+        "page_number": 1,
+        "block_number": 8,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "1fd5f1e9dbd76a18a13f0423e9295f1e76ad6e2a1fb8c64ef8d1f995c13b6ad9"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.91,
+        "ambiguities": [
+          "左侧受体示意图是独立的生物学示意内容，但不对应给定类别中的明确专类。"
+        ],
+        "image_quality": "adequate",
+        "mixed_content": true,
+        "visual_evidence": [
+          "右侧柱状图以Total distance traveled为纵轴，比较不同处理组，柱上有误差线和显著性标记。",
+          "中央展示标注为26 (UCM-1306)的化学结构，为静态结构展示。",
+          "左侧为变构调节受体示意图，下方有药理作用项目符号说明。"
+        ],
+        "caption_evidence": [],
+        "primary_category": "Property_Plot",
+        "secondary_categories": [
+          "Reported_Structures"
+        ]
+      },
+      "review_required": true,
+      "review_reasons": [
+        "mixed_content",
+        "ambiguities"
+      ],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 1773,
+        "output_tokens": 170
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJ927JZTY5XEFZ5JZ6RFE",
+      "result_sha256": "8d1948dc4eb96b1432afdc0b07983e68ceaf0ef4369d21e32ac99e359de07313",
+      "source": {
+        "caption": "Figure 1. Structures of positive allosteric modulators of the dopamine\\mathbf { D } _ { 1 } \\mathbf { R } tested in clinical trials.",
+        "img_path": "merged_images/1495ea870aa7e432799eed63298cf677abc2e85de54441eac8ad6e67662e9d4c.jpg",
+        "block_ref": "blk:1:3",
+        "generation": 0,
+        "page_number": 2,
+        "block_number": 3,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "51b43331167537487b9c509ce197810c9757f9ede8ccde17249c479fe3335715"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中并列展示两个完整化学结构，分别标注为LY3154207和ASP4345。",
+          "结构之间没有反应箭头、路线连接或表格组织形式。"
+        ],
+        "caption_evidence": [
+          "图注称其为临床试验中测试的多巴胺D1受体正向变构调节剂结构。"
+        ],
+        "primary_category": "Reported_Structures",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 1820,
+        "output_tokens": 129
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+      "result_sha256": "2ca1821c1efc16d0955efb8cc8208569855632cabffabe38f4ced581c73e0f0d",
+      "source": {
+        "caption": "Figure 2. Search of new synthetic modulators of the\\mathbf { D } _ { 1 } \\mathbf { R } starting from the initial identified hit.",
+        "img_path": "merged_images/730b41ba980c4f740d3901df361fdcf277a67a5f2515ae8e903fac5074c233a8.jpg",
+        "block_ref": "blk:2:0",
+        "generation": 0,
+        "page_number": 3,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.98,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中多个双芳基化学结构以连续空心箭头连接：起始结构→1–10通式系列→结构3→16–27、45–47系列→目标26。",
+          "结构逐步改变，箭头链由左上经右上向下再向右延续，最终指向单一目标化合物26（UCM-1306）。",
+          "图中标注了取代基R、X、Y的变化范围，但未显示具体试剂或反应条件。"
+        ],
+        "caption_evidence": [
+          "图注称从最初发现的hit出发，寻找新的D₁R合成调节剂。"
+        ],
+        "primary_category": "Synthetic_Scheme_Single",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2548,
+        "output_tokens": 195
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKHYS7XQWJZMMT3DYY1914",
+      "result_sha256": "24793e55e842bfd751702496b774af8f08154eb5837418a6a5ac9c07704726e9",
+      "source": {
+        "caption": "aReagents and conditions: (a)\\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } ,{ \\mathrm { N a } } _ { 2 } { \\mathrm { C O } } _ { 3 } , toluene/\\mathrm { E t O H } / \\mathrm { H } _ { 2 } \\mathrm { O } or\\mathrm { T H F / H } _ { 2 } \\mathrm { O } . MW, 1 0 0 / 1 2 0 / 1 3 0 ~ ^ { \\circ } \\mathrm { C } ,,2 0 ~ \\mathrm { m i n } or \\Delta, on,4 9 - 9 0 \\%; (b)\\mathrm { C l C H } _ { 2 } \\mathrm { F } (( 2 . 0 \\ \\mathrm { M } \\ in DMF),\\mathrm { C s } _ { 2 } \\mathrm { C O } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,5 9 - 8 4 \\%; (c) \\mathrm { B r F } _ { 2 } \\mathrm { C P ( O ) ( O E t ) } _ { 2 } ,\\begin{array} { r } { \\mathrm { K O H } , } \\end{array}\\mathrm { A C N / H } _ { 2 } \\mathrm { O } ,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,4 0 - 8 1 \\%.",
+        "img_path": "merged_images/0f7b7b4c20f0bd61b4287a4b7c779195c20d11c7f91e0bb8a2a84f2d37821bb1.jpg",
+        "block_ref": "blk:2:1",
+        "generation": 0,
+        "page_number": 3,
+        "block_number": 1,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.97,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中有三条分别呈现的合成链：上方由两种芳基原料偶联并进一步官能团化，形成化合物1–4、8；中部生成化合物5–7；下方经中间体14、15偶联得到9、10。",
+          "各链具有可辨认的化学结构，并以反应箭头连接；下方链与上方/中部链没有跨行连接。",
+          "图中标有反应步骤a、b或c，并在图注中列出相应试剂与条件。"
+        ],
+        "caption_evidence": [
+          "图题为“Scheme 1. Synthesis of Compounds 1–10”。",
+          "图注列出(a)、(b)、(c)的反应试剂、条件及产率。"
+        ],
+        "primary_category": "Synthetic_Scheme_Multi",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3947,
+        "output_tokens": 230
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKHXZSTBTCJAQHFRXRDCGA",
+      "result_sha256": "340ecc55ffb05b107ab24f1dc5d53e65d4d89d79c319ea590fa250fed5975210",
+      "source": {
+        "caption": "Table 1. Effect of Compounds 1−10 in DA-induced cAMP Production in Human\\bf { D } _ { 1 } R Endogenously Expressed in aNeuroblastoma Cell Line\n1-10\naEffect over the DA concentration−response curve at a fixed concentration of compound{ \\bf \\Omega } = 1 0 \\mu { \\bf M }. bEfficacy (measured as\\% of maximum increaseover DA\\mathrm { E C } _ { 7 0 }) in the concentration−response curves of the compounds over DA\\mathrm { E C } _ { 7 0 }. cPotency (measured as\\mathrm { E C } _ { 5 0 . }) of the compounds at the DA\\mathrm { E C } _ { 7 0 } concentration; values are the mean\\pm \\operatorname { S E M } of three independent experiments with duplicate determinations; nd\\mathbf { \\sigma } = \\mathbf { \\sigma } not determined.",
+        "img_path": "merged_images/71195100a3d48519e890476605e04c4ddec7d47e63b1aa3c87f0fa63c7efb290.jpg",
+        "block_ref": "blk:3:0",
+        "generation": 0,
+        "page_number": 4,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "b7d9e72641b55ad4856b49f689895f946df10fc8c34de2f1b10d09388afdb4fc"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.98,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "表格按化合物1–10逐行列出取代位置与X、Y、Z变量。",
+          "各化合物结构特征与DA诱导cAMP效应、最大增加百分比及EC50数值并列关联。",
+          "表格上方通用骨架标注XCHYZ变量，用于说明表中化合物的结构变化。"
+        ],
+        "caption_evidence": [
+          "图题说明化合物1–10对人源D1受体细胞中DA诱导cAMP生成的影响。",
+          "脚注说明表中包含效能和效价等测定指标。"
+        ],
+        "primary_category": "SAR_Table",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3057,
+        "output_tokens": 183
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJ81WFMAHX2DVCCTXHNXZ",
+      "result_sha256": "5bef7a13d4849498988829c3c441119d8731ed57c23b566c830176e1c49b743f",
+      "source": {
+        "caption": "Scheme 2. Synthesis of Compounds1 6 { - } 2 4 ^ { a }\naReagents and conditions: (a)\\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } ,{ \\mathrm { N a } } _ { 2 } { \\mathrm { C O } } _ { 3 } , toluene/\\mathrm { ' E t O H / H _ { 2 } O _ { 3 } }, MW, 1 2 0 / 1 7 0 ~ ^ { \\circ } \\mathrm { C } _ { ; },1 0 { - } 2 0 ~ \\mathrm { m i n } or\\Delta , on, 1 6 - 9 9 \\%; (b)\\mathrm { H } _ { 2 } \\mathrm { O } _ { 2 } ( 3 0 \\% ),( \\mathrm { N H _ { 4 } } ) _ { 6 } \\mathrm { M o } _ { 7 } \\mathrm { O } _ { 2 4 } { \\cdot } 4 \\mathrm { H } _ { 2 } \\mathrm { O } , methanol,0 ~ ^ { \\circ } \\mathrm { C } to rt,^ { \\textrm { 1 h , } }7 5 \\%; (c)\\mathrm { C l C H } _ { 2 } \\mathrm { F } (2 . 0 \\ \\mathrm { M } in DMF),\\mathrm { C s } _ { 2 } \\mathrm { C O } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,3 1 - 9 7 \\%; (d)\\mathrm { \\Delta N a O H },\\mathrm { T H F / H } _ { 2 } \\mathrm { O } , rt, 1 2 { \\mathrm { ~ h ~ } } ., quantitative; (e) mCPBA, DCM,0 ~ ^ { \\circ } \\mathrm { C } to rt, 4 \\mathrm { ~ h ~ }8 3 - 9 2 \\%.\nScheme 2. Synthesis of Compounds1 6 { - } 2 4 ^ { a }\naReagents and conditions: (a)\\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } ,{ \\mathrm { N a } } _ { 2 } { \\mathrm { C O } } _ { 3 } , toluene/\\mathrm { ' E t O H / H _ { 2 } O _ { 3 } }, MW, 1 2 0 / 1 7 0 ~ ^ { \\circ } \\mathrm { C } _ { ; },1 0 { - } 2 0 ~ \\mathrm { m i n } or\\Delta , on, 1 6 - 9 9 \\%; (b)\\mathrm { H } _ { 2 } \\mathrm { O } _ { 2 } ( 3 0 \\% ),( \\mathrm { N H _ { 4 } } ) _ { 6 } \\mathrm { M o } _ { 7 } \\mathrm { O } _ { 2 4 } { \\cdot } 4 \\mathrm { H } _ { 2 } \\mathrm { O } , methanol,0 ~ ^ { \\circ } \\mathrm { C } to rt,^ { \\textrm { 1 h , } }7 5 \\%; (c)\\mathrm { C l C H } _ { 2 } \\mathrm { F } (2 . 0 \\ \\mathrm { M } in DMF),\\mathrm { C s } _ { 2 } \\mathrm { C O } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,3 1 - 9 7 \\%; (d)\\mathrm { \\Delta N a O H },\\mathrm { T H F / H } _ { 2 } \\mathrm { O } , rt, 1 2 { \\mathrm { ~ h ~ } } ., quantitative; (e) mCPBA, DCM,0 ~ ^ { \\circ } \\mathrm { C } to rt, 4 \\mathrm { ~ h ~ }8 3 - 9 2 \\%.",
+        "img_path": "merged_images/010b3fe4591d8b799a19965a4426da3215256e91e2afccf8d557642910ead715.jpg",
+        "block_ref": "blk:4:0",
+        "generation": 0,
+        "page_number": 5,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "c5b83682fad3d27c48fb3ac6d2370333ff3c71ec9da83c2059a6d546ae8d2cc5"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.97,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "多组化学结构由标注反应步骤的箭头连接，展示结构转化。",
+          "上方以取代芳基底物形成化合物16–21系列；另有通向化合物22的反应支路。",
+          "下方从溴代芳基硫醚出发，经35/36及37/38形成23/24系列，与上方路线链分开。"
+        ],
+        "caption_evidence": [
+          "图注标为“Scheme 2. Synthesis of Compounds 16–24”，并列出反应试剂与条件。"
+        ],
+        "primary_category": "Synthetic_Scheme_Multi",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 4292,
+        "output_tokens": 308
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJ7N7JSQ6G6Q87FRXAVV4",
+      "result_sha256": "84c94ff8f42b8bbc1090db2178292ec7ad77a3a92f267384d35427bd65c4ce2b",
+      "source": {
+        "caption": "aReagents and conditions: (a)\\mathrm { N a N } _ { 3 } ,\\mathrm { H } _ { 2 } S \\mathrm { O } _ { 4 } (concd),\\mathrm { C H C l } _ { 3 } ,4 5 \\ ^ { \\circ } \\mathrm { C } , on,9 2 \\%; (b) (2-hydroxyphenyl)boronic acid,\\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } ,{ \\mathrm { N a } } _ { 2 } { \\mathrm { C O } } _ { 3 } , toluene/\\mathrm { E t O H / H _ { 2 } O } . MW,1 0 0 / 1 2 0 ~ ^ { \\circ } \\mathrm { C } ,2 0 ~ \\mathrm { m i n },45 - 9 0 \\%; (c)\\mathrm { C l C H } _ { 2 } \\mathrm { F } 2 . 0 \\ \\mathrm { M } in DMF),\\mathrm { C s } _ { 2 } \\mathrm { C O } _ { 3 }, DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,78 \\mathrm { - } 9 5 \\%; (d) (i) cyanamide,NBS, tBuOK, methanol, rt,1 . 5 \\mathrm { h } ,, quantitative; (ii){ \\mathrm { R u C l } } _ { 3 },{ \\mathrm { N a I O } } _ { 4 } (aq,0 . 1 5 \\mathrm { M } \\dot { }), ACN/DCM, rt,3 \\mathrm { h },8 3 \\%; (iii)\\mathrm { H } _ { 2 } S \\mathrm { O } _ { 4 } (aq,5 0 \\%),\\Delta,2 \\mathrm { h },7 7 \\%; (e)\\mathrm { H C O } _ { 2 } \\mathrm { H } _ { . }, HCHO (aq,3 7 \\%),1 0 0 \\ { } ^ { \\circ } \\mathrm { C } , \\ 2 \\ \\mathrm { d } , quantitative.",
+        "img_path": "merged_images/6ef6c9e1d00a11b71dd675deae52830acd3e53ed14eeb9de448c0d3c1cdac787.jpg",
+        "block_ref": "blk:5:0",
+        "generation": 0,
+        "page_number": 6,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "111001ca37aeea873fd689ba198af006e504641d556cba1cfb625a0a52b2685f"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中有上下两条彼此独立的结构反应链，分别由不同起始结构出发。",
+          "上方链由36经39、40至25；下方链由起始结构经41/43、42/44至26/27。",
+          "两条链均以箭头连接化学结构，箭头旁标有步骤字母。"
+        ],
+        "caption_evidence": [
+          "图注标题为“Scheme 3. Synthesis of Compounds 25–27”。",
+          "图注列出步骤(a)至(e)的试剂与反应条件。"
+        ],
+        "primary_category": "Synthetic_Scheme_Multi",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3500,
+        "output_tokens": 249
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJDGA85W6JM0ZJ172NHA1",
+      "result_sha256": "600e343a2212ec8342a837fc60f7301c6eba730f764cc98f0901f358c4767c89",
+      "source": {
+        "caption": "aEffect over the DA concentration−response curve at a fixed concentration of compound{ \\bf \\Omega } = 1 0 \\mu { \\bf M }. bEfficacy (measured as\\% of maximum increaseover DA\\mathrm { E C } _ { 7 0 } ,) in the concentration−response curves of the compounds over DA\\mathrm { E C } _ { 7 0 }. cPotency (measured as\\mathbf { E C } _ { 5 0 . }) of the compounds at DA\\mathrm { E C } _ { 7 0 } concentration; values are the mean\\pm SEM of three independent experiments with duplicate determinations; nd\\mathbf { \\Sigma } = \\mathbf { \\Sigma } not determined.\n16-27,45-47",
+        "img_path": "merged_images/a164ac9f8095a01ec49b56dcd5cfba9a7804ad74c7754e3b896726c2ff045836.jpg",
+        "block_ref": "blk:5:1",
+        "generation": 0,
+        "page_number": 6,
+        "block_number": 1,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "行列表将化合物编号及R、X、Y取代基与DA效应、最大增幅和EC50数值对应。",
+          "表格上方的共同化学骨架标示R、X、Y取代位置，用于解释表内结构变化。"
+        ],
+        "caption_evidence": [
+          "图题称其为化合物16–27和45–47在DA诱导cAMP反应中的效果。",
+          "脚注说明效能、效力及实验测量方式。"
+        ],
+        "primary_category": "SAR_Table",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3418,
+        "output_tokens": 158
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJG86D3YCSGA4HW3JP8KT",
+      "result_sha256": "a551b5177664d430d244df25c6535a4ecc986c4a1747e2132d2423ff683a0558",
+      "source": {
+        "caption": "Scheme 4. Synthesis of Compounds4 5 { - } 4 7 ^ { a }\naReagents and conditions: (a) \\mathrm { C l C H } _ { 2 } \\mathrm { F } (2 . 0 \\ \\mathrm { M } in DMF),{ \\mathrm { C s } } _ { 2 } { \\mathrm { C O } } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,7 3 - 9 6 \\%; (b) (i)\\mathrm { B } _ { 2 } \\mathrm { p i n } _ { 2 } ,\\mathrm { P d } _ { 2 } ( \\mathrm { d } \\mathsf { b } \\mathsf { a } ) _ { 3 } { \\cdot } \\mathrm { C H } \\mathrm { C l } _ { 3 } , SPhos,KOAc, 1,4-dioxane, 1 1 0 \\ ^ { \\circ } \\mathrm { C } , on; (ii) \\mathrm { P d } _ { 2 } ( \\mathrm { d } \\mathsf { b } \\mathsf { a } ) _ { 3 } { \\cdot } \\mathrm { C H } \\mathrm { C l } _ { 3 } ,{ \\mathrm { K } } _ { 3 } { \\mathrm { P O } } _ { 4 } (aq,5 \\ \\mathrm { M } { } _ { , } ^ { \\cdot }), 1 1 0 \\ ^ { \\circ } \\mathrm { C } , on, 2 4 \\%; (c) (i) { \\mathrm { N a N O } } _ { 2 } , HCl (conc), potassium o-ethylcarbonodithioate,- 5 to7 5 ^ { \\circ } \\mathrm { C } , 1 . 5 \\mathrm { h } ; (ii) KOH, EtOH, \\Delta , on,80 \\% (2 steps); (d) MeI,\\mathrm { K } _ { 2 } \\mathrm { C O } _ { 3 } , acetone, rt, s \\mathrm { \\ h } , 56 \\%-quantitative; (e) (i)cyanamide, NBS, KOtBu, methanol, rt,1 . 5 \\mathrm { h } , quantitative; (ii){ \\mathrm { R u C l } } _ { 3 },\\mathrm { N a I O } _ { 4 } \\mathrm { \\hat { \\rho } _ { a q } } , 0 . 1 5 \\mathrm { M } \\mathrm { \\rangle }, ACN/DCM, rt,^ { 3 \\mathrm { { h } , } }8 4 - 8 9 \\%; (iii)\\mathrm { H } _ { 2 } S { \\mathrm O } _ { 4 } (aq,5 0 \\%),Δ, 2 h, 4 6 - 5 1 \\%; (f) (2-hydroxyphenyl)boronic acid, \\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } , \\mathrm { N a } _ { 2 } \\mathrm { C O } _ { 3 } , toluene/\\mathrm { { ' E t O H / H _ { 2 } O } } ,, MW,1 0 0 / 1 2 0 ~ ^ { \\circ } \\mathrm { C } , 20 min,7 7 - 8 9 \\%.\nScheme 4. Synthesis of Compounds4 5 { - } 4 7 ^ { a }\naReagents and conditions: (a) \\mathrm { C l C H } _ { 2 } \\mathrm { F } (2 . 0 \\ \\mathrm { M } in DMF),{ \\mathrm { C s } } _ { 2 } { \\mathrm { C O } } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } \\mathrm { C } to rt, on,7 3 - 9 6 \\%; (b) (i)\\mathrm { B } _ { 2 } \\mathrm { p i n } _ { 2 } ,\\mathrm { P d } _ { 2 } ( \\mathrm { d } \\mathsf { b } \\mathsf { a } ) _ { 3 } { \\cdot } \\mathrm { C H } \\mathrm { C l } _ { 3 } , SPhos,KOAc, 1,4-dioxane, 1 1 0 \\ ^ { \\circ } \\mathrm { C } , on; (ii) \\mathrm { P d } _ { 2 } ( \\mathrm { d } \\mathsf { b } \\mathsf { a } ) _ { 3 } { \\cdot } \\mathrm { C H } \\mathrm { C l } _ { 3 } ,{ \\mathrm { K } } _ { 3 } { \\mathrm { P O } } _ { 4 } (aq,5 \\ \\mathrm { M } { } _ { , } ^ { \\cdot }), 1 1 0 \\ ^ { \\circ } \\mathrm { C } , on, 2 4 \\%; (c) (i) { \\mathrm { N a N O } } _ { 2 } , HCl (conc), potassium o-ethylcarbonodithioate,- 5 to7 5 ^ { \\circ } \\mathrm { C } , 1 . 5 \\mathrm { h } ; (ii) KOH, EtOH, \\Delta , on,80 \\% (2 steps); (d) MeI,\\mathrm { K } _ { 2 } \\mathrm { C O } _ { 3 } , acetone, rt, s \\mathrm { \\ h } , 56 \\%-quantitative; (e) (i)cyanamide, NBS, KOtBu, methanol, rt,1 . 5 \\mathrm { h } , quantitative; (ii){ \\mathrm { R u C l } } _ { 3 },\\mathrm { N a I O } _ { 4 } \\mathrm { \\hat { \\rho } _ { a q } } , 0 . 1 5 \\mathrm { M } \\mathrm { \\rangle }, ACN/DCM, rt,^ { 3 \\mathrm { { h } , } }8 4 - 8 9 \\%; (iii)\\mathrm { H } _ { 2 } S { \\mathrm O } _ { 4 } (aq,5 0 \\%),Δ, 2 h, 4 6 - 5 1 \\%; (f) (2-hydroxyphenyl)boronic acid, \\mathrm { P d } ( \\mathrm { P P h } _ { 3 } ) _ { 4 } , \\mathrm { N a } _ { 2 } \\mathrm { C O } _ { 3 } , toluene/\\mathrm { { ' E t O H / H _ { 2 } O } } ,, MW,1 0 0 / 1 2 0 ~ ^ { \\circ } \\mathrm { C } , 20 min,7 7 - 8 9 \\%.",
+        "img_path": "merged_images/1169eaf0b668c663fa96588157d9803a9190981ee97634ffa6afa2a2a66b735f.jpg",
+        "block_ref": "blk:6:0",
+        "generation": 0,
+        "page_number": 7,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "9677ba5327c26f16c67f329c63696c491565452f4a6e010cd84cc126afca955f"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.98,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "Upper reaction sequence leads from a brominated hydroxypyridine through compound 48 to compound 45.",
+          "A separate lower sequence proceeds from compounds 49–53 through intermediates 54–55 to compounds 46–47.",
+          "The two reaction chains have distinct starting materials and lead to distinct product subsets."
+        ],
+        "caption_evidence": [
+          "Caption identifies the figure as Scheme 4, synthesis of compounds 45–47.",
+          "Reagents and conditions are provided for labeled steps (a)–(f)."
+        ],
+        "primary_category": "Synthetic_Scheme_Multi",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 4618,
+        "output_tokens": 269
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJJDMFRXZT7QA19RKEQ6F",
+      "result_sha256": "e2b69e98125c996f22c5ff45f2c449266696565bad851bc6b3a9c57aa2734693",
+      "source": {
+        "caption": "Figure 3. (A) Concentration−response curves in human\\mathbf { D } _ { 1 } \\mathbf { R } for cAMP production of DA alone (black) and in the presence of differentconcentrations of compound 26. (B) Concentration−response curves in human\\mathbf { D } _ { 1 } \\mathbf { R } of DA (black),1 0 \\mu \\mathrm { M }26 for1 0 ~ \\mathrm { { m i n } } (red), and 1 0 \\mu \\mathrm { M } 2 6 for1 0 ~ \\mathrm { m i n } then washing with assay buffer (blue). (C) Concentration−response curves in mouse\\mathbf { D } _ { 1 } \\mathbf { R } of DA alone (black) and in the presence of 10\\mu \\mathrm { M } 2 6 (red). (D) Concentratiorve in human\\mathbf { D } _ { 1 } \\mathbf { R }of compound 26 in the presence of DA\\mathrm { E C } _ { 7 0 } concentration. (E) Concentration−response curves in human\\mathbf { D } _ { 1 } \\mathbf { R } of DA (black) and compound 26 (red). (F) Concentrationresponse curves in human\\mathbf { D } _ { 1 } \\mathbf { R } of DA (red), afterpreincubation for^ \\textrm { \\scriptsize 1 h } with 1 0 ~ \\mu \\mathrm { M } DA (black), with 1 0 ~ \\mu \\mathrm { M } 26 (green), and with both1 0 ~ \\mu \\mathrm { M } DA and 1 0 ~ \\mu \\mathrm { M } ~ 2 6 (blue).",
+        "img_path": "merged_images/41b661cacdc2188040dfbf039d1aab7a264d31831dc5c9b83146fe99744e5728.jpg",
+        "block_ref": "blk:7:0",
+        "generation": 0,
+        "page_number": 8,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "0b7ead5cad109cd134d52e70466a1454613e001587fb7b7645c6abe1f2ca4d37"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "六个面板（A–F）均为带坐标轴、数据点和误差线的浓度-反应曲线。",
+          "图中没有化学结构、合成路线或其他类别的决定性视觉组织形式。"
+        ],
+        "caption_evidence": [
+          "图注将各面板描述为多巴胺及化合物26在不同条件下的浓度-反应曲线。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3814,
+        "output_tokens": 138
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJM66SH7TCHAJZCCWNVYZ",
+      "result_sha256": "937720a58856fd75f5a4ec979bfa5382508d863de676e985096368f1a5024334",
+      "source": {
+        "caption": "Table 3. ADMET Profile for Compound 26",
+        "img_path": "merged_images/689ceb65092bf374d0483ff4d5944591ac891cfc211e636f1dde897bdaa337ad.jpg",
+        "block_ref": "blk:7:1",
+        "generation": 0,
+        "page_number": 8,
+        "block_number": 1,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "082e4f817af6139fd43632b80fab3974588a3e10cdff358eb22507126d338e25"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "表格以ADMET指标名称和数值两列排列。",
+          "内容包括溶解度、HSA结合、渗透性、稳定性及CYP抑制数据，没有分子结构或路线。"
+        ],
+        "caption_evidence": [
+          "图注标题为“Table 3. ADMET Profile for Compound 26”。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2033,
+        "output_tokens": 120
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJNHJS0TV6FFXZBDHK1JQ",
+      "result_sha256": "41d05a2592450031c1d3ed15f6d418baffb5bfad571b5b3719f1836213ce50c7",
+      "source": {
+        "caption": "Scheme 5. Synthesis of Enantiomers of Compound 26a\naReagents and conditions: (a) \\mathrm { C l C H } _ { 2 } \\mathrm { F } (_ { 2 . 0 \\mathrm { ~ M ~ } } in DMF), { \\mathrm { C s } } _ { 2 } { \\mathrm { C O } } _ { 3 } , DMF,- 7 8 ~ ^ { \\circ } C to rt, on, 8 4 \\%; (b)\\mathrm { H } _ { 2 } \\mathrm { O } _ { 2 } ( 3 0 \\% ), (S)- or (R)-2-(( E )-{[1-(hydroxymethyl)-2,2-dimethylpropyl]imino}methyl)-4,6-diiodophenol, [ \\mathrm { V O } ( \\mathrm { a c a c } ) _ { 2 } ] ,\\mathrm { C H C l } _ { 3 } , 0 \\ { } ^ { \\circ } \\mathrm { C } ,2 0 \\mathrm { ~ h ~ }, 5 9 - 6 4 \\%, er> 9 7 { : } 3; (c) ammoniumcarbamate, { \\mathrm { P h I } } ( \\mathrm { O A c } ) _ { 2 } ,\\mathrm { \\bf { M e O H } } _ { \\mathrm { { ; } } }, rt, 30−60 min (open flask),6 1 - 6 7 \\%, er> 9 7 { : } 3.",
+        "img_path": "merged_images/9993cc309cd4edccf79a10adc11c69a3f487f87dd083f4c55ed0bed83c403ba7.jpg",
+        "block_ref": "blk:8:0",
+        "generation": 0,
+        "page_number": 9,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "四个可辨认化学结构沿一条连续箭头链连接：32 → 56 → (R)-23/(S)-23 → (R)-26/(S)-26。",
+          "箭头标注a、b、c，展示结构逐步变化并最终形成同一化合物的对映体。"
+        ],
+        "caption_evidence": [
+          "图注说明为化合物26a对映体的合成，并列出步骤a–c的试剂与条件。"
+        ],
+        "primary_category": "Synthetic_Scheme_Single",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2625,
+        "output_tokens": 157
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJQ6XZDE9JBVMQW1QJG5Z",
+      "result_sha256": "f9befc1dad064059a4973c518c902c565cddc90443dde45645a441000e07beb4",
+      "source": {
+        "caption": "Figure 4. Homology model (top panel, yellow cartoon representation) and electron microscopy model (bottom panel, cyan cartoonrepresentation) of the ICL2 region of human\\mathbf { D } _ { 1 } \\mathbf { R } bound to (S)-26 (left panel, orange stick representation) and (R)-26 (right panel, pink stickrepresentation) as predicted by docking calculations. The key interactions between the ligand and residues are highlighted: blue lines indicatefavorable H-bond interactions, grey dashed lines hydrophobic interactions, turquoise lines halogen bonds, and green dashed lines\\pi { - } \\pi stackinginteractions.",
+        "img_path": "merged_images/fda7ea6c15ef206cb2b550589ee9e7b4c3109c557a3687a1161c8cd09c0946b5.jpg",
+        "block_ref": "blk:8:1",
+        "generation": 0,
+        "page_number": 9,
+        "block_number": 1,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "6d2bbe541812a5c5f168670548e25b0b16474e5b519052c46bbc97459a6eddab"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "四个面板均显示配体以棒状形式置于蛋白质三维结构/结合口袋中。",
+          "图中标注多个蛋白残基，并用虚线显示配体与残基之间的相互作用。",
+          "上下两组模型及左右两种配体构型用于比较结合姿势。"
+        ],
+        "caption_evidence": [
+          "图注说明为同源模型和电子显微镜模型中的配体对接结果，并标出关键配体-残基相互作用。"
+        ],
+        "primary_category": "Molecular_Docking",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 3651,
+        "output_tokens": 162
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJS98ABJYMCCWVQQ3G57T",
+      "result_sha256": "a347b8e1a3c75b4c0a8099ef58ed0ca1806ec184fae5138b6a51cc1f2f0530aa",
+      "source": {
+        "caption": "Figure 5. Compound levels in the plasma, brain, and CSF of mouseadministered with{ \\cal 5 } \\mathrm { m g / k g } (po) of compound 26. Horizontal dottedline indicates the\\mathrm { E C } _ { 5 0 } value of the compound.",
+        "img_path": "merged_images/491c281b871f9a5cf34e85f346a791c62bd503858902348c38bd8df349e602ad.jpg",
+        "block_ref": "blk:9:4",
+        "generation": 0,
+        "page_number": 10,
+        "block_number": 4,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "b6c92047df609f383a3735e2c4c88c1c363fb4aa50c7b4c16b1615ba8d342c17"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "折线图以 Time (h) 为横轴、浓度为纵轴，包含血浆、脑、游离血浆和脑脊液多条数据曲线。",
+          "图中有水平虚线作为 EC50 参考值；未见分子结构或化学反应路线。"
+        ],
+        "caption_evidence": [
+          "图注说明该图展示小鼠给药后化合物26在血浆、脑和脑脊液中的浓度。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 1984,
+        "output_tokens": 150
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJSQQ2Y98JPHH2CXNTVNX",
+      "result_sha256": "90ea729d4edca587a6554482a73c1cd3dae2ddd711494bc00081f96af021efe1",
+      "source": {
+        "caption": "Figure 6. Effect of compound 26 in a cocaine-induced hyperactivitymodel. Pretreatment with 26 (\\mathrm { ~ \\cdot ~ } \\mathrm { m g } / \\mathrm { k g } , ip) enhanced cocaine (20\\mathrm { m g / k g , \\ s c ) }-induced hyperlocomotion in adult mice, with no intrinsiclocomotor activity when 26 was administered alone \\left[ F \\big ( 3 . 1 6 \\big ) = 6 1 . 6 7 , \\right.P < 0 . 0 0 0 1,^ { * * } P < 0 . 0 0 1,^ { * } P < 0 . 0 1 cocaine vs cocaine+ 2 6 groups,N= 8 animals/group].",
+        "img_path": "merged_images/662c6b83af50ae72c710b8fd829c31bbc68df570bf609277757ba0440d1c8260.jpg",
+        "block_ref": "blk:9:6",
+        "generation": 0,
+        "page_number": 10,
+        "block_number": 6,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "f20af50e34481ea73a97942b163db662eaaba1e7e5ff4bc065971ebd4d5e6f5c"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "折线图展示四组处理条件下的活动量随时间变化，纵轴为LOCOMOTION (cm)，横轴为TIME (min)。",
+          "图中有数据点、误差线及显著性星号，没有可见分子结构或化学反应路线。"
+        ],
+        "caption_evidence": [
+          "图注说明比较化合物26、可卡因及联合处理对小鼠活动量的影响。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2147,
+        "output_tokens": 140
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJTMB4EKHZ8SMT3PP6K8T",
+      "result_sha256": "5f9da82d14bdb994ff31efa2a43b926f5eeb83fa0bac7a2374d702b384233b5d",
+      "source": {
+        "caption": "Figure 7. In vivo effect of compound 26 in locomotor activity by measuring ambulatory activity and total distance travelled. Data are shown as themean\\pm \\ : S . \\mathrm { E . M } { \\bf \\langle } N = 9 - 1 0 { \\bf \\rangle }.",
+        "img_path": "merged_images/ca70045085537de671d6e7051246a9ed3c429a0700403e44acc5ced7f4c1ec24.jpg",
+        "block_ref": "blk:10:0",
+        "generation": 0,
+        "page_number": 11,
+        "block_number": 0,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "aa32979e615ac83f1df13d4f232510452028564512b67d87f1db9a457ed60084"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "图中包含上下两个柱状统计图，分别展示 Total Ambulations 和 Total Distance Traveled。",
+          "横轴为不同药物处理组，纵轴为活动量或距离；柱体带误差线，并标出组间显著性比较。",
+          "图中没有展示分子结构、合成路线或其他类别特有的结构图示。"
+        ],
+        "caption_evidence": [
+          "图注称其为 compound 26 对活动能力的体内效应，并报告 ambulatory activity 与 total distance travelled。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2939,
+        "output_tokens": 159
+      }
+    },
+    {
+      "classification_id": "fcls_01M9HKJZ2PD6SZNPB3TJ3JQ7WY",
+      "result_sha256": "a31e9cfda120f177c3b248084192096487639f7cbfe69c6a0fbff46b306eb493",
+      "source": {
+        "caption": "Figure 8. Effect of compound 26 ( 1 ~ \\mathrm { m g / k g } , ~ \\mathrm { i p } ) in the novel objectrecognition test. Enhanced memory, measured as the time spentexploring the novel object [upper panel,F { \\left( 1 . 2 8 \\right) } = 9 . 4 , p < 0 . 0 0 5 ] andthe preference over a familiar object [lower panel,F \\big ( 1 . 2 8 \\big ) = 7 . 1 \\,p <0.02] is observed at 24 and9 6 \\mathrm { ~ h ~ } (2-way ANOVA). N = 8 animals/group.",
+        "img_path": "merged_images/3eb3ab1d59507dfce14351e5c6b78b0754e426672b2343e05a9834b027ead4bc.jpg",
+        "block_ref": "blk:10:4",
+        "generation": 0,
+        "page_number": 11,
+        "block_number": 4,
+        "source_error": null,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_image_blob_ref": "aace3cc8ad46e7b5fb0c3ad29360008a554bd960a1c739a7e656b2a23c42e200"
+      },
+      "output": {
+        "decision": "classified",
+        "confidence": 0.99,
+        "ambiguities": [],
+        "image_quality": "adequate",
+        "mixed_content": false,
+        "visual_evidence": [
+          "两幅分组柱状图比较Vehicle与化合物26在24 h和96 h的数据。",
+          "图中有坐标轴、误差线和图例，没有分子结构或路线图。"
+        ],
+        "caption_evidence": [
+          "图注描述化合物26在新物体识别测试中的探索时间和偏好，并报告统计检验。"
+        ],
+        "primary_category": "Other",
+        "secondary_categories": []
+      },
+      "review_required": false,
+      "review_reasons": [],
+      "model": "gpt-6-luna",
+      "usage": {
+        "image_count": 1,
+        "input_tokens": 2496,
+        "output_tokens": 126
+      }
+    }
+  ]
+}

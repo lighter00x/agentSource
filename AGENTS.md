@@ -181,6 +181,7 @@ tests/cases/*.json
 - 图像输入的边界：单张图像解析失败会转为显式模型调用失败；图像不进 checkpoint，但 `data_b64` 在发请求那一刻进入内存，超大图像（> 10 MB）未做单独限制；`load_image` 依赖模型主动调用，端点不支持结构化工具调用时需要 Hermes 文本解析兜底（网关已实现），否则模型可能跳过加载直接作答。
 - 完整的消息压缩、阶段摘要和长任务上下文分层。
 - 用户可见的会话管理层：`workspaces` / `conversations` / `messages` 三表、`ConversationService` 与 CRUD API、上传文档升级、多轮历史累积（`thread_id = conversation_id`）、`doc_qa` Agent 与 `search_document` / `lookup_figure` 业务工具已实现；`POST /conversations/{id}/messages` 支持非流式与 **SSE 流式**（`ModelClient.chat_stream` 两种 API、`StreamCallback` 运行时回调、事件序列见设计文档 §6.2），`POST /conversations/{id}/cancel` 支持取消（取消 / 断开清空该会话 checkpoint，下一轮从全新上下文开始）。**尚未实现**：消息压缩 / 阶段摘要 / 长任务上下文分层、`document_segments` 表与 `IndexService`（当前检索为实时切分扫描，无预建索引）、文档段落检索的 PostgreSQL 全文检索与向量检索。Vue 前端初版已实现（`web/`，见设计文档）。
+- 合并图表VLM分类已实现Tool/API/CLI、版本化结果复用和可恢复后台作业；前端图表详情已支持只读类别/复核状态/分类依据；类别到提取Skill的自动映射、提取Skill及分类重跑/人工修改管理界面尚未实现。分类内部模型usage独立追踪，尚未纳入全会话token总预算。
 - Python Skill 的进程或容器沙箱隔离。
 - 公网鉴权和完整 PostgreSQL RLS。
 

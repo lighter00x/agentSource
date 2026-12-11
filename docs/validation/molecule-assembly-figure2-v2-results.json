@@ -1,0 +1,1651 @@
+{
+  "test_directory": "/tmp/assembly-v2-s7mwzs_a",
+  "input_source": {
+    "sample_sha256": "df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95",
+    "original_catalog_sha256": "3c960a128c8e8d9551ef932f709ec97005f277da450835406a40b7c31ecf95c5",
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+  },
+  "adaptation_origin": "Manual evidence-based validation plans, not automatic corrections by the Skill. Production algorithms contain no figure/member-specific rules.",
+  "cases": [
+    {
+      "node_id": "n1",
+      "tool_ok": true,
+      "error": null,
+      "refs": [
+        "art_01M9JHTXRZ4YR8BNG145AZG4YJ"
+      ],
+      "artifact_status": "completed",
+      "payload": {
+        "schema_version": "2.0",
+        "status": "resolved",
+        "engine": {
+          "name": "MolParser",
+          "version": "1.0.0",
+          "commit": "380367c87d8b5fbbaed492cc8cab0c605908aa6b",
+          "rdkit_version": "2026.9.3"
+        },
+        "scaffold_esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>",
+        "members": [
+          {
+            "member_id": "1",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "H",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+                "atom_count": 17,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 14,
+                    "value": "*OC([H])F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "4′"
+            }
+          },
+          {
+            "member_id": "2",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "H",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+                "atom_count": 17,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 13,
+                    "value": "*OC([H])F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "3′"
+            }
+          },
+          {
+            "member_id": "3",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "H",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 17,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OC([H])F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            }
+          },
+          {
+            "member_id": "4",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "H",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1cccc(-c2ccccc2OCF)c1<sep>",
+                "smiles": "O=Cc1cccc(-c2ccccc2OCF)c1",
+                "atom_count": 17,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 3,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OC([H])F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "3",
+              "XCHYZ": "2′"
+            }
+          },
+          {
+            "member_id": "5",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "F",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 14,
+                    "value": "*OC(F)F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "4′"
+            }
+          },
+          {
+            "member_id": "6",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "F",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 13,
+                    "value": "*OC(F)F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "3′"
+            }
+          },
+          {
+            "member_id": "7",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "F",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OC(F)F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            }
+          },
+          {
+            "member_id": "8",
+            "status": "resolved",
+            "definitions": {
+              "X": "O",
+              "Y": "F",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1<sep>",
+                "smiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 3,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OC(F)F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "3",
+              "XCHYZ": "2′"
+            }
+          },
+          {
+            "member_id": "9",
+            "status": "resolved",
+            "definitions": {
+              "X": "S",
+              "Y": "H",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccccc2SCF)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+                "atom_count": 17,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*SC([H])F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            }
+          },
+          {
+            "member_id": "10",
+            "status": "resolved",
+            "definitions": {
+              "X": "S",
+              "Y": "F",
+              "Z": "F"
+            },
+            "evidence_refs": [
+              "ev_family_1_10",
+              "ev_table1_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+              "Figure 2",
+              "Table 1"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1<sep>",
+                "smiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "*C=O",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*SC(F)F",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            }
+          }
+        ],
+        "candidate_count": 10,
+        "chemistry_verified": false,
+        "adaptation": {
+          "source_esmiles_sha256": "13eec84ec3ee00e3eae3a1525e754a8051bc37f692a3912afb6b1e939b664487",
+          "base_smiles": "[c:1]1(-[c:11]2[cH:12][cH:13][cH:14][cH:15][cH:16]2)[cH:2][cH:3][cH:4][cH:5][cH:6]1",
+          "reason": "人工按Figure 2及Table 1/2核对双芳环连接与编号；将复合/位置不确定注解转为显式位点操作，保留原始E-SMILES，不自动采信识别错误。",
+          "evidence_refs": [
+            "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n1",
+            "Figure 2",
+            "Table 1"
+          ],
+          "position_map": {
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5,
+            "6": 6,
+            "1′": 11,
+            "2′": 12,
+            "3′": 13,
+            "4′": 14,
+            "5′": 15,
+            "6′": 16
+          },
+          "operations": [
+            {
+              "kind": "attach",
+              "target": {
+                "atom_map": null,
+                "position_key": "CHO"
+              },
+              "fragment": {
+                "definition": null,
+                "smiles": "*C=O",
+                "template": null
+              }
+            },
+            {
+              "kind": "attach",
+              "target": {
+                "atom_map": null,
+                "position_key": "XCHYZ"
+              },
+              "fragment": {
+                "definition": null,
+                "smiles": null,
+                "template": "*{X}C({Y}){Z}"
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": [
+        {
+          "member_id": "1",
+          "expected_smiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "2",
+          "expected_smiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "3",
+          "expected_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "4",
+          "expected_smiles": "O=Cc1cccc(-c2ccccc2OCF)c1",
+          "observed_smiles": "O=Cc1cccc(-c2ccccc2OCF)c1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "5",
+          "expected_smiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "6",
+          "expected_smiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "7",
+          "expected_smiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "8",
+          "expected_smiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+          "observed_smiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "9",
+          "expected_smiles": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "10",
+          "expected_smiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+          "observed_smiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+          "matches_independent_expected": true
+        }
+      ]
+    },
+    {
+      "node_id": "n2",
+      "tool_ok": true,
+      "error": null,
+      "refs": [
+        "art_01M9JHTY3ZQR06VC0WGTJTH7PH"
+      ],
+      "artifact_status": "completed",
+      "payload": {
+        "schema_version": "2.0",
+        "status": "resolved",
+        "engine": {
+          "name": "MolParser",
+          "version": "1.0.0",
+          "commit": "380367c87d8b5fbbaed492cc8cab0c605908aa6b",
+          "rdkit_version": "2026.9.3"
+        },
+        "scaffold_esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>",
+        "members": [
+          {
+            "member_id": "16",
+            "status": "resolved",
+            "definitions": {
+              "R": "COMe",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CC(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CC(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "C(=O)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "17",
+            "status": "resolved",
+            "definitions": {
+              "R": "COOMe",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "COC(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "COC(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "C(=O)(OC)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "18",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO2NH2",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(N)(=O)(=O)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "19",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO2NHMe",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 20,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=O)(NC)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "20",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO2Me",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=O)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "21",
+            "status": "resolved",
+            "definitions": {
+              "R": "COOH",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "O=C(O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "O=C(O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "C(=O)(O)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "22",
+            "status": "resolved",
+            "definitions": {
+              "R": "CONH2",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "NC(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "NC(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "C(N)(=O)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "23",
+            "status": "resolved",
+            "definitions": {
+              "R": "SOMe",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 18,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "24",
+            "status": "resolved",
+            "definitions": {
+              "R": "SOEt",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(CC)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "25",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NH)Et",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 20,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=N)(CC)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "26",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=N)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "27",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NMe)Me",
+              "X": "H",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+                "smiles": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1",
+                "atom_count": 20,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=NC)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "45",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "N"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1<sep>",
+                "smiles": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1",
+                "atom_count": 19,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "N",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=N)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": null,
+                    "value": "H",
+                    "skipped": true
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {}
+          },
+          {
+            "member_id": "46",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NH)Me",
+              "X": "Cl",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=N)(=O)c1ccc(-c2cccc(Cl)c2OCF)cc1<sep>",
+                "smiles": "CS(=N)(=O)c1ccc(-c2cccc(Cl)c2OCF)cc1",
+                "atom_count": 20,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=N)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 13,
+                    "value": "Cl*",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "X": "3′"
+            }
+          },
+          {
+            "member_id": "47",
+            "status": "resolved",
+            "definitions": {
+              "R": "SO(NH)Me",
+              "X": "Cl",
+              "Y": "CH"
+            },
+            "evidence_refs": [
+              "ev_family_16_27_45_47",
+              "ev_table2_member_mapping",
+              "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+              "Figure 2",
+              "Table 2"
+            ],
+            "candidates": [
+              {
+                "esmiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1<sep>",
+                "smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1",
+                "atom_count": 20,
+                "graph_validated": true,
+                "is_concrete": true,
+                "residual_annotations": "",
+                "operations": [
+                  {
+                    "kind": "replace_atom",
+                    "target_atom_map": 16,
+                    "value": "CH",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 12,
+                    "value": "*OCF",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 4,
+                    "value": "S(=O)(=N)(C)*",
+                    "skipped": false
+                  },
+                  {
+                    "kind": "attach",
+                    "target_atom_map": 2,
+                    "value": "Cl*",
+                    "skipped": false
+                  }
+                ]
+              }
+            ],
+            "diagnostics": [],
+            "positions": {
+              "X": "2"
+            }
+          }
+        ],
+        "candidate_count": 15,
+        "chemistry_verified": false,
+        "adaptation": {
+          "source_esmiles_sha256": "871d67a3a2d032fb370d5d2dbe5873cf2b2c5252e4b6172eaaf034fc279f05f4",
+          "base_smiles": "[c:1]1(-[c:11]2[cH:12][cH:13][cH:14][cH:15][cH:16]2)[cH:2][cH:3][cH:4][cH:5][cH:6]1",
+          "reason": "人工按Figure 2及Table 1/2核对双芳环连接与编号；将复合/位置不确定注解转为显式位点操作，保留原始E-SMILES，不自动采信识别错误。",
+          "evidence_refs": [
+            "sample:df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95#/route/nodes/n2",
+            "Figure 2",
+            "Table 2"
+          ],
+          "position_map": {
+            "1": 1,
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5,
+            "6": 6,
+            "1′": 11,
+            "2′": 12,
+            "3′": 13,
+            "4′": 14,
+            "5′": 15,
+            "6′": 16
+          },
+          "operations": [
+            {
+              "kind": "replace_atom",
+              "target": {
+                "atom_map": 16,
+                "position_key": null
+              },
+              "definition": "Y"
+            },
+            {
+              "kind": "attach",
+              "target": {
+                "atom_map": 12,
+                "position_key": null
+              },
+              "fragment": {
+                "definition": null,
+                "smiles": "*OCF",
+                "template": null
+              }
+            },
+            {
+              "kind": "attach",
+              "target": {
+                "atom_map": 4,
+                "position_key": null
+              },
+              "fragment": {
+                "definition": "R",
+                "smiles": null,
+                "template": null
+              }
+            },
+            {
+              "kind": "attach",
+              "target": {
+                "atom_map": null,
+                "position_key": "X"
+              },
+              "fragment": {
+                "definition": "X",
+                "smiles": null,
+                "template": null
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": [
+        {
+          "member_id": "16",
+          "expected_smiles": "CC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "17",
+          "expected_smiles": "COC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "COC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "18",
+          "expected_smiles": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "19",
+          "expected_smiles": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "20",
+          "expected_smiles": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "21",
+          "expected_smiles": "O=C(O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "O=C(O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "22",
+          "expected_smiles": "NC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "NC(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "23",
+          "expected_smiles": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "24",
+          "expected_smiles": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "25",
+          "expected_smiles": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "26",
+          "expected_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "27",
+          "expected_smiles": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "observed_smiles": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "45",
+          "expected_smiles": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1",
+          "observed_smiles": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "46",
+          "expected_smiles": "CS(=N)(=O)c1ccc(-c2cccc(Cl)c2OCF)cc1",
+          "observed_smiles": "CS(=N)(=O)c1ccc(-c2cccc(Cl)c2OCF)cc1",
+          "matches_independent_expected": true
+        },
+        {
+          "member_id": "47",
+          "expected_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1",
+          "observed_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1",
+          "matches_independent_expected": true
+        }
+      ]
+    }
+  ],
+  "skill_version": "2.0.0",
+  "skill_content_hash": "d8825457ae53c6707d945760c012faaf794b4faaf57e5d698d364c66d1d361b9",
+  "registration_report": {
+    "ok": true,
+    "cases": [
+      {
+        "name": "adapted",
+        "ok": true
+      },
+      {
+        "name": "methyl",
+        "ok": true
+      }
+    ]
+  },
+  "independent_stored_controls": [
+    {
+      "member_id": "3",
+      "source_molecule_index": 3,
+      "stored_recognition_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+      "assembled_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+      "canonical_match": true
+    },
+    {
+      "member_id": "26",
+      "source_molecule_index": 0,
+      "stored_recognition_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+      "assembled_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+      "canonical_match": true
+    }
+  ],
+  "input_file_sha256": "dddf151349fb15ef3ed2d62ee7f52064b7ce6a2ee83b969ed0086bb209f05725",
+  "summary": {
+    "n1": {
+      "member_count": 10,
+      "statuses": {
+        "resolved": 10
+      },
+      "independent_matches": 10
+    },
+    "n2": {
+      "member_count": 15,
+      "statuses": {
+        "resolved": 15
+      },
+      "independent_matches": 15
+    }
+  },
+  "limitations": [
+    "Adaptation maps and graph topology are manually evidence-reviewed inputs, not automatically inferred from images by the Skill.",
+    "Graph consistency and two recognition controls are not a blinded chemical accuracy evaluation.",
+    "No production document, molecular record or JSON work file was changed; Artifacts were stored in an isolated validation database."
+  ]
+}

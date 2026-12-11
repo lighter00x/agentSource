@@ -1,8 +1,11 @@
 # CodeMap — 代码地图与功能导读
 
-> 更新日期：2026-12-10。本文档按目录逐文件解释功能、关键符号与依赖方向，并给出核心调用链。
+> 更新日期：2026-12-11。本文档按目录逐文件解释功能、关键符号与依赖方向，并给出核心调用链。
 > 使用说明：[Agent 工作流程与能力说明书](agent-workflow-guide.md)。
 > 配套阅读：`AGENTS.md`（开发约束）、`docs/design/conversation-and-doc-qa.md`（会话与文档问答设计）、`README.md`（快速开始）。
+> 已实现：[合并图表 VLM 分类](figure-classification-guide.md)（Tool/API/CLI、持久化作业与分类复用）；类别驱动的提取Skill尚未实现。
+> 设计待评审：[单路线合成图解析 Skill](design/single-route-skill.md)（流程提取、主动检索全文与跨图补证、独立审查、JSON Patch 渐进补全与分子回填）；尚未实现，不代表已有调用入口。
+> 已实现独立[分子拼接 Skill](molecule-assembly-guide.md)：`skills/molecule_assemble/` 2.0，可选固定MolParser依赖、带证据的结构适配/位置映射/片段连接/环内原子替换及候选诊断；尚未接入图表解析/回填流程。
 > 已实现：`docs/design/explorer-subagent.md`（子 Agent 自主探索 — 后端，实施细案见 `explorer-subagent-implementation.md`）、`docs/design/molecular-pipeline-backend.md`。已实现：`web/docs/EXPLORER-PLAN.md`（探索过程展示 — 前端，消费 `explore.*` SSE 与 children 端点）。
 
 ## 0. 一图看懂
@@ -14,12 +17,14 @@
 └──────────────────────────────┬────────────────────────────────────────────┘
                                │ /api/v1（vite 代理）
 ┌──────────────────────────────▼────────────────────────────────────────────┐
-│  api/ (FastAPI)  agents│agent_sessions│blobs│documents│workspaces│conversations│skills │
+│  api/ (FastAPI)  agents│agent_sessions│json_files│blobs│documents│conversations│skills │
 ├───────────────────────────────────────────────────────────────────────────┤
 │  conversations/  会话管理层（任务/会话/消息，SSE 编排，级联删除）          │
+│  json_files/     通用JSON工作文件：局部补丁、不可变版本、CAS与历史       │
 │  documents/      PDF 登记、后台解析编排、search_document/lookup_figure    │
 │                  + molecular.py 分子流水线（检测→裁剪→识别→树状 JSON）    │
 │                  + explorer.py 探索子 agent（explore_document 嵌套 Runtime）│
+│                  + figure_classification/ 合并图表分类、作业与不可变结果   │
 ├───────────────────────────────────────────────────────────────────────────┤
 │  agent/  AgentRuntime(LangGraph ReAct 循环) + AgentRunner(装配+注入合并)   │
 │  skills/ Skill 生命周期（扫描→快照→注册→执行→预算）                        │
@@ -31,7 +36,7 @@
 │  storage/  BlobStore(localfs/s3/memory) + DocumentStore(目录视图/双写)     │
 │  compose/  Prompt 组装（token 预算/历史裁剪/能力打包）                     │
 ├───────────────────────────────────────────────────────────────────────────┤
-│  persistence/  SQLAlchemy 15 表 + Alembic 0001→0005 + LangGraph checkpoint│
+│  persistence/  SQLAlchemy 20 表 + Alembic 0001→0007 + LangGraph checkpoint│
 │  tracing/  runs 表 + jsonl 落盘（DbTracer/JsonlTracer）                    │
 │  services.py  服务定位器（惰性构造，CLI/API 共用）                         │
 └───────────────────────────────────────────────────────────────────────────┘
@@ -61,11 +66,11 @@
 
 | 文件 | 功能 | 关键符号 |
 |---|---|---|
-| `services.py` | 进程级服务定位器，CLI/API 共用；惰性构造避免启动即连全部依赖 | `Services`（字段 `settings/db/store`，惰性 `_skills/_runner/_conversations/_documents/_collaboration/_tracer/_checkpointer`）、`store_for(user_id)`、`documents_for()`（S3+本地双写→`TeeDocumentStore`）、`purge_conversation_thread()`、`purge_expired_explorations()`（探索 runs 7 天清理：行+子行+jsonl）、`RunningTurn`（进行中消息注册表）、`from_settings()`、`aclose()` |
+| `services.py` | 进程级服务定位器，CLI/API 共用；惰性构造避免启动即连全部依赖 | `Services`（字段 `settings/db/store`，惰性 `_skills/_runner/_conversations/_documents/_collaboration/_json_files/_figure_classification/_tracer/_checkpointer`）、`store_for(user_id)`、`json_files()`（JSON预算+BlobStore装配）、`figure_classification()`（模型与存储懒装配）、`start_classification_workers()`（持久化分类任务）、`documents_for()`（S3+本地双写→`TeeDocumentStore`）、`purge_conversation_thread()`、`purge_expired_explorations()`（探索 runs 7 天清理：行+子行+jsonl）、`RunningTurn`（进行中消息注册表）、`from_settings()`、`aclose()` |
 | `compose.py` | Prompt 组装基础设施（agent 与 skill 共用，只依赖 gateway 消息协议） | `estimate_tokens`、`fit_history`（只从 user 消息起保留）、`pack_capabilities`（预算降级）、`PromptAssembler.build`、`PromptBudgetError`（超预算显式抛出） |
 | `config/settings.py` | 进程配置（pydantic-settings，`.env`+环境变量） | `Settings`（database_url/redis_url/blob_root/documents_root/s3_*/mineru_* 超时组）、`get_settings()`（lru_cache） |
 | `config/models_file.py` | models.yaml 解析与任务路由数据 | `load_models_file`、`resolve_task`、`_expand`（`${VAR:-$OTHER}` 展开）、`ModelsFile/ModelSpec/StageSpec/TaskSpec` |
-| `cli.py` | Typer CLI（`drugpaper` 入口） | `serve`（uvicorn，`--host/--port`）、`db upgrade`、`agents`、`run`、`resume` |
+| `cli.py` | Typer CLI（`drugpaper` 入口） | `serve`（uvicorn，`--host/--port`）、`db upgrade`、`agents`、`run`、`resume`、`classify-figures`（批量分类或恢复） |
 | `domain/ids.py` | ID 规则：ULID 字典序≈时间序（消息分页游标依赖此性质） | `new_id(prefix) → "{prefix}_{ulid}"`；`domain/work_units.py`（Skill 产物指纹）、`domain/artifacts.py`（产物状态） |
 
 ## 3. `drugpaper/agent/` — Agent 运行时
@@ -73,7 +78,7 @@
 | 文件 | 功能 | 关键符号 |
 |---|---|---|
 | `runtime.py` | LangGraph ReAct 循环：`assemble→call_model→(tools|answer|finalize)→validate→(done|retry)` | `AgentRuntime`（节点 `_assemble/_call_model/_execute_tools/_validate/_force_finalize`；`_chat` 流式回调；`_resolve_images` blob_ref→data_b64；`run/resume`）；**`thread_id` 默认 `run_id`，会话场景由宿主传 `conversation_id`**；pending 守卫拒绝悬空 thread |
-| `runner.py` | 装配层 + 默认 Agent 定义 | `AgentDefinition`（`tools/scope_tools/optional_scope_tools/include_skills/answer_model/progressive_disclosure/task/budget`）、`DEFAULT_AGENTS`（assistant/collaborator/viewer/doc_qa）、`AgentRunner.run/resume`（`parent_run_id/trace_id` 透传）、`_runtime_for`（三种 Toolset 三选一）；构造注入 `agents={...}` 合并业务 Agent（explorer 由 Services 注入，框架不 import 业务） |
+| `runner.py` | 装配层 + 默认 Agent 定义 | `AgentDefinition`（`tools/scope_tools/optional_scope_tools/include_skills/answer_model/progressive_disclosure/task/budget`）、`DEFAULT_AGENTS`（assistant/collaborator/viewer/doc_qa/json_editor）、`AgentRunner.run/resume`（`parent_run_id/trace_id` 透传）、`_runtime_for`（三种 Toolset 三选一）；构造注入 `agents={...}` 合并业务 Agent（explorer与figure_classifier由Services注入，框架不import业务） |
 | `state.py` | 状态与结果模型 | `AgentState`（`messages` 用 `operator.add` 累积）、`Budget.exhausted_reason`、`AgentAnswer`、`AgentRunResult`、`STOP_*` 常量 |
 | `interfaces.py` | 扩展点协议（全部用 Protocol） | `ToolsetProvider/ContextAssembler/AnswerValidator/Tracer/StreamCallback/AgentResultSink/AgentContextInjector/ImageResolver`；`StreamCallback` 含 `on_explore_*` 五方法（子 agent 探索事件，默认空体） |
 | `defaults.py` | 协议默认实现 | `StaticToolset`、`ScopeAwareToolset`（`scope_id` 非空才追加 `scope_tools`）、`SimpleAssembler`、`LayeredContextAssembler`（分层组装，按 run 缓存能力） |
@@ -138,19 +143,23 @@
 
 | 文件 | 端点 |
 |---|---|
-| `app.py` | `create_app()`：lifespan（SQLite create_all / `sv.start()` / `mark_stale_turns_cancelled` / skills bootstrap + watcher / 探索 runs 24h 周期清理 `_explore_cleanup_loop`）；挂 7 个 router 到 `/api/v1`；`/healthz` |
+| `app.py` | `create_app()`：lifespan（SQLite create_all / `sv.start()` / `mark_stale_turns_cancelled` / skills bootstrap + watcher / 探索 runs 24h 周期清理 `_explore_cleanup_loop`）；挂 9 个 router 到 `/api/v1`；`/healthz` |
 | `agents.py` | `GET /agents`；`POST /agents/{name}/runs`（支持 `image_blob_refs`）；`POST /runs/{run_id}/resume`；`GET /runs/{run_id}`；`GET /runs/{run_id}/children`（探索子运行树：explorations[] 含 query/status/steps[tool_call+model_call 摘要]/findings 原文，跨用户 404） |
 | `conversations.py` | `POST/GET /conversations`；`GET/PATCH/DELETE /conversations/{id}`；`GET /conversations/{id}/messages`；**`POST /conversations/{id}/messages`**（`Accept: text/event-stream`→SSE，事件 `message.start/token/tool.start/tool.end/message.end/error/done` + 探索 `explore.start/token/tool.start/tool.end/end`（经 `_QueueStreamCallback` 转发，`explore_id` 区分多轮探索）；绑定文档自动选 `doc_qa`，否则 `assistant`；取消/断开清空 checkpoint）；`POST /conversations/{id}/cancel` |
 | `workspaces.py` | `POST /workspaces`（document_id+可选 conversation_id 触发升级）；`GET /workspaces`；`GET/PATCH/DELETE /workspaces/{id}` |
 | `documents.py` | `POST /documents`（multipart）；`GET /documents`；`GET /documents/{id}`；`POST /documents/{id}/parse`（202）；`GET /documents/{id}/viewer`（查看器清单：渲染 PDF + layout.json 点击提取数据源 + assets 图片映射；409 `NOT_PARSED`/`VIEWER_SOURCE_MISSING`）；`GET /documents/{id}/molecules`（分子流水线结果：状态+树+progress）；`POST /documents/{id}/molecules/rerun`（202 手动重跑；409 `ALREADY_RUNNING`/`NOT_PARSED`/`MOLECULAR_SERVICES_UNCONFIGURED`）；`DELETE /documents/{id}` |
 | `blobs.py` | `POST /blobs`（裸 body，字节嗅探白名单 PDF/图片/JSON）；`GET /blobs/{ref}`（代理下载，可作 `<img src>`） |
 | `agent_sessions.py` | 多智能体协作：sessions/tasks/objects/events 七个端点 |
+| `json_files.py` | `/agent-sessions/{session_id}/json-files`：POST初始化、GET目录/最新或历史片段、POST `/{file_id}/patch`、GET `/{file_id}/versions`、POST宿主reset；writer由宿主声明，普通Agent工具不能自选身份 |
+| `figure_classifications.py` | `/documents/{id}/figure-classifications`：POST启动、GET目录（支持block_ref）、GET结果详情（可带成对job_id/block_ref）、GET作业、POST resume/cancel；按用户与文档隔离 |
 | `skills.py` | `GET /skills(/catalog)/{name}/versions|card|resources`；`POST /skills:reload`（Admin Token） |
 | `deps.py` / `errors.py` / `principal.py` | `ServicesDep`；统一错误 `{"error":{code,message,details}}`；`user_id` 固定 `"default"`（**无鉴权**，多租户预留） |
 
 ## 10. `drugpaper/skills/` — Skill 生命周期
 
 生命周期：`watcher.scan → loader.load_package → registry.register（ReplayModel 回放测试→快照冻结）→ index.refresh → DisclosureToolset 按需开放 → SkillRuntime.run（预算）→ artifacts 持久化`。
+
+业务包 `skills/molecule_assemble/`：`scripts/contracts.py`与`schemas/`为输入/交付契约，`scripts/main.py`通过可终止工作进程执行并交付Artifact，`scripts/worker.py`适配固定提交的MolParser后处理，`scripts/adaptation.py`执行通用证据化操作计划（位点映射、元素模板、缩合基团、原子替换、逐候选轨迹）；`references/assembly.md`说明连接约定与不支持边界。通过既有动态Skill工具/AgentRunner使用，不修改通用Runtime或数据库Schema。测试入口 `tests/unit/test_molecule_assembly.py`（真实引擎、两类注册回放、多骨架/负例、25成员对照、Tool权限、Artifact及标准Agent API）。
 
 | 文件 | 功能 | 关键符号 |
 |---|---|---|
@@ -191,12 +200,17 @@
 | `documents` | PDF 登记与解析状态（`uq(user_id,sha256)`；`index_status` 预留；`molecular_*` 五列存分子流水线状态与树状结果） |
 | `workspaces` | 任务=文档+会话组（`uq(user_id,document_id)`） |
 | `conversations` | 会话（id=LangGraph thread_id） |
-| `messages` | 展示消息（`in_progress` 部分唯一索引 = 同会话单进行中消息） |
+| `messages` | 展示消息（`in_progress` 部分唯一索引 = 同会话单进行中消息），`text_contexts` 保存文本附件快照 |
+| `json_files` | 会话逻辑文件：唯一logical_key、单writer task、冻结editable_paths、当前版本/hash及初始化指纹 |
+| `json_file_versions` | 追加式历史：完整JSON和补丁Blob引用、父版本/基础hash、请求ID/指纹、writer/run及时间；无自动清理 |
+| `figure_classification_jobs` | 冻结解析代次、源/策略签名、幂等请求、单调revision和作业状态 |
+| `figure_classification_items` | 各合并区域的来源、执行状态、租约、重试、错误及结果引用 |
+| `figure_classification_results` | 不可变分类JSON、hash、模型/usage及原始来源；当前区域关联由item返回 |
 | `skill_versions` | Skill 冻结版本快照 |
 | `capability_index` / `capability_disclosures` | 能力索引与披露记录 |
 | `agent_sessions` / `agent_tasks` / `session_objects` / `session_events` / `session_cursors` | 协作层五表（多智能体） |
 
-迁移链：`0001_framework`（11 表 + `lg` schema）→ `0002_documents`（documents）→ `0003_conversations`（workspaces/conversations/messages + documents 加索引状态列）→ `0004_molecular`（documents 加分子流水线五列）。
+迁移链：`0001_framework`（11 表 + `lg` schema）→ `0002_documents`（documents）→ `0003_conversations`（workspaces/conversations/messages + documents 加索引状态列）→ `0004_molecular`（documents 加分子流水线五列）→ `0005_text_contexts`（messages文本附件）→ `0006_json_files`（JSON逻辑文件及历史两表）→ `0007_figure_classification`（分类作业/区域/结果三表及文档代次）。
 
 `db.py`：`Database.session(user_id)`（PG 上 `set_config('app.current_user_id')` 为 RLS 预留；SQLite 开 FK PRAGMA）；`migrate.py`：编程式 Alembic（`upgrade/downgrade`）。
 
@@ -232,6 +246,8 @@
 
 | 文件 | 覆盖 |
 |---|---|
+| `test_json_files.py` | JSON局部修改/保护范围、六种操作与严格test、输入/权限/异常/引用、CAS与重放、回滚、历史/reset、分页、来源文档删除留存、SQLite迁移及AgentRunner/API闭环 |
+| `integration/test_json_files.py` | PostgreSQL真实双进程竞争（不同/相同request_id）、重启可见性与隔离；仅显式TEST_DATABASE_URL测试库运行 |
 | `test_runtime.py` | ReAct 循环、预算终止、校验重试、resume、多轮历史累积 |
 | `test_agent_runner.py` | AgentDefinition 装配、API 端到端（假模型） |
 | `test_streaming.py` | 流式 chunk 拼装、Hermes、候选回退、SSE 事件序列、409 |
@@ -343,3 +359,59 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 - `conversations/service.py::begin_turn/message_dict`、`persistence/models.py::MessageRow.text_contexts`：消息文本快照保存/返回；`migrations/versions/0005_text_contexts.py` 增量JSON/JSONB列，旧记录默认空数组。快照是用户提供资料，需按需读工具确认引用，不是原文权威对象。
 - `agent/runner.py::doc_qa`：使用source_ref查完整来源、selected_ref标识点击位置；缺口通过现有 `explore_document` task交接与结果汇总，子Agent不默认继承整段历史。
 - `tests/unit/test_text_context.py` / `test_explorer.py`：预算、来源输入、SQLite旧消息迁移、双API持久化与子Agent交接；`tests/integration/test_postgres_runtime.py` 增加JSONB快照和用户隔离回归，独立临时PG库已实跑2项通过。
+
+
+## JSON工作文件基础设施（2026-12-10，已实现）
+
+| 代码入口 | 职责与关键约束 |
+|---|---|
+| `drugpaper/json_files/patch.py` | RFC6902操作模型、严格JSON解析、Pointer token权限、容器整体覆盖限制、嵌套test类型比较、资源预算和保护树校验 |
+| `schemas.py` | CreateFile / PatchFile / ReadOptions / ReadFile / History / ResetFile；工具严格参数与HTTP查询解析分开 |
+| `service.py` | JsonFileService：初始化、版本固定的局部读取、不可变Blob、SQL CAS与幂等、历史游标、宿主reset；快照上传不占数据库事务 |
+| `tools.py` | read_json / patch_json / list_json_versions / list_json_files；session/task来自ToolContext，refs只含真实持久化对象 |
+| `api/json_files.py` | 宿主初始化、增量编辑、历史和重新初始化；写权限为当前绑定writer task；API仍沿用项目受信任内网身份模型 |
+| `services.py` / `skills/bootstrap.py` | Services.json_files()装配五项JSON容量配置与现有BlobStore，工具经ToolRegistry统一注册 |
+| `persistence/models.py` / `0006_json_files` | JsonFileRow / JsonFileVersionRow；逻辑键、版本、请求唯一约束；全部查询按用户与session隔离 |
+| `agent/runner.py` | json_editor固定工具集，经标准Runner入口执行，Skill关闭；doc_qa/explorer不自动获得写权限 |
+| `documents/service.py` | 删除来源文档时将已有JSON历史引用加入保留检查，避免误删快照/补丁 |
+
+执行链：`Host初始化并冻结策略 → json_editor/read_json → patch_json → 工作副本校验 → BlobStore保存完整结果和补丁 → SQL条件更新文件头+插入版本 → 返回版本/hash → 按需核对或查询历史`。
+
+每次成功提交保留一个版本，内容相同可共享Blob。相同request_id重放返回原提交回执，不代表当前最新版本；需要最新结果应重新read_json。失败操作不产生有效版本。reset由宿主恢复V1为新版本，旧历史保留，可换同会话writer，冻结策略不变。
+
+验证：完整pytest **374 passed、2 skipped**；额外在独立临时PostgreSQL库 **4 passed**（含两项新多进程测试），测试库已删除。实际API/MinIO合成JSON V1～V5验证全部快照/补丁SHA-256、重试不重复、冲突/权限拒绝及失败不提交；内容去重后9个对象经MinIO stat核对，重启后仍可读取V5和V1。
+
+操作说明见 [JSON工作文件指南](json-files-guide.md)，设计见 [JSON Patch](design/json-patch-tool.md)。当前无前端JSON编辑面板，不包含解析Skill、审查、沙盒、业务Schema、自动调度或版本清理。
+
+
+## 合并图表分类（2026-12-11）
+
+- `documents/figure_classification/targets.py`：只枚举indexed_blocks的有效顶层image_body/table_body，成图及图注快照，子元素不参与分类。
+- `schemas.py` / `prompts/classify.md`：十类、uncertain/mixed及严格输出交叉约束；提示词受版本控制。
+- `service.py` / `worker.py`：单图VLM、源/策略签名缓存、不可变结果、数据库CAS领取/240秒租约/最多3次领取、重试/取消/恢复及分页。
+- `tools.py`：classify_figure/list_figure_classifications/inspect_figure_classification，经Registry；宿主figure_classifier可分类，doc_qa/explorer只读。
+- `api/figure_classifications.py`：启动、目录、详情、作业状态、恢复与取消；CLI为classify-figures。
+- `services.py` / `api/app.py`：懒装配与持久化worker生命周期，可选解析成功后自动提交；默认关闭自动分类。
+- `persistence/models.py` / `0007_figure_classification`：figure_classification_jobs/items/results三表、documents.parse_generation/classification_revision；同文档跨会话复用，严格用户/文档隔离。当前共20张应用表。
+- `tests/unit/test_figure_classification.py` / `tests/integration/test_figure_classification.py`：Tool/API/AgentRunner、Schema/源选择、缓存/失败/事务/过期、迁移与PG双进程回归。
+
+原图继续保存在BlobStore，分类JSON存SQL；工作JSON与分子结果不混用。前端BlockPopup通过FigureClassification组件展示类型/复核状态/依据，API按block_ref及详情job_id/block_ref读取当前区域结果；暂无分类重跑管理界面、类别到Skill的自动映射或提取Skill。
+
+### 分类规则、编码及本轮工作记录（2026-12-11）
+
+| 代码位置 | 当前功能 |
+|---|---|
+| `drugpaper/documents/figure_classification/prompts/classify.md` | Single涵盖详细合成与连续单主干结构优化概览；缺少试剂/温度不否决路线。独立平行链仍为Multi，图形摘要混合内容需复核，不虚构实验细节 |
+| `drugpaper/documents/figure_classification/schemas.py` | 十类严格英文枚举、VLM输出交叉约束、uncertain与Other分离；`CATEGORIES`顺序固定对应1～10 |
+| `drugpaper/documents/figure_classification/service.py::_item_dict` | 数据库保存英文类别；目录返回时用`CATEGORIES.index(category)+1`生成数字编码，主类null时编号也为null |
+| `drugpaper/documents/figure_classification/service.py::policy` | 将提示词/Schema/模型配置等纳入策略hash；提示词变化不复用旧策略结果，重分类保留不可变历史 |
+| `drugpaper/documents/figure_classification/service.py::listing/inspect` | 区域查询取该区域最新作业，包含单块分类；详情结合job_id/block_ref核对当前性，并返回current_sources，避免旧全量或旧位置覆盖新结果 |
+| `config/models.yaml` / `drugpaper/config/settings.py` | 独立figure_classification模型任务；自动触发默认关闭，可配置并发、超时及宿主revision |
+
+本轮链路：`有效顶层合并图表 → 完整成图+图注 → VLM严格JSON → 不可变分类结果 → 区域目录/详情 → 前端弹窗`。业务分类位于documents层，通用Runtime不增加类别分支；doc_qa/explorer只读，后续类别提取Skill与自动映射尚未实现。
+
+真实样例第3页区域0已由Other修正为Single。最终提示词独立复测3次均为Single；整批17张其他16张主类未变，当前Single 2、Multi 4、SAR 2、已知结构1、对接1、结构性质图1、Other 6。图形摘要1项需复核；新作业17/17复用，旧历史保留。
+
+提示词修正阶段完整pytest为388 passed、3 skipped，静态/类型检查通过；分类实现及前端接入阶段另有独立临时PG集成5 passed。本次代码地图整理未重复运行代码测试或真实模型。
+
+报告入口：[分类使用说明](figure-classification-guide.md)、[当前纠错复测及JSON快照](validation/figure-classification-route-correction-2026-12-11.md)、[前端弹窗验收](validation/figure-classification-popup-2026-12-11.md)。同一论文复测不等于独立盲测准确率。

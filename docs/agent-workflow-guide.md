@@ -31,6 +31,7 @@ flowchart TD
 | `assistant` | 未绑定文档的普通会话及通用任务 | `echo`、`now`；渐进式能力发现/加载元工具 | 按需披露、激活 Skill |
 | `doc_qa` | 绑定文档后的主 Agent | `load_image`、`explore_document`；有文档 scope 时增加 `search_document`、`lookup_figure`、`inspect_layout_block` | 不自动开放 Skill |
 | `explorer` | 主 Agent 发起的文档探索子 Agent | `load_image`、`search_layout`、`list_figures`、`render_pages`、`inspect_layout_block`、`crop_image_regions`；条件开放检索与分子工具 | 不自动开放 Skill，不递归派生探索子 Agent |
+| `json_editor` | 会话内JSON局部编辑与版本演进 | `list_json_files`、`read_json`、`patch_json`、`list_json_versions` | 固定工具集，不启用Skill；需显式session/task |
 | `viewer` | 单独的看图 Agent | `load_image` | 不自动开放 Skill |
 | `collaborator` | 会话内共享 JSON 的发现与读取 | `search_shared_objects`、`inspect_shared_object`、`read_shared_events` | 不自动开放 Skill |
 
@@ -334,4 +335,11 @@ Skill注册冻结版本快照，热更新不原地改变正在运行的版本；
 新增功能时同步更新本说明及代码地图。改变工具参数、Agent工具范围、Skill Manifest、来源规则或恢复语义时，不能只更新示例而保留与代码矛盾的旧说明。
 
 
-后续工具设计：[JSON Patch 局部编辑工具](design/json-patch-tool.md)（设计稿，尚未接入；不属于当前可调用工具目录）。
+已接入：[JSON工作文件指南](json-files-guide.md) 与 [JSON Patch设计](design/json-patch-tool.md)。宿主初始化可写文件后，json_editor可局部读取、提交补丁和查询全部历史；doc_qa/explorer未自动开放写工具。
+
+
+## 合并图表分类（2026-12-11）
+
+宿主figure_classifier Agent可调用classify_figure保存单块分类；整篇图表由API或classify-figures CLI提交持久化作业。doc_qa/explorer增加list_figure_classifications与inspect_figure_classification读取能力。完整合并图及图注通过独立模型task得到严格结构化输出，来源和策略相同默认复用。Other与uncertain分离，mixed/低置信/歧义进入复核，不直接触发后续Skill。
+
+用法见[图表分类指南](figure-classification-guide.md)。右侧图表详情已支持只读显示类别、复核状态与分类依据；类别提取Skill、自动Skill映射、分类重跑管理界面及通用Supervisor仍未实现。

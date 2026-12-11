@@ -1,12 +1,190 @@
+## [Unreleased] - 2026-12-11 · 图表结构准备契约设计
+
+### 文档
+
+- 新增 `docs/design/molecular-structure-preparation.md`，将图表语义提取与可执行结构准备分层：拟增加位点角色、类型化成员赋值、编号规则、视觉锚点、连接端口、特殊结构与缺口分类，保持第一阶段不输出具体结构字符串。
+- 明确缺文献、识别存疑、待映射、能力不支持和来源冲突的不同处理动作；设计准备产物的版本绑定、现有拼接Skill输入编译与JSON Patch/审查衔接。当前仅设计，未修改运行代码或现有样例Schema。
+
+### 验证
+
+- 本次设计的JSON示例、围栏、本地链接与文档空白检查通过；未重复运行代码测试或模型调用。
+
+## [Unreleased] - 2026-12-11 · 分子拼接 Skill 2.0 结构适配与25成员验收
+
+### 新增
+
+- molecule_assemble升级2.0.0，输出Schema升级2.0；在原E-SMILES模式之外增加通用声明式adaptation：绑定源hash与证据、带atom-map骨架、宿主任意位置标签映射、片段/受限元素模板连接、环内元素/氢数/电荷替换。保留原始识别字符串、调整原因、逐成员位置与逐候选操作轨迹，不按论文/图像/成员编号分支。
+- 增加Unicode下标标准化、常见缩合前缀及亚胺支链的片段构建；缺失或未消费字段、过期映射、位点占用、非法价态和组合超限明确诊断。源立体/同位素/重复/虚拟注解尚无适配迁移协议时拒绝，防止静默丢失信息；原始模式继续保留已有处理能力。
+- 新增通用适配注册回放及不同骨架/位点命名、缺映射、多候选、模板安全、同位素氢、错误hash、注解迁移与25成员独立结构对照测试。修复工作进程模块重复加载导致异常类型不一致的问题，跨进程失败改为带稳定错误码的诊断。
+
+### 文档
+
+- 更新Skill使用规则、协议、指南、README、代码地图及图表解析设计中的接入边界；新增25成员的证据化验收输入、实际Artifact结果及对照报告。位点计划是人工核对后的输入，不代表已实现自动图像理解或图表到拼接Skill的自动接线。
+
+### 验证
+
+- 经真实SkillRegistry→ToolRegistry→SkillRuntime及隔离SQLite持久化调用，n1十项、n2十五项全部resolved，25种结构与独立编写的预期SMILES一致，化合物3/26另与已有单独识别结果一致；原始识别数据未修改，无模型调用。该结果是给定证据化操作计划下的一致性验收，不是独立盲测准确率或化学真实性证明。
+- 完整pytest：404 passed、3 skipped（未配置TEST_DATABASE_URL）；Ruff格式/静态、框架及Skill严格mypy、Schema/文档检查、离线锁文件与git diff --check通过。没有数据库Schema变更，未额外运行PostgreSQL集成。
+
+## [Unreleased] - 2026-12-11 · 可复用分子拼接 Skill
+
+### 新增
+
+- 新增业务Skill `skills/molecule_assemble/`：严格输入/输出Schema、逐成员Markush定义替换、显式片段连接点、环位置与有限重复结构枚举；通过现有Skill注册/冻结/回放、ToolRegistry、渐进式披露及AgentRunner/API调用，结果保存为molecule_assembly Artifact，不修改通用Runtime或数据库Schema。
+- 新增可选 `molecule-assembly` 安装项，固定MolParser提交380367c87d8b5fbbaed492cc8cab0c605908aa6b；锁定后处理依赖，保留已有依赖版本与锁记录，不下载识别模型或调用LLM。报告记录真实引擎提交、RDKit版本、逐成员结果与来源引用。
+- 明确区分resolved、ambiguous、needs_input、unsupported与failed；残留/多候选保留needs_review Artifact，全部执行失败明确失败并在可用BlobStore保留诊断报告。限制输入、原子数、候选与重复规模，45秒进程超时及取消会终止工作进程；该边界不是安全沙盒。
+
+### 文档
+
+- 新增分子拼接使用指南和包内协议，更新README、Skill目录及后端代码地图。明确首次扫描前需安装extra、同hash无效包不会自动重测、论文位置/检测index不等于原子索引，以及尚未接入图表解析、全文补证、JSON Patch回填或前端。
+
+### 验证
+
+- 实际安装固定依赖；新增9项真实引擎及框架测试通过，涵盖单端口/显式原子连接、多候选/去重/缺定义、重复/不支持结构、限额/分支失败、依赖及提交错误、超时/取消、注册回放/白名单/参数/Artifact与标准Agent HTTP入口。
+- Ruff格式/静态检查、严格mypy（框架及新增Skill代码）、离线锁文件检查与git diff --check通过；完整pytest：397 passed、3 skipped（未配置TEST_DATABASE_URL）。未改变数据库Schema，未执行额外PostgreSQL集成、外部模型或真实论文重识别。
+
+## [Unreleased] - 2026-12-11 · 解析 Skill 全文补证设计
+
+### 文档
+
+- 将主动检索全文、查看其他图表/正文、定位缺口并逐步JSON Patch补全列为单路线解析Skill的必要设计能力；明确初始草稿与最终完整性分离、成员映射和位置的来源绑定、跨图index隔离、冲突及预算终止行为。
+- 独立审查须获得补充原始证据；三轮限制审查次数，审查间可有多次有界检索和局部提交。更新执行状态、预算及Figure 2→Table 1/2的回放验收要求；目前仍为设计，尚未实现运行能力。
+
+### 验证
+
+- 文档本地链接、JSON示例、代码围栏及git diff --check通过；未运行代码测试或模型调用。
+
+## [Unreleased] - 2026-12-11 · Figure 2 结构化输出讨论样例
+
+### 文档
+
+- 从现有后台只读取得 Figure 2 原图、当前分类和分子目录，新增结构化草稿 `docs/validation/figure2-structured-draft-2026-12-11.json`：5个节点、4个优化关系及2组通式变量候选；按用户确认仅保留第一阶段流程结构、实际分子index、bbox及裁剪图引用，移除具体分子结构识别和回填数据，并说明节点ID与分子index的对应关系。
+- 明确图中未提供反应条件和逐成员取代基对应，不虚构组合；`variable_definitions` 为待讨论字段，未冻结Schema、未运行Skill或独立审查、未修改后台结果。
+- 按后续反馈只读核对同论文Table 1/2，将1-10的十个成员展开到n1.groups、16-27及45-47的十五个成员展开到n2.groups，分别保留编号、通式index、取代基与连接位置；明确46/47的氯取代位置差异，表内对照化合物3不计入n2成员。候选集合仅作辅助，记录外部表格证据，不将其冒充Figure 2单图信息。
+
+### 验证
+
+- 草稿JSON解析、来源图像SHA-256、分子index、步骤端点、证据引用与区域范围检查通过；精简后额外核对目录hash、具体识别字段已移除、流程内容保持一致。未运行代码测试或新增外部模型调用。
+- 成员调整核对两张表格图像hash、n1十项及n2十五项编号完整、位置/基团组合唯一及来源引用，流程步骤保持一致；JSON与文档空白检查通过。
+
+## [Unreleased] - 2026-12-11 · 单路线合成图 Skill 设计
+
+### 文档
+
+- 新增 `docs/design/single-route-skill.md`：记录已确认的分支、指代节点、条件原文、通式成员与取代基需求；设计分类到单个 Skill 的调用、独立审查最多三轮、原解析上下文 JSON Patch 修订、版本绑定与分子回填协议。
+- 明确当前适配差距、单 writer/session/task 约束、失败与草稿留存、分阶段验收；自动模式与前端解析按钮列为后续范围。同步 README 和后端代码地图入口，尚未实现 Skill 或新增运行接口。
+
+### 验证
+
+- 本次仅修改设计与导读文档；已检查新增设计的 JSON 示例、本地链接、代码围栏及本次新增行的空白。未运行代码测试、模型调用或数据库迁移。
+
+## [Unreleased] - 2026-12-11 · 单路线概览误判修正
+
+### 修复
+
+- 分类提示词取消将设计优化/结构演进统一排除路线类的限制：连续化学结构/通式沿单一主干指向主要目标可判Single，试剂、温度、空心箭头与Figure图题不再成为Other的否决条件；依据明确描述概览，不虚构实验反应。独立平行链仍判Multi，图形摘要混合内容保留复核。
+- 新提示词通过策略hash自然版本化；真实重分类写入新不可变结果，旧历史保留，没有按页码/图像ID硬编码或直接修改分类字段。
+
+### 文档
+
+- 将分类工具、不可变结果与作业恢复、前端类型展示及提示词纠错记录统一到本文件和前后端代码地图；补齐模型任务、类别编码映射、数据库表、API参数、组件及测试入口。
+- 当前测试论文17个合并图表：Single 2、Multi 4、SAR 2、已知结构1、对接1、结构性质图1、Other 6，仅图形摘要保留需复核。下方较早条目的分类数量与复核数为对应阶段的验收快照，当前结果以[纠错复测记录](docs/validation/figure-classification-route-correction-2026-12-11.md)为准。
+
+### 验证
+
+- 目标第3页区域0独立强制模型调用3次，均为Single（自评0.98/0.97/0.98）；整批17张完成，新主类别仅该图由Other改为Single，其余16张不变，4张Multi保持，图形摘要仍需复核。17项复用均cached。
+- 最终模型作业fjob_01M9HKHMAE5WADRAM9BZJ9ZCTE，当前复用作业fjob_01M9HKKKKDZ89RFSA925VQ3NRS；现有前端实测显示“单路线合成图（1）”。详见docs/validation/figure-classification-route-correction-2026-12-11.md。重复一致性不等于独立盲测准确率。
+- 提示词修正阶段已执行：ruff format/check、严格mypy、git diff --check通过；完整pytest 388 passed、3 skipped。无SQL或接口变更，未重复运行PG集成。本次仅整理三份文档，检查本地链接、代码路径、代码围栏和行尾空白，不重复执行模型或代码测试。
+
+## [Unreleased] - 2026-12-11 · 点击图表显示持久化分类
+
+### 新增
+
+- 图表详情弹窗增加只读“图像类型”：中文类别、后端数字编码、需复核标记；展开可读模型自评置信度、视觉/图注依据及歧义。Other与uncertain分别显示，刷新分类只重新GET，不调用模型。
+- 前端类型/API封装与FigureClassification组件，按当前layout、合并区域、原图blob及作业关联匹配；切图/关弹窗/切文档时取消旧请求并丢弃迟到响应。未分类、处理中、失败、取消、过期及网络错误均有明确提示，进行中每5秒重读，离开后停止。
+
+### 变更
+
+- 分类目录增加block_ref过滤；按单区域查询时选择该区域最新作业，包含独立单图作业，默认全量目录语义保持。详情支持成对job_id/block_ref核对区域当前性，避免旧全量结果遮盖新单图分类。
+- 同步前后端代码地图、设计、指南、README与AGENTS。没有新增分类启动、重跑或人工修改管理操作。
+
+### 验证
+
+- 前端build（vue-tsc+Vite）、test:layout、ruff format/check、严格mypy及git diff --check通过。完整pytest：388 passed、3 skipped；另在独立临时PostgreSQL库集成测试5 passed，测试库已删除。
+- 真实Chromium逐一点击既有论文17个合并图表，类型与持久化结果一致、2项复核标记正确、依据可展开、刷新可恢复；浏览器响应桩覆盖未分类/失败/uncertain/过期/网络错误及延迟请求下切图/关闭，无运行异常。本次仅GET读取，没有新增模型调用或改动论文/分类数据。
+- 后端8000已重载，现有5174前端实测点击第3页区域1显示“多路线合成图（2）”；临时18096后端及4179预览已关闭。记录见docs/validation/figure-classification-popup-2026-12-11.md。
+
+## [Unreleased] - 2026-12-11 · 合并图表分类工具、持久化与真实论文验收
+
+### 新增
+
+- 合并图表分类三项工具：classify_figure、list_figure_classifications、inspect_figure_classification，经ToolRegistry调用；宿主注入figure_classifier Agent，doc_qa/explorer只增加分类读取权限。
+- 独立figure_classification视觉结构化模型任务与项目内提示词，沿用1～10类编码；保存视觉依据、自评置信度、uncertain及复核状态。分类仅处理有效顶层合并图表，合并图缺失不回退子图，支持独立完整表格。
+- 三张分类表（作业/区域状态/不可变结果）、0007迁移、文档解析代次与单调作业revision；支持图像/图注/策略签名复用、幂等请求、强制重做历史、数据库CAS领取、240秒租约、最多3次领取、取消及重启接续。
+- 六项宿主HTTP接口、classify-figures CLI与可选解析后自动提交，默认关闭自动分类。内部模型调用单独追踪usage，未纳入全会话token总预算。后续已增加前端详情只读展示；尚无分类管理界面或类别驱动的提取Skill。
+
+### 修复
+
+- 文档开始重新解析时原子递增代次并以数据库条件更新防止并发重复启动；过期分类不能提交为当前结果。文档删除引用保护覆盖其他文档分类历史的原图和layout。
+- 分类重试复用已成功项，失败项重新请求模型，不悄悄回退旧成功；复用跨layout结果时保留原始来源，并通过current_sources返回重新验证的当前区域位置。
+
+### 文档
+
+- 新增分类使用指南、实际逐图验收报告及JSON快照；同步设计、README、AGENTS、环境模板、工作流程和前后端代码地图，明确已实现边界。
+
+### 验证
+
+- ruff format --check、ruff check、严格mypy通过；完整pytest：387 passed、3 skipped（默认未配置TEST_DATABASE_URL）。额外独立临时PostgreSQL测试5 passed（含新增双进程创建/领取、幂等、重启读取与JSONB/隔离，及已有集成回归），测试库已删除。
+- 经用户明确授权，将现有17页测试论文的17个合并图表送配置的gpt-6-luna分类；两轮均17/17成功，保留首轮历史。针对首轮Single/Multi及SAR混合标记问题补强通用提示词后复测：最终多路线4、单路线1、SAR表2、已知结构1、对接1、结构性质图1、Other7；2项保留复核，不声称独立盲测准确率。
+- 最终新建复用作业17/17 cached，无新增模型调用。实际HTTP验证目录17项、Multi过滤4项、详情与当前来源、分类Agent可见及不存在文档404；开发库已迁移0007，8000后端重载后查询同一结果成功，临时18095验收实例已停止。
+- 最终模型作业fjob_01M9GF217R6N4MRG7VGVP88GWV，当前复用作业fjob_01M9GF4FDJQS8N943KZP97DRJ8；逐图结果见docs/validation/figure-classification-2026-12-11.md。原论文、layout和分子结果未修改。
+
+## [Unreleased] - 2026-12-11 · 合并图表 VLM 分类设计
+
+### 文档
+
+- 新增 `docs/design/figure-classification.md`：以有效顶层合并图表为目标，保留既有1～10类编码，修正单/多路线判据，定义严格结构化输出、Other/uncertain/混合图语义、分类Tool与API、版本化复用、结果持久化、批处理恢复和后续Skill衔接。设计已由本日的后端实现落地；后续已增加前端详情只读展示，分类管理界面与提取Skill仍未实现。
+
+### 验证
+
+- 已核对现有layout过滤、图表来源、模型结构化输出和工具注册入口；3个JSON示例解析、代码围栏配对、本地链接及git diff --check通过。本次仅设计文档变更，未运行模型分类或代码测试。
+
+## [Unreleased] - 2026-12-10 · JSON Patch 与逐版本工作文件基础设施
+
+### 新增
+
+- 会话内逻辑JSON文件：宿主初始化内容、冻结可编辑容器及单writer task；以稳定file_id逐版本演进，配置S3时完整JSON与补丁保存到MinIO，本地开发复用LocalFsBlobStore。所有成功版本保留，无自动清理或删除接口。
+- `read_json`、`patch_json`、`list_json_versions`、`list_json_files` 四个工具，经ToolRegistry调用；新增固定工具集 `json_editor` Agent，支持标准AgentRunner及HTTP入口。普通doc_qa/explorer未自动开放JSON写入权限。
+- `/agent-sessions/{session_id}/json-files` API：初始化、目录、局部读取、补丁、历史及宿主reset。重置恢复V1为新版本，可重新指定本会话writer，旧历史不删；不代表调度器自动恢复。
+- Alembic `0006_json_files`：json_files / json_file_versions，用户/会话隔离，版本/请求唯一约束；原子CAS更新文件头并插入版本，相同请求重试返回原回执，不重复追加元素。
+
+### 变更
+
+- 显式锁定jsonpatch 1.33并更新uv.lock，沿用现有依赖版本；适配层支持六种标准操作，严格区分test中的布尔/数字，拒绝重复键/非有限数/非法UTF-8。JSON字节、深度、补丁和累计变更预算可配置。
+- 可编辑容器本身及根不可整体覆盖，只改其内部路径；已有对象/数组不允许整块替换，操作失败整批不提交，保护区值及结构保持不变。按需读取有界目录和固定版本分页，长键值组合也保证游标推进。
+- 来源文档删除时把已有JSON版本快照/补丁加入引用保留检查，避免删除留存内容；本阶段不引入版本清理、业务Schema、解析Skill、审查或沙盒。
+
+### 文档
+
+- 新增 `docs/json-files-guide.md`，更新设计、Agent说明书、README、前后端代码地图及.env.example，明确初始化/重置由宿主控制、实际权限与当前无前端JSON编辑面板的边界。
+- 项目记录同步补齐后端API/Agent/工具/数据表/迁移/测试地图及17表总览；前端代码地图明确目前未新增请求封装、工作JSON类型或编辑UI，不与聊天文本附件混淆。
+
+### 验证
+
+- ruff format --check、ruff check、严格mypy、uv lock --check --offline、git diff --check通过。完整pytest：374 passed、2 skipped（未设置TEST_DATABASE_URL）；额外独立临时PostgreSQL集成4 passed，其中新工具覆盖真实双进程CAS、相同请求竞争、隔离及重启后历史可见性，测试库已删除。
+- 单元/API/假模型AgentRunner覆盖局部编辑、输入与权限拒绝、引用、幂等、版本冲突、失败不改原文、SQL插入失败回滚文件头、分页/大值/游标、reset留存、SQLite增量迁移和源文档删除保留快照。
+- 当前PostgreSQL已应用0006并加载新后端；实际API+MinIO合成数据验收V1～V5，全部JSON与补丁可下载并核对SHA-256；9个独立MinIO对象经stat核对（相同快照去重）。重复请求无新版本、失败批次无提交、旧版本冲突及只允许writer写入均通过。
+- 实测session：`sess_01M9FCNADFX9ZEC3KBRC9SVBKZ`，file：`jfile_01M9FCNAPFEKF3W2H6TJKEVYB8`；记录 `/tmp/json-files-live-_7f7dxhx/`。未调用外部模型或修改已有论文内容。
+
 ## [Unreleased] - 2026-12-10 · JSON Patch 工具设计
 
 ### 文档
 
-- 新增 `docs/design/json-patch-tool.md`：基于开源python-json-patch与RFC 6902/6901，设计局部读取、补丁提交、文件CAS/原子保存、Blob新版本、权限隔离及验收规范。当前为设计，尚未注册或开放JSON写工具。
+- 新增 `docs/design/json-patch-tool.md`：基于开源python-json-patch与RFC 6902/6901，设计局部读取、补丁提交、文件CAS/原子保存、Blob新版本、权限隔离及验收规范。设计现已由第一阶段JSON工作文件实现落地，文件系统路径适配等扩展仍未接入。
 
 ### 验证
 
-- 核对当前环境jsonpatch 1.33；内存验证六种标准操作、转义路径和失败后输入不变。确认test的布尔/数字比较兼容性问题，列为适配层必须修正的边界；未改动源JSON或安装依赖。
+- 核对当前环境jsonpatch 1.33；内存验证六种标准操作、转义路径和失败后输入不变。确认test的布尔/数字比较兼容性问题，后续第一阶段适配层已补充类型感知比较。选型阶段未改动源JSON或安装依赖。
 
 ## [Unreleased] - 2026-12-10 · Agent 工作流程说明书
 

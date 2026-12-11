@@ -14,7 +14,9 @@ uv run drugpaper agents       # 列出内置 Agent
 uv run drugpaper run "请先调用 echo 工具，然后回答：闭环是否可用？" --agent assistant
 ```
 
-内置三个 Agent：`assistant`（渐进式 Skill 披露）、`collaborator`（会话协作读写）、`viewer`（看图）与 `doc_qa`（文档问答：绑定文档时开放 `search_document` / `lookup_figure`）。
+默认Agent包括`assistant`（渐进式Skill披露）、`collaborator`（会话协作）、`viewer`（看图）、`doc_qa`（文档问答）及`json_editor`（工作JSON）；宿主另注入`explorer`（探索）和`figure_classifier`（合并图表分类）。
+单路线合成图的流程提取、独立审查、JSON Patch 修订与分子回填目前处于[设计阶段](docs/design/single-route-skill.md)，尚无对应 Skill 或前端解析按钮。
+独立分子拼接能力已实现为 `molecule_assemble` 2.0 Skill：首次启动前执行 `uv sync --extra molecule-assembly`，支持带证据的结构操作计划、位置映射、复合基团/模板片段、环内原子替换和有界枚举；不自动接入图表解析或JSON回填。见[使用指南](docs/molecule-assembly-guide.md)。
 会话 API（`/api/v1/conversations`）支持多轮对话（thread_id=会话 ID 的 checkpoint 累积）、SSE 流式发送（`Accept: text/event-stream`）、取消与级联删除；任务 API（`/api/v1/workspaces`）
 支持普通会话上传 PDF 升级为一任务多会话。
 
@@ -344,6 +346,12 @@ curl -X POST http://127.0.0.1:8000/api/v1/conversations/conv_…/messages \
 
 详见 `docs/design/explorer-subagent.md`（设计与决策）、`docs/design/explorer-subagent-implementation.md`（实施细案）。
 
+## JSON 局部编辑与版本文件
+
+通过宿主API初始化会话内JSON文件，冻结可编辑路径和writer task；`json_editor` 使用 `read_json` / `patch_json` / `list_json_versions` / `list_json_files` 逐版本完善内容。每次成功提交保留完整快照及补丁，配置S3时落MinIO；支持历史读取、请求去重和版本冲突检查，不自动清理。初始化与重新处理由宿主API控制，不给探索Agent默认写权限。
+
+已有库执行 `.venv/bin/drugpaper db upgrade` 应用 `0006_json_files` 后重新加载后端。使用示例与容量配置见 [JSON工作文件指南](docs/json-files-guide.md)，实现边界见 [设计](docs/design/json-patch-tool.md)。
+
 ## 会话协作
 
 `/api/v1/agent-sessions` 提供单会话内的共享工作记忆：
@@ -418,3 +426,15 @@ Agent 用 `inspect_layout_block` 选择区域，取得带分子 bbox 和框号�
 
 
 文本块也可“添加到会话上下文”：选中文本后直接提问，主Agent参考完整段落回答，信息不足时可调用探索子Agent查阅原文。跨页合并段落同时保留点击位置和完整文本起始位置，重复选中同一段落会去重。文本附件在聊天中可展开，刷新后保留；最多16段、总计32000字符，超限明确提示，不截断。已有数据库需执行 `.venv/bin/drugpaper db upgrade` 应用 `0005_text_contexts` 后重新加载后端。
+
+
+## 合并图表 VLM 分类
+
+已支持对解析后的顶层合并图表分类，保存类别、视觉依据、复核状态与源版本；同图同图注同策略结果默认复用。三项Tool、API、宿主figure_classifier和CLI均可使用：
+
+```bash
+.venv/bin/drugpaper db upgrade
+.venv/bin/drugpaper classify-figures DOCUMENT_ID --request-id classify-001
+```
+
+默认不自动分类；FIGURE_CLASSIFICATION_AUTO=true可在解析成功后自动提交。图片和图注送往已配置模型端点。支持独立作业、取消、历史保留与重启接续；点击前端图表详情可查看已保存类型、需复核状态和分类依据；暂无分类重跑/人工修改管理界面，后续类别驱动的提取Skill尚未实现。详见[使用说明](docs/figure-classification-guide.md)。
