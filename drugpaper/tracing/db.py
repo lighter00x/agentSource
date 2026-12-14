@@ -146,11 +146,20 @@ class DbTracer:
                 child.model = {"model": p.get("model"), "task": p.get("task")}
                 child.metrics = {
                     k: p.get(k)
-                    for k in ("input_tokens", "output_tokens", "latency_ms")
+                    for k in (
+                        "input_tokens",
+                        "output_tokens",
+                        "cached_tokens",
+                        "cached_tokens_reported",
+                        "latency_ms",
+                    )
                     if p.get(k) is not None
                 }
                 child.outputs = {"tool_calls": p.get("tool_calls") or [], "content": p.get("content")}
-                child.inputs = {"structured": p.get("structured")}
+                child.inputs = {
+                    "structured": p.get("structured"),
+                    "request_identity": p.get("request_identity", {}),
+                }
                 if not ok:
                     child.error = {"message": p.get("error")}
             elif kind == "tool_call":

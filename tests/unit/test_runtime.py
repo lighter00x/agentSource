@@ -281,3 +281,28 @@ async def test_validation_failure_without_retries_marks_unpublished() -> None:
         if m["role"] == "tool" and m.get("tool_call_id") == "s1"
     ]
     assert acks and '"ok":false' in acks[0]["content"]
+
+
+async def test_model_affinity_is_stable_per_conversation_and_scoped_per_user() -> None:
+    requests: list[ChatRequest] = []
+
+    class Model:
+        async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
+            requests.append(req)
+            return _submit({"answer": "ok", "citations": [], "warnings": []})
+
+    runtime = _runtime(Model(), [], validators=[])
+    for i in range(2):
+        result = await runtime.run(
+            "hello",
+            ToolContext(run_id=f"turn-{i}", trace_id="trace", user_id="alice"),
+            thread_id="conversation-one",
+        )
+        assert result.stop_reason == "answered"
+    assert requests[0].session_id == requests[1].session_id == requests[0].prompt_cache_key
+    assert requests[0].thread_id == requests[1].thread_id
+    result = await runtime.run(
+        "hello", ToolContext(run_id="other", trace_id="trace", user_id="bob"), thread_id="conversation-two"
+    )
+    assert result.stop_reason == "answered"
+    assert requests[0].session_id != requests[2].session_id

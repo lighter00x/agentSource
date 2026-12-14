@@ -93,3 +93,5 @@ tasks:
   chat: {stage: chat, temperature: 0.3, max_tokens: 2048, timeout_s: 60, thinking: true}
   vision: {stage: vision, temperature: 0, max_tokens: 2048, image_max_side: 1600, timeout_s: 120}
   figure_classification: {stage: figure_classification, temperature: 0, max_tokens: 1200, image_max_side: 2400, timeout_s: 120}
+  route_extract: {stage: vision, temperature: 0, max_tokens: 8192, image_max_side: 2400, timeout_s: 120}
+  route_review: {stage: vision, temperature: 0, max_tokens: 4096, image_max_side: 2400, timeout_s: 120}

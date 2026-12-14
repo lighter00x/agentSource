@@ -645,7 +645,7 @@ async def test_source_annotation_migration_and_legacy_positions_are_not_silent()
 
 
 async def test_real_25_member_adaptations_match_independent_structures() -> None:
-    data = json.loads((ROOT / "docs/validation/molecule-assembly-figure2-v2-inputs.json").read_text())
+    data = json.loads((ROOT / "docs/validation/molecule-assembly-figure2-v3-inputs.json").read_text())
     all_results = {}
     for case in data["cases"]:
         result = await run(case["inputs"])
@@ -664,3 +664,52 @@ async def test_real_25_member_adaptations_match_independent_structures() -> None
             all_results[member["member_id"]] = observed
     assert len(all_results) == 25
     assert len(set(all_results.values())) == 25
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        ("OCHF2", "COC(F)F"),
+        ("OCHF₂", "COC(F)F"),
+        ("OCH2F", "COCF"),
+        ("SCH2Br", "CSCBr"),
+        ("OCHFCl", "COC(F)Cl"),
+    ],
+)
+async def test_condensed_halomethyl_groups_preserve_attachment_and_valence(
+    formula: str, expected: str
+) -> None:
+    import rdkit.Chem as Chem
+
+    source = "C<sep><a>0:R</a>"
+    result = await run(
+        {
+            "scaffold_esmiles": source,
+            "adaptation": {
+                "source_esmiles_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                "base_smiles": "[CH4:9]",
+                "reason": "Test source has one explicit attachment site",
+                "evidence_refs": ["test:formula"],
+                "operations": [
+                    {"kind": "attach", "target": {"atom_map": 9}, "fragment": {"definition": "R"}}
+                ],
+            },
+            "members": [{"member_id": "halo", "definitions": {"R": formula}}],
+        }
+    )
+    member = result.artifacts[0].payload["members"][0]
+    assert member["status"] == "resolved", member["diagnostics"]
+    assert member["candidates"][0]["smiles"] == Chem.MolToSmiles(Chem.MolFromSmiles(expected))
+
+
+async def test_invalid_condensed_halomethyl_valence_is_not_guessed() -> None:
+    result = await run(
+        {
+            "scaffold_esmiles": SCAFFOLD,
+            "members": [{"member_id": "bad", "definitions": {"R1": "OCH3F"}}],
+        }
+    )
+    member = result.artifacts[0].payload["members"][0]
+    assert member["status"] == "unsupported"
+    assert any(d["code"] == "UNSUPPORTED_DEFINITION" for d in member["diagnostics"])
+    assert not any(c["smiles"] for c in member["candidates"])

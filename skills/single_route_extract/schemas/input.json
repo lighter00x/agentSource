@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "file_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "File Id",
+      "type": "string"
+    },
+    "mode": {
+      "default": "structure_only",
+      "enum": [
+        "structure_only",
+        "with_hydration"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "format_check_limit": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Format Check Limit"
+    },
+    "max_actions": {
+      "default": 30,
+      "maximum": 160,
+      "minimum": 1,
+      "title": "Max Actions",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "file_id"
+  ],
+  "title": "ExtractionInput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

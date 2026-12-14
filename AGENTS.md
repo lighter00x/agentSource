@@ -181,7 +181,10 @@ tests/cases/*.json
 - 图像输入的边界：单张图像解析失败会转为显式模型调用失败；图像不进 checkpoint，但 `data_b64` 在发请求那一刻进入内存，超大图像（> 10 MB）未做单独限制；`load_image` 依赖模型主动调用，端点不支持结构化工具调用时需要 Hermes 文本解析兜底（网关已实现），否则模型可能跳过加载直接作答。
 - 完整的消息压缩、阶段摘要和长任务上下文分层。
 - 用户可见的会话管理层：`workspaces` / `conversations` / `messages` 三表、`ConversationService` 与 CRUD API、上传文档升级、多轮历史累积（`thread_id = conversation_id`）、`doc_qa` Agent 与 `search_document` / `lookup_figure` 业务工具已实现；`POST /conversations/{id}/messages` 支持非流式与 **SSE 流式**（`ModelClient.chat_stream` 两种 API、`StreamCallback` 运行时回调、事件序列见设计文档 §6.2），`POST /conversations/{id}/cancel` 支持取消（取消 / 断开清空该会话 checkpoint，下一轮从全新上下文开始）。**尚未实现**：消息压缩 / 阶段摘要 / 长任务上下文分层、`document_segments` 表与 `IndexService`（当前检索为实时切分扫描，无预建索引）、文档段落检索的 PostgreSQL 全文检索与向量检索。Vue 前端初版已实现（`web/`，见设计文档）。
-- 合并图表VLM分类已实现Tool/API/CLI、版本化结果复用和可恢复后台作业；前端图表详情已支持只读类别/复核状态/分类依据；类别到提取Skill的自动映射、提取Skill及分类重跑/人工修改管理界面尚未实现。分类内部模型usage独立追踪，尚未纳入全会话token总预算。
+- 合并图表VLM分类已实现Tool/API/CLI、版本化结果复用和可恢复后台作业；前端图表详情已支持只读类别/复核状态/分类依据；已提供route_extractor与single_route_extract 0.2.7单路线/多路线手动提取、自主补证及独立审查/格式检查（见docs/route-extraction-guide.md）；已实现explorer通过lookup_route_result/inspect_route_result按需读取最终流程JSON并携带来源ID/Pointer/hash补充问答；已实现最终JSON只读节点图与show_route_graph(artifact_id)展示工具（宿主为assistant/doc_qa/route_extractor开放，见docs/design/route-visualization.md）；类别到提取Skill的自动派发、前端解析启动按钮/上传处理进度、跨run接管与分类重跑/人工修改管理界面尚未实现。分类内部模型usage独立追踪，尚未纳入全会话token总预算。
+- 流程解析0.2.4已实现目标文件一致性前置校验，以及expected_value/历轮要求/带新证据显式撤回的审查一致性检查；历史0.2.2的Scheme1草稿和错绑产物不原地修改。语义正确性仍需验证，单次模型调用整体硬时限尚未新增。GPT限定传输亲和与实际缓存观测见docs/design/model-request-affinity.md；其他模型不自动发送GPT专用字段。
+- 0.2.4的Scheme1复测目标绑定正确、1轮结构审查通过，回填阶段因MODEL_INPUT_BUDGET_EXHAUSTED（material JSON超过85000字符）中断并保留V17；0.2.5增加回填材料按节点的只读投影、全图工作队列及按需读取；图表弹窗按最新工作头显示index结构预览与阶段/审查/中断状态。历史主Agent失败回复仍可能误报准备版本；0.2.7随后已真实完成第三页区域1的11节点/15编号成员回填，最终V26及Artifact completed，1轮内容审查/2轮格式检查；尚无第二阶段独立化学审查。molecule_assemble 2.0.1提供通用卤代甲基缩合式规则；同owner人工续跑与兼容版本迁移不代表通用接管API已实现，见docs/validation/scheme1-backfill-completed-2026-12-13.md。见docs/validation/scheme1-route-contract-affinity-retest-2026-12-13.md。
+- 2026-12-14源码single_route_extract 0.3.1已接入最后兜底及assembly_note三字段，独立FallbackHydration/Schema2.1保留2.0兼容。控制器依据全图常规处理、真实失败和后续补证授权，方案必须由真实工具执行，采用结果仍needs_review并可只读展示。新包auto_activate=false，未自动替换共享服务0.2.7；宿主更新依赖后显式激活。无新增独立化学审查/人工复核接口，见docs/validation/route-vlm-fallback-2026-12-14.md。
 - Python Skill 的进程或容器沙箱隔离。
 - 公网鉴权和完整 PostgreSQL RLS。
 

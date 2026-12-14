@@ -66,12 +66,16 @@ class Usage(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
     image_count: int = 0
+    cached_tokens: int = 0
+    cached_tokens_reported: bool = False
 
     def __add__(self, other: Usage) -> Usage:
         return Usage(
             input_tokens=self.input_tokens + other.input_tokens,
             output_tokens=self.output_tokens + other.output_tokens,
             image_count=self.image_count + other.image_count,
+            cached_tokens=self.cached_tokens + other.cached_tokens,
+            cached_tokens_reported=self.cached_tokens_reported or other.cached_tokens_reported,
         )
 
 
@@ -85,6 +89,11 @@ class ChatRequest(BaseModel):
     max_tokens: int = 2048
     timeout_s: float = 60
     thinking: bool = False
+    session_id: str | None = Field(default=None, min_length=1, max_length=256, pattern=r"^[A-Za-z0-9_.:-]+$")
+    thread_id: str | None = Field(default=None, min_length=1, max_length=256, pattern=r"^[A-Za-z0-9_.:-]+$")
+    prompt_cache_key: str | None = Field(
+        default=None, min_length=1, max_length=256, pattern=r"^[A-Za-z0-9_.:-]+$"
+    )
 
 
 class ChatResponse(BaseModel):
@@ -95,6 +104,7 @@ class ChatResponse(BaseModel):
     model: str = ""
     latency_ms: int = 0
     response_items: list[dict[str, Any]] = Field(default_factory=list)
+    request_identity: dict[str, str] = Field(default_factory=dict)
 
 
 # ---------------------------------------------------------------- 流式事件

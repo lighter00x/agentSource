@@ -1,0 +1,1055 @@
+{
+  "route": {
+    "nodes": {
+      "n0": {
+        "kind": "generic",
+        "smiles": "*c1ccccc1",
+        "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:CHO</r>",
+        "evidence": [
+          "ev0"
+        ],
+        "references": [],
+        "description": "图示起始物；A = B(OH)2, Br",
+        "variable_definitions": {
+          "domains": {
+            "A": [
+              {
+                "kind": "text",
+                "text": "B(OH)2"
+              },
+              {
+                "kind": "text",
+                "text": "Br"
+              }
+            ]
+          },
+          "evidence": [
+            "ev0"
+          ],
+          "raw_text": "A = B(OH)2, Br",
+          "member_mapping_status": "not_required"
+        }
+      },
+      "n1": {
+        "kind": "generic",
+        "smiles": "*c1ccccc1",
+        "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:OH</r>",
+        "evidence": [
+          "ev1"
+        ],
+        "references": [],
+        "description": "图示起始物；A候选为B(OH)2或Br",
+        "variable_definitions": {
+          "domains": {
+            "A": [
+              {
+                "kind": "text",
+                "text": "B(OH)2"
+              },
+              {
+                "kind": "text",
+                "text": "Br"
+              }
+            ]
+          },
+          "evidence": [
+            "ev1"
+          ],
+          "raw_text": "A = B(OH)2, Br",
+          "member_mapping_status": "not_required"
+        }
+      },
+      "n2": {
+        "kind": "generic",
+        "groups": [
+          {
+            "evidence": [
+              "ev2"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+            },
+            "positions": {
+              "4": "4",
+              "3′": "3′"
+            },
+            "reference": "11",
+            "source_row": {
+              "member": "11",
+              "substitution": "4-CHO, 3′-OH"
+            },
+            "variant_id": "n2-v11",
+            "substituents": {
+              "OH": {
+                "kind": "text",
+                "text": "OH"
+              },
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2cccc(O)c2)cc1",
+            "assembly_result_ref": "e9f7fbd64e222a5a387e631f5e756d7997d2bc5d464bd65148d26bc6c30d77b0",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev2"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+            },
+            "positions": {
+              "4": "4",
+              "2′": "2′"
+            },
+            "reference": "12",
+            "source_row": {
+              "member": "12",
+              "substitution": "4-CHO, 2′-OH"
+            },
+            "variant_id": "n2-v12",
+            "substituents": {
+              "OH": {
+                "kind": "text",
+                "text": "OH"
+              },
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccccc2O)cc1",
+            "assembly_result_ref": "e9f7fbd64e222a5a387e631f5e756d7997d2bc5d464bd65148d26bc6c30d77b0",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev2"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+            },
+            "positions": {
+              "3": "3",
+              "2′": "2′"
+            },
+            "reference": "13",
+            "source_row": {
+              "member": "13",
+              "substitution": "3-CHO, 2′-OH"
+            },
+            "variant_id": "n2-v13",
+            "substituents": {
+              "OH": {
+                "kind": "text",
+                "text": "OH"
+              },
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1cccc(-c2ccccc2O)c1",
+            "assembly_result_ref": "e9f7fbd64e222a5a387e631f5e756d7997d2bc5d464bd65148d26bc6c30d77b0",
+            "assembly_diagnostics": []
+          }
+        ],
+        "smiles": "c1ccc(-c2ccccc2)cc1",
+        "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>",
+        "evidence": [
+          "ev2"
+        ],
+        "references": [
+          "11",
+          "12",
+          "13"
+        ],
+        "description": "羟基联苯甲醛中间体，对应标注化合物11–13及文字列出的母体"
+      },
+      "n3": {
+        "kind": "generic",
+        "groups": [
+          {
+            "evidence": [
+              "ev3"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+            },
+            "positions": {
+              "4": "4",
+              "4′": "4′"
+            },
+            "reference": "1",
+            "source_row": {
+              "member": "1",
+              "substitution": "4-CHO, 4′-OCH2F"
+            },
+            "variant_id": "n3-v1",
+            "substituents": {
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              },
+              "OCH2F": {
+                "kind": "text",
+                "text": "OCH2F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+            "assembly_result_ref": "01c53767c5e0c8de1236a8d9a9a4ff14c2ee35da4c44874dfa642e9e6bb331a4",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev3"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+            },
+            "positions": {
+              "4": "4",
+              "3′": "3′"
+            },
+            "reference": "2",
+            "source_row": {
+              "member": "2",
+              "substitution": "4-CHO, 3′-OCH2F"
+            },
+            "variant_id": "n3-v2",
+            "substituents": {
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              },
+              "OCH2F": {
+                "kind": "text",
+                "text": "OCH2F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+            "assembly_result_ref": "1cbef2edf665e993d6d5f690099a94c59e572f856119b26b27250c2930043378",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev3"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+            },
+            "positions": {
+              "4": "4",
+              "2′": "2′"
+            },
+            "reference": "3",
+            "source_row": {
+              "member": "3",
+              "substitution": "4-CHO, 2′-OCH2F"
+            },
+            "variant_id": "n3-v3",
+            "substituents": {
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              },
+              "OCH2F": {
+                "kind": "text",
+                "text": "OCH2F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+            "assembly_result_ref": "573433382dbfb77a6c9f2a1e6419d1a9cfdb75694c093c184ca78afe473d28b4",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev3"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+            },
+            "positions": {
+              "3": "3",
+              "2′": "2′"
+            },
+            "reference": "4",
+            "source_row": {
+              "member": "4",
+              "substitution": "3-CHO, 2′-OCH2F"
+            },
+            "variant_id": "n3-v4",
+            "substituents": {
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              },
+              "OCH2F": {
+                "kind": "text",
+                "text": "OCH2F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1cccc(-c2ccccc2OCF)c1",
+            "assembly_result_ref": "d57f28480738f01b647ab4b02025f009ee3275d38a22c2d4a8103e90ea9d1632",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev3"
+            ],
+            "scaffold": {
+              "smiles": "c1ccc(-c2ccccc2)cc1",
+              "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+            },
+            "positions": {
+              "3": "3",
+              "2′": "2′"
+            },
+            "reference": "8",
+            "source_row": {
+              "member": "8",
+              "substitution": "3-CHO, 2′-OCHF2"
+            },
+            "variant_id": "n3-v8",
+            "substituents": {
+              "CHO": {
+                "kind": "text",
+                "text": "CHO"
+              },
+              "OCHF2": {
+                "kind": "text",
+                "text": "OCHF2"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+            "assembly_result_ref": "7014aa6128b83dcbc4073d2ee1c51a615be1f872c819e4b05649f87972808be8",
+            "assembly_diagnostics": []
+          }
+        ],
+        "smiles": "c1ccc(-c2ccccc2)cc1",
+        "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>",
+        "evidence": [
+          "ev3"
+        ],
+        "references": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "8"
+        ],
+        "description": "烷氧基联苯甲醛产物，对应标注化合物1–4、8"
+      },
+      "n4": {
+        "kind": "concrete",
+        "smiles": "O=Cc1ccc(B(O)O)cc1",
+        "evidence": [
+          "ev4"
+        ],
+        "references": [],
+        "description": "图示硼酸起始物"
+      },
+      "n5": {
+        "kind": "concrete",
+        "smiles": "Brc1ccccc1",
+        "esmiles": "Brc1ccccc1<sep><r>0:OCHF2</r>",
+        "evidence": [
+          "ev5"
+        ],
+        "references": [],
+        "description": "图示单一溴代OCHF₂苯起始物"
+      },
+      "n6": {
+        "kind": "generic",
+        "groups": [
+          {
+            "evidence": [
+              "ev6"
+            ],
+            "scaffold": {
+              "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+              "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+            },
+            "positions": {
+              "4′": "4′"
+            },
+            "reference": "5",
+            "source_row": {
+              "member": "5",
+              "substitution": "4′-OCHF2"
+            },
+            "variant_id": "n6-v5",
+            "substituents": {
+              "OCHF2": {
+                "kind": "text",
+                "text": "OCHF2"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+            "assembly_result_ref": "298e03a559f512616c2897cdbb1ff3539d0287e0d2a2e9ad62be21e7d26eea7b",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev6"
+            ],
+            "scaffold": {
+              "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+              "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+            },
+            "positions": {
+              "3′": "3′"
+            },
+            "reference": "6",
+            "source_row": {
+              "member": "6",
+              "substitution": "3′-OCHF2"
+            },
+            "variant_id": "n6-v6",
+            "substituents": {
+              "OCHF2": {
+                "kind": "text",
+                "text": "OCHF2"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+            "assembly_result_ref": "298e03a559f512616c2897cdbb1ff3539d0287e0d2a2e9ad62be21e7d26eea7b",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev6"
+            ],
+            "scaffold": {
+              "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+              "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+            },
+            "positions": {
+              "2′": "2′"
+            },
+            "reference": "7",
+            "source_row": {
+              "member": "7",
+              "substitution": "2′-OCHF2"
+            },
+            "variant_id": "n6-v7",
+            "substituents": {
+              "OCHF2": {
+                "kind": "text",
+                "text": "OCHF2"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+            "assembly_result_ref": "298e03a559f512616c2897cdbb1ff3539d0287e0d2a2e9ad62be21e7d26eea7b",
+            "assembly_diagnostics": []
+          }
+        ],
+        "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+        "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>",
+        "evidence": [
+          "ev6"
+        ],
+        "references": [
+          "5",
+          "6",
+          "7"
+        ],
+        "description": "联苯甲醛产物，对应标注化合物5–7"
+      },
+      "n7": {
+        "kind": "concrete",
+        "smiles": "Sc1ccccc1Br",
+        "evidence": [
+          "ev7"
+        ],
+        "references": [],
+        "description": "2-溴苯硫酚起始物"
+      },
+      "n8": {
+        "kind": "generic",
+        "groups": [
+          {
+            "evidence": [
+              "ev8"
+            ],
+            "scaffold": {
+              "smiles": "*Sc1ccccc1Br",
+              "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>"
+            },
+            "positions": {},
+            "reference": "14",
+            "source_row": {
+              "member": "14",
+              "definition": "Y = H, Z = F"
+            },
+            "variant_id": "n8-v14",
+            "substituents": {
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "FCSc1ccccc1Br",
+            "assembly_result_ref": "b3146110f81d1f2fc94ba64435f43da6e8d09e457ea3052f2056c9f4af4fb8b4",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev8"
+            ],
+            "scaffold": {
+              "smiles": "*Sc1ccccc1Br",
+              "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>"
+            },
+            "positions": {},
+            "reference": "15",
+            "source_row": {
+              "member": "15",
+              "definition": "Y = Z = F"
+            },
+            "variant_id": "n8-v15",
+            "substituents": {
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "FC(F)Sc1ccccc1Br",
+            "assembly_result_ref": "b3146110f81d1f2fc94ba64435f43da6e8d09e457ea3052f2056c9f4af4fb8b4",
+            "assembly_diagnostics": []
+          }
+        ],
+        "smiles": "*Sc1ccccc1Br",
+        "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>",
+        "evidence": [
+          "ev8"
+        ],
+        "references": [
+          "14",
+          "15"
+        ],
+        "description": "烷基化中间体14、15"
+      },
+      "n9": {
+        "kind": "concrete",
+        "smiles": "O=Cc1ccc(B(O)O)cc1",
+        "evidence": [
+          "ev9"
+        ],
+        "references": [],
+        "description": "图示硼酸偶联底物；与另一处硼酸图示为重复底物"
+      },
+      "n10": {
+        "kind": "generic",
+        "groups": [
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "scaffold": {
+              "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+              "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>"
+            },
+            "positions": {},
+            "reference": "9",
+            "source_row": {
+              "member": "9",
+              "definition": "Y = H, Z = F"
+            },
+            "variant_id": "n10-v9",
+            "substituents": {
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+            "assembly_result_ref": "9ee01f2b6f652621494d96c5c7a1cb1c1c30e4aef40376156da92b70be3160c7",
+            "assembly_diagnostics": []
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "scaffold": {
+              "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+              "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>"
+            },
+            "positions": {},
+            "reference": "10",
+            "source_row": {
+              "member": "10",
+              "definition": "Y = Z = F"
+            },
+            "variant_id": "n10-v10",
+            "substituents": {
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "assembly_status": "resolved",
+            "complete_smiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+            "assembly_result_ref": "9ee01f2b6f652621494d96c5c7a1cb1c1c30e4aef40376156da92b70be3160c7",
+            "assembly_diagnostics": []
+          }
+        ],
+        "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+        "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>",
+        "evidence": [
+          "ev10"
+        ],
+        "references": [
+          "9",
+          "10"
+        ],
+        "description": "烷硫基联苯甲醛产物9、10"
+      }
+    },
+    "steps": {
+      "s0": {
+        "label": "a",
+        "evidence": [
+          "ev0",
+          "ev1",
+          "ev2"
+        ],
+        "products": [
+          "n2"
+        ],
+        "direction": "forward",
+        "reactants": [
+          "n0",
+          "n1"
+        ],
+        "conditions": [
+          {
+            "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+            "label": "a",
+            "evidence": [
+              "ev11"
+            ]
+          }
+        ],
+        "display_order": 1,
+        "relation_kind": "reaction",
+        "conditions_status": "reported"
+      },
+      "s1": {
+        "label": "b or c",
+        "evidence": [
+          "ev2",
+          "ev3"
+        ],
+        "products": [
+          "n3"
+        ],
+        "direction": "forward",
+        "reactants": [
+          "n2"
+        ],
+        "conditions": [
+          {
+            "text": "(b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; or (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81% (图注明 b or c，为替代选项)。",
+            "label": "b or c",
+            "evidence": [
+              "ev11"
+            ]
+          }
+        ],
+        "display_order": 2,
+        "relation_kind": "reaction",
+        "conditions_status": "reported"
+      },
+      "s2": {
+        "label": "a",
+        "evidence": [
+          "ev4",
+          "ev5",
+          "ev6"
+        ],
+        "products": [
+          "n6"
+        ],
+        "direction": "forward",
+        "reactants": [
+          "n4",
+          "n5"
+        ],
+        "conditions": [
+          {
+            "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+            "label": "a",
+            "evidence": [
+              "ev11"
+            ]
+          }
+        ],
+        "display_order": 3,
+        "relation_kind": "reaction",
+        "conditions_status": "reported"
+      },
+      "s3": {
+        "label": "b or c",
+        "evidence": [
+          "ev7",
+          "ev8"
+        ],
+        "products": [
+          "n8"
+        ],
+        "direction": "forward",
+        "reactants": [
+          "n7"
+        ],
+        "conditions": [
+          {
+            "text": "(b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; or (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81% (图注明 b or c，为替代选项)。",
+            "label": "b or c",
+            "evidence": [
+              "ev11"
+            ]
+          }
+        ],
+        "display_order": 4,
+        "relation_kind": "reaction",
+        "conditions_status": "reported"
+      },
+      "s4": {
+        "label": "a",
+        "evidence": [
+          "ev8",
+          "ev9",
+          "ev10"
+        ],
+        "products": [
+          "n10"
+        ],
+        "direction": "forward",
+        "reactants": [
+          "n8",
+          "n9"
+        ],
+        "conditions": [
+          {
+            "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+            "label": "a",
+            "evidence": [
+              "ev11"
+            ]
+          }
+        ],
+        "display_order": 5,
+        "relation_kind": "reaction",
+        "conditions_status": "reported"
+      }
+    },
+    "evidence": {
+      "ev0": {
+        "bbox": [
+          282.88397216796875,
+          72.9832763671875,
+          374.047119140625,
+          192.7527313232422
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev1": {
+        "bbox": [
+          448.3896179199219,
+          87.06050872802734,
+          548.0061645507812,
+          186.5540313720703
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev2": {
+        "bbox": [
+          696.7269287109375,
+          48.33797073364258,
+          796.618896484375,
+          219.45401000976562
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev3": {
+        "bbox": [
+          983.9572143554688,
+          46.54205322265625,
+          1122.3909912109375,
+          218.22239685058594
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev4": {
+        "bbox": [
+          281.8308410644531,
+          403.24334716796875,
+          372.2555847167969,
+          544.056884765625
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev5": {
+        "bbox": [
+          424.4626159667969,
+          415.7988586425781,
+          560.6744995117188,
+          514.9046630859375
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev6": {
+        "bbox": [
+          704.1915893554688,
+          360.75738525390625,
+          837.4638061523438,
+          549.349365234375
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev7": {
+        "bbox": [
+          282.6336975097656,
+          735.8907470703125,
+          382.7093811035156,
+          835.50341796875
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev8": {
+        "bbox": [
+          500.1180114746094,
+          736.0814819335938,
+          644.0947265625,
+          835.2853393554688
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev9": {
+        "bbox": [
+          661.2775268554688,
+          640.7855224609375,
+          748.1924438476562,
+          781.3455810546875
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev10": {
+        "bbox": [
+          769.5133056640625,
+          675.24462890625,
+          914.6336669921875,
+          862.07373046875
+        ],
+        "kind": "image_region",
+        "text": null,
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      },
+      "ev11": {
+        "bbox": [
+          0,
+          930,
+          1400,
+          1005
+        ],
+        "kind": "image_region",
+        "text": "a Reagents and conditions: (a) Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%; (b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%.",
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2"
+      }
+    },
+    "unresolved": [
+      {
+        "code": "generic_member_mapping",
+        "detail": "目标图中的成员编号及取代信息已逐项录入各generic节点groups；当前成员映射缺口已由图中清单补齐。",
+        "status": "resolved",
+        "category": "mapping_missing",
+        "evidence": [
+          "ev2",
+          "ev3",
+          "ev6",
+          "ev8",
+          "ev10"
+        ]
+      }
+    ],
+    "catalog_roles": {
+      "0": {
+        "role": "route_node",
+        "node_id": "n10"
+      },
+      "1": {
+        "role": "route_node",
+        "node_id": "n6"
+      },
+      "2": {
+        "role": "route_node",
+        "node_id": "n2"
+      },
+      "3": {
+        "role": "route_node",
+        "node_id": "n3"
+      },
+      "4": {
+        "role": "route_node",
+        "node_id": "n1"
+      },
+      "5": {
+        "role": "route_node",
+        "node_id": "n8"
+      },
+      "6": {
+        "role": "route_node",
+        "node_id": "n5"
+      },
+      "7": {
+        "role": "route_node",
+        "node_id": "n7"
+      },
+      "8": {
+        "role": "route_node",
+        "node_id": "n4"
+      },
+      "9": {
+        "role": "route_node",
+        "node_id": "n0"
+      },
+      "10": {
+        "role": "route_node",
+        "node_id": "n9"
+      }
+    }
+  },
+  "status": "completed",
+  "file_id": "jfile_01M9QM7ZFAWZ36HA4EKN2QZYE5",
+  "reports": [
+    {
+      "kind": "structure_review",
+      "round": 1,
+      "usage": {
+        "image_count": 2,
+        "input_tokens": 13538,
+        "cached_tokens": 0,
+        "output_tokens": 677,
+        "cached_tokens_reported": true
+      },
+      "result": {
+        "issues": [],
+        "verdict": "pass",
+        "coverage": [
+          "核对目标图Scheme 1的五条箭头及起始物、产物节点：n0+n1→n2、n2→n3、n4+n5→n6、n7→n8、n8+n9→n10。",
+          "核对a与b or c脚注条件及对应箭头标签；替代选项按原文保留。",
+          "逐项核对n2的11–13、n3的1–4和8、n6的5–7、n8的14–15、n10的9–10成员编号与取代信息。",
+          "核对目标图节点与分子目录索引的对应及未编号起始物节点。"
+        ],
+        "retractions": []
+      },
+      "file_sha256": "2639336368ff74e058c4d8ebbe46f426b337a794f5686b1161c2b06c669defc3",
+      "file_version": 2,
+      "route_digest": "752a3a81c087259f511f10a37dc66ae3dde7641fe43141d03551e8b6f30665e4",
+      "evidence_bindings": {
+        "ev0": "463edfc2c6efd5de787e729d94936cc0e45d0f0a2145ce743933f03924d9900d",
+        "ev1": "3aec4066c439f0ff4b574d5cdeb3748a024aebb6cb021342eddc62ef0babf8b4",
+        "ev2": "1bd217a6906a2be6c0b23fe750579fb3d12686b293dd091b1fc5cae50682132c",
+        "ev3": "28cff85bc709e4ec028d669a04e81504e09530ace2cca26247bfe827d49c5672",
+        "ev4": "c368476013f80935c51397e049752eaf10f0635e6e0c9c1732e8e36d15614362",
+        "ev5": "cada166fe57334e191497f176dbda3c5313f8599015493e4c7031ee8d8c4e019",
+        "ev6": "871819f3c9f19dbf8c84a09071edf5ac1c5345d4f6058588c1f378d0199d3ae2",
+        "ev7": "127a02c41433cbbf5cd276fca6ffd3c91bdee1bb69a0cd056a8a3c4ad9f57cc8",
+        "ev8": "6cbb57eec1eb62565eae55b6ed77e15359e07aa4e64f4db19df5fe2e33e1a477",
+        "ev9": "655720628aa0fa447e4bd998d084b106b4e369572653e9563facba562c55033a",
+        "ev10": "f2fc5a247c2b166715411a7bf208ac2c81e537069fb5f6a5489cffd768bc7a2e",
+        "ev11": "545f90e5638b5779a38227355d529eadc7e071190823c01c05652856174f30a9"
+      }
+    },
+    {
+      "kind": "format_check",
+      "round": 1,
+      "errors": [],
+      "file_version": 26,
+      "content_reviewed": false
+    },
+    {
+      "kind": "format_check",
+      "round": 2,
+      "errors": [],
+      "file_version": 26,
+      "content_reviewed": false
+    }
+  ],
+  "feedback": {
+    "kind": "format_check",
+    "round": 2,
+    "errors": [],
+    "file_version": 26,
+    "content_reviewed": false
+  },
+  "file_sha256": "2481b84bea2a714c7d3d3a25695f36db8ac09a6843add80cc38aee8cb38ca5f5",
+  "file_version": 26,
+  "format_checks": 2,
+  "representation": "inline_smiles",
+  "schema_version": "2.0",
+  "structure_reviews": 1,
+  "format_check_limit": 3,
+  "approved_route_digest": "752a3a81c087259f511f10a37dc66ae3dde7641fe43141d03551e8b6f30665e4",
+  "chemical_content_reviewed": false
+}

@@ -1,3 +1,243 @@
+## [Unreleased] - 2026-12-14 · VLM 最后兜底与三字段拼接备注
+
+### 新增
+
+- single_route_extract 0.3.1增加begin_assembly_fallback / infer_assembly动作。控制器核对全图常规处理、真实同源失败、调用计划错误和失败后的实际补证，最后才授权残留分子的知识推理；不以手写诊断跳过其他成员的常规尝试。
+- 采用方案必须由真实拼接工具产出唯一具体且通过图验证的候选。兜底阶段读取报告只供查看，不能自动导入来绕过备注；已解决授权目标必须有匹配采用记录。结果与assembly_note（issue/reason/evidence_refs）原子写入hydration，恢复重放不重复执行成功worker；批准route和原始识别结构只读。
+- 独立Schema2.1回填与导出适配保留2.0契约。推理结果始终needs_review；读取API及前端支持只读查看、节点/成员备注和无直接证据提示，show_route_graph仍拒绝冒充最终完成。
+
+### 变更
+
+- 新包auto_activate=false，通过注册回放后为staged。只读确认共享服务仍active 0.2.7，新候选0.3.1 staged且三项回放通过；未重启共享服务或激活新版本，旧冻结包与历史结果不变。宿主加载新依赖后显式激活，非通用跨run迁移。
+
+### 文档
+
+- 同步流程/字段/可视化设计、指南、README、AGENTS及前后端代码地图。[实施、启用方式与边界](docs/validation/route-vlm-fallback-2026-12-14.md)。字段保持最小三项，未新增独立化学审查或人工确认接口。
+
+### 验证
+
+- 最终全量552 passed、4 skipped（TEST_DATABASE_URL未设置）；Ruff格式/静态及严格mypy通过。前端build、test:layout、test:route和隔离浏览器检查通过。
+- 确定性模型响应+真实本地worker验证正常失败、兜底成功、原子备注保存与中断幂等恢复，并拒绝绕过授权、伪造证据/成功和畸形参数。本次没有真实VLM/论文重跑，不宣称化学推理准确率。
+
+## [Unreleased] - 2026-12-13 · 流程图 Skill 全流程汇总与 VLM 最后兜底设计
+
+### 文档
+
+- 汇总前阶段已经实现的单路线/多路线提取、全文补证、JSON Patch、独立审查、按 index 回填、确定性拼接、版本化产物与前端展示，并关联现有验收记录。
+- 确认新增设计：先完成现有 Skill 可确定的回填/拼接及参数修正、常规补证，最后才对残留无法确定的分子使用 VLM 知识推理；方案仍需真实工具执行验证。
+- 确认最小可选备注 `assembly_note: {issue, reason, evidence_refs}`；计划在 hydration 对应节点/成员保存，最终导出到该分子下，不直接改写批准的 route。同步后端/前端代码地图中的现状、待实现入口和复核边界。
+- 新增[全流程与兜底设计](docs/design/route-extraction-workflow-and-vlm-fallback.md)。当时仅更新文档；该扩展现已在上方0.3.1条目实现，旧冻结包和历史产物未修改。当时的542 passed/4 skipped为前阶段验收，不是该次文档变更的新结论。
+
+### 验证
+
+- 检查本次新增的 20 个本地文档链接；备注示例 JSON 可解析且仅含已确认三字段；核对当前 Hydrated 尚无 assembly_note，Skill 版本仍为 0.2.7 / 2.0.1。文档变更未重跑代码测试或真实模型。
+
+## [Unreleased] - 2026-12-13 · 第三页区域1真实回填完成
+
+### 修复
+
+- single_route_extract 0.2.7统一结构审查及最终完成的成员要求：已批准not_required的未枚举通式可保留原文变量域，编号系列仍要求完整展开，避免所有已要求成员成功后仍错误标记partial。
+- 相同动作、参数和错误连续三次时明确停止为needs_review并保存工作，不再反复消耗整批动作额度；缺request的拼接调用提示显式request={}或request.adaptation。
+- molecule_assemble 2.0.1支持通用单端口卤代甲基缩合式、Unicode下标及既有O/S前缀组合，按H及卤素数验证价态，未知/非法写法明确拒绝。非特定图表逻辑，历史冻结版本不覆盖。
+
+### 验证
+
+- 真实Agent/Skill回填第三页区域1：11节点、5步骤、15/15编号成员拼接成功，最终V26及Artifact completed；1轮结构审查、2轮格式检查。原V17和论文/识别/Figure2数据不变，未声称第二阶段独立化学审查通过。
+- 后端542 passed、4 skipped（未配置PostgreSQL集成环境）；Ruff格式/静态、严格mypy和前端test:route通过。实际5174弹窗及独立链接显示最终图、成员8结构正常。
+
+### 文档
+
+- [完整运行、修复与最终结果](docs/validation/scheme1-backfill-completed-2026-12-13.md)，同步指南及已知边界。同owner人工续跑/显式兼容版本迁移不代表通用跨run接管已实现。
+
+## [Unreleased] - 2026-12-13 · 单图多路线流程与工作结构预览
+
+### 变更
+
+- single_route_extract 0.2.5统一单路线/多路线中间流程：覆盖全图独立路线、分支和共享中间体，结构审查通过后逐节点、逐成员回填；回填前坚持真实index占位，之后按冻结目录读取已保存的SMILES。
+- 回填输入超过既有上限时按当前节点投影，保留全图连接和工作队列，通过read_json/read_route_material按需取权威片段；只影响模型输入，不修改原始JSON、审查摘要或历史产物，仍超限明确失败。
+
+### 修复
+
+- 图表详情可读取最新绑定工作头的index结构预览及阶段/批准/中断状态，不再因尚无最终Artifact而隐藏已保存流程。校验用户/会话/任务、冻结来源及版本；不以旧成功结果掩盖最新工作。
+- 前端复用通用节点图渲染预览、展开成员与条件，明确标注非最终交付；终止状态停止轮询。show_route_graph及独立产物链接仍只接受严格校验的最终Artifact，无Figure编号分支。
+
+### 文档
+
+- 同步Skill/解析提示、设计、指南、代码地图、README及AGENTS边界；新增[实际前端与工作结构验收](docs/validation/route-workflow-preview-2026-12-13.md)。0.2.5冻结快照与磁盘hash一致，历史版本不覆盖。
+
+### 验证
+
+- Ruff格式/静态、严格mypy通过；全量pytest 533 passed、4 skipped（未设置TEST_DATABASE_URL），冻结后确定性回放与预览边界5项再次通过。前端构建、test:layout、test:route通过。
+- 实际5174前端第三页区域1显示V17的11节点/5步骤及成员/index详情，拖拽不改JSON；Figure2原有最终图和独立链接回归通过。原始文档/分子/Figure2数据hash不变。本次无真实模型调用，不宣称多路线化学回填端到端通过。
+
+## [Unreleased] - 2026-12-13 · Skill调用契约、审查一致性与GPT请求亲和
+
+### 修复
+
+- 通用SkillTool保留必填参数/Artifact供值的Schema选择并前置校验，错误有界且保持Schema失败语义。流程准备返回skill_call模板；0.2.4在任何业务读取/模型调用前拒绝target_ref与inputs.file_id错绑，不生成错位Artifact。
+- 新版ConsistentReview用精确expected_value/expected_exists、历轮要求账本及带新原始证据的显式撤回，拒绝无变化意见、无依据反向要求与pass静默放弃旧要求；无效回执不扣正式三轮额度，仍受调用/动作/时间预算约束。旧Review及历史包兼容保留。
+- 亲和开关不进入业务缓存身份，避免默认新字段使既有分类任务误判失效；未重写旧分类或hash。
+
+### 新增
+
+- GPT限定会话亲和：实际选中openai族gpt-*且request_affinity=auto时，发送稳定session-id/thread-id及prompt_cache_key；支持none关闭，其他模型及回退候选不自动发送。身份按用户/会话/线程隔离，不修改共享客户端全局头。
+- Usage增加真实cached_tokens及reported标志，Responses记录实际SDK发送的身份字段；Agent trace、Skill metrics/检查点保存每次模型耗时、身份与缓存观测。不新增整次模型调用硬截止时间。
+
+### 文档
+
+- 新增[机制设计](docs/design/model-request-affinity.md)、[实际复测记录](docs/validation/scheme1-route-contract-affinity-retest-2026-12-13.md)与真实V17；同步指南、设计、代码地图、README和已知边界。0.2.4完整冻结hash已比对，0.2.3提前冻结的开发快照不覆盖。
+
+### 验证
+
+- 全量pytest 527 passed、4 skipped（未设置TEST_DATABASE_URL）；Ruff格式/静态及严格mypy通过，无数据库Schema迁移。
+- 真实GPT重复小请求：第二次2048/2115输入token命中，9.30秒→2.52秒。0.2.4真实复测目标绑定正确、1轮结构审查通过，进入回填；随后因85000字符输入门槛中断，保留V17，无最终Artifact，未冒充端到端成功。原始文档/分子/Figure2数据hash未变。0.2.5增加回填上下文按需投影及前端工作进度；历史失败口头回执不改写。
+
+## [Unreleased] - 2026-12-13 · 多路线流程图入口与真实运行测试
+
+### 修复
+
+- 真实测试第三页区域1时，Agent在prepare_route_extraction收到CLASSIFICATION_NOT_ELIGIBLE，未进入Skill。修复准备工具与Skill仅接受单路线的限制，均接受已核实的Synthetic_Scheme_Single/Synthetic_Scheme_Multi，不改写原分类。
+
+### 变更
+
+- single_route_extract冻结发布0.2.2，解析/独立审查须覆盖目标图全部独立路线、分支与共享节点；不强制连通、不将b or c等条件当成同时发生。保留既有Skill/Artifact名称、Schema、索引占位和宿主回填协议，历史冻结版本不变。
+
+### 验证
+
+- 流程提取专项46 passed，完整pytest 501 passed、4 skipped（未设置TEST_DATABASE_URL）；多路线准备、不支持分类拒绝、不连通子图和确定性回放通过。Ruff格式/静态及严格mypy通过。真实Scheme1运行见[验收记录](docs/validation/scheme1-multi-route-2026-12-13.md)：11节点/5步骤/17成员，三轮审查冲突后保留V7为needs_review，未回填；Agent误用图表target_ref导致已保存产物不可关联，未隐藏为成功。原文/分子/Figure2数据hash未变。
+
+## [Unreleased] - 2026-12-13 · 探索 Agent 复用图表最终解析
+
+### 新增
+
+- explorer新增只读lookup_route_result和inspect_route_result：按选图位置发现最新单路线最终产物，按artifact_id和JSON Pointer有界读取节点、步骤、条件、展开成员及保存结构，缺口再查全文/看图。不自动注入完整JSON，不启动提取或生成SMILES。
+- route finding保留产物ID、JSON Pointer与payload hash；主Agent交接指导、前端探索步骤中文名称与回看类型同步更新。读取复用已有用户/文档/会话限制、来源版本/hash及格式校验，未完成、过期、越权明确失败。探索缓存按用户/会话隔离；尚未实现独立子task的显式协作会话交接明确拒绝，普通文档对话不受影响。
+
+### 文档
+
+- 同步探索Agent设计、解析指南、README、前后端代码地图与已知边界。无数据库Schema变更；其他图表的通用结构提取仍未实现。
+
+### 验证
+
+- 完整pytest 498 passed、4 skipped（未设置TEST_DATABASE_URL）；Ruff格式/静态、严格mypy及前端build/test:layout/test:route通过。最终专项30 passed，包含来源约束与协作会话边界，见[验收记录](docs/validation/explorer-route-reading-2026-12-13.md)。
+- 真实ToolRegistry只读访问Figure 2，成功读取已保存成员结构；空闲确认后重载8000后台，5174代理与现有可视化正常，原Artifact/文档/分子/工作头hash未变，无模型调用。
+
+
+## [Unreleased] - 2026-12-13 · Agent可视化工具与实际前端入口修复
+
+### 新增
+
+- show_route_graph只接收artifact_id，经ToolRegistry校验权限并返回固定产物链接、renderer、版本/hash及摘要；普通助手、文档助手和route_extractor由宿主装配该能力，Skill产物保存后再请求展示，不在Runtime默认能力中增加业务分支。
+- 新增 `GET /route-graphs/{artifact_id}` 与前端 `/graphs/routes/:artifactId` 独立页，复用最终JSON渲染器。精确产物不跳到最近结果，历史产物核对保存版本并标注；未完成、过期、越权和不支持格式明确失败，不以其他图兜底。
+
+### 修复
+
+- 用户实际8000后台仍运行旧路由，导致5174点击Figure 2请求404。确认无活动会话/分类任务后保留环境优雅重载；现有5174已实测点击Figure 2显示图、工具URL独立打开、悬浮成员详情及返回会话。原解析/分子/Artifact/工作头数据hash不变，无重新解析或模型调用。
+
+### 文档
+
+- 新增[Agent可视化能力设计](docs/design/route-visualization.md)及[实际入口验收](docs/validation/show-route-graph-2026-12-13.md)，同步解析设计、指南、前后端代码地图、Skill目录、README和已知边界；字段映射按Schema版本处理，不针对Figure 2特殊适配。
+
+### 验证
+
+- 23项API/工具/假模型Agent专项通过；完整pytest 491 passed、4 skipped（未设置TEST_DATABASE_URL）。Ruff格式/静态及严格mypy、前端build/test:layout/test:route通过。无数据库Schema变更。
+- 真实ToolRegistry读取持久化产物返回链接；实际5174 Chromium确认5节点/4步骤、25成员、图表和独立页共用入口、数据未变。另以不同ID的独立3节点可逆分支验证通用渲染，缺失产物明确报错，无运行异常。
+
+## [Unreleased] - 2026-12-13 · 最终解析JSON驱动的流程节点图
+
+### 新增
+
+- 图表详情增加只读流程节点图：自由拖拽、本地布局保存/重置、空白平移、缩放、展开及键盘移动；悬浮/聚焦查看分子SMILES/eSMILES，选择通式成员查看取代基、位置、完整结构和诊断，支持下载最终JSON。
+- 新增只读 `GET /documents/{id}/route-result?block_ref=...`，核对用户/文档/会话文件、工作版本/hash及原图/layout/解析代次，仅展示已完成的Schema 2.0 inline_smiles产物；待复核、仅结构完成、过期、缺失及损坏明确反馈，不回退旧成功结果，不启动模型或解析。
+- 节点、端点、方向及条件只来自最终route；步骤连接点保留多反应物/产物语义，支持可逆/未知方向及循环/孤立节点。拖拽不修改工作JSON、Artifact或源分子数据，切图/关闭取消请求并丢弃迟到响应。
+
+### 文档
+
+- 同步README、解析指南、前后端代码地图与设计现状；新增[节点图验收记录](docs/validation/route-visualization-2026-12-13.md)。解析启动按钮、统一进度和事实编辑不在本次范围。
+
+### 验证
+
+- 前端build、test:layout及新增test:route通过；Ruff format/check和严格mypy通过。完整pytest：481 passed、4 skipped（未设置TEST_DATABASE_URL的既有PostgreSQL模块），含新增13项只读API用例。无数据库Schema变更。
+- 独立Chromium通过临时后端/前端只读实测Figure 2：5分子/4步骤、10+15成员、悬浮详情/成员结构、拖拽与本地保存、Esc及切图正确；前后GET的最终JSON完全相同。响应桩覆盖条件/可逆箭头、待复核、错图和迟到请求，无未处理运行异常。未新增模型调用或重启共享服务；临时验收实例结束后关闭。
+
+## [Unreleased] - 2026-12-13 · 明确分子索引占位与回填来源
+
+### 变更
+
+- single_route_extract升级0.2.1，将分子索引阶段规则写入route_extractor系统提示、Skill说明及解析/审查/拼接提示：回填前节点、通式骨架及图像型取代基/候选仅保存带目录来源的index，结构通过后由宿主确定性读取已存smi/esmi；模型不生成或手抄已有结构，完整成员及规范化结构采用可核对的真实工具结果。
+- 同步解析指南、Schema设计、Skill目录、README及代码地图，明确文字基团保留原文、未知值留缺口、内部批准route保持索引，以及新指导需重新加载版本后生效；未修改既有Figure 2结果或后台数据。
+
+### 验证
+
+- Ruff format/check、严格mypy通过；完整pytest：468 passed、4 skipped（未设置TEST_DATABASE_URL的PostgreSQL集成测试）。新版本注册回放另行1 passed，沙箱内无进展尝试已中止，使用完整测试同一环境通过。文档本地链接、围栏及git diff --check通过；未新增模型调用、迁移或后台重载。
+
+## [Unreleased] - 2026-12-12 · 节点内SMILES与完整成员交付
+
+### 变更
+
+- single_route_extract升级0.2.0，Artifact Schema升级2.0：直接返回route；第一阶段保留索引，第二阶段在对应节点、骨架和分子型取代基/变量域中回填smiles，通式展开成员增加complete_smiles、拼接状态、诊断和真实报告引用。未知/失败成员保留null，通式esmiles注释保留。
+- 内部索引route/hydration继续用于JSON Patch、批准摘要和恢复；交付转换不改工作JSON、不重置或消耗审查次数。实际报告来源/候选不匹配的成员不能在交付中标成成功。
+
+### 验证
+
+- 实际SkillRuntime完成Figure 2新版Artifact生成：25/25成员完整SMILES与真实报告及原图核实控制匹配；工作文件仍为15版、结构审查1次、格式检查3次，模型调用0次。此次复用已有真实拼接结果，未再次拼接或审查。详见[节点内输出验收](docs/validation/route-inline-smiles-2026-12-12.md)。
+- 全量pytest 466 passed、4 skipped（未设置TEST_DATABASE_URL的PostgreSQL集成测试）；节点内输出专项13 passed；Ruff format/check、框架及Skill严格mypy通过。
+
+## [Unreleased] - 2026-12-12 · 二阶段真实拼接与自动回填
+
+### 新增
+
+- single_route_extract 0.1.10接入二阶段拼接指导、逐成员待处理记录和真实worker报告的确定性JSON Patch回填，续跑可恢复已有成功结果，旧失败报告不降级成功成员。
+- 新增prepare_molecule_graph业务工具：稳定原子映射、环/邻接/环锚点图事实及派生图；结构准备和拼接均可按会话文件/节点读取冻结原始结构，文字成员可从批准groups自动生成，保留作用域与来源校验。
+
+### 修复
+
+- 模型上下文明示真实file_id/版本/预算；折叠已成功结果、重复报告与过时派生图，保留按Pointer读取的权威数据，避免手抄字符串、重复报告循环和本次暴露的上下文超限。
+- 阻止遗漏/pending或可修正的未消费变量错误提前结束格式检查；成功成员必须与当前任务真实报告及候选一致。正式格式检查仍不进行化学内容审查，两个阶段次数独立累计。
+- 按论文Scheme 4独立纠正旧46号验收控制的错环位置；旧记录不覆盖，当前回归采用v3输入与来源纠正说明，生产代码无图号/成员特判。
+
+### 验证
+
+- Figure 2同一任务完成25成员真实拼接并回填至JSON第15版，原图核实控制25/25匹配；原始识别与已批准route未变。结构审查累计1次、格式检查3次，历史消耗未重置。详见[二阶段验收](docs/validation/route-hydration-2026-12-12.md)。
+- 全量pytest 455 passed、4 skipped；本功能PostgreSQL独立测试1 passed；Ruff format/check、框架及Skill严格mypy通过。
+
+## [Unreleased] - 2026-12-12 · 证据绑定审查闭环
+
+### 变更
+
+- single_route_extract升级0.1.4：审查问题绑定当前JSON Pointer、实际值、具体修正要求和已读证据；错误指针/观察值/引用等无效回执单独记录，不扣正式次数。
+- 新增address_review_issues动作，逐项记录修正、异议或受阻及其证据；修正需改变被指出的字段，异议需保存新的原始来源/区域证据。送审前核对全量答复，拒绝同一route内容重复送审、仅改无关字段或恢复旧值，拦截不调用审查模型。
+- 实际重跑发现节点references混入证据ID，新增指代/证据命名空间门槛与逐节点原图审查规则，保留失败后验记录。
+- 明确substituents/positions/source_row分别保存基团、骨架位点与逐字原文，送审门槛检查位置混入基团及重复位点；保留基团名称内部编号，不自动改写撇号或猜测位点。Runtime核心和第二阶段独立格式计数不变。
+
+### 验证
+
+- 相关单元测试31 passed；全量pytest 435 passed、4 skipped；本功能PostgreSQL独立测试1 passed。Ruff format/check、框架mypy及Skill入口严格mypy通过。
+
+- Figure 2独立重跑：5节点4关系、25成员字段与基准逐项一致，第一阶段1次正式审查通过；保留unspecified关系与近似证据框限制。上一尝试的后验失败未覆盖。详见[闭环验收](docs/validation/route-review-loop-2026-12-12.md)。
+
+### 文档
+
+- 更新解析指南、Schema/审查设计、代码地图及入口说明，区分确定性契约验证与模型事实判断。
+
+## [Unreleased] - 2026-12-12 · 单路线解析 Agent 与 Skill 首版
+
+### 新增
+
+- 接入route_extractor Agent、single_route_extract 0.1.2 Skill与route_extract/route_review模型任务；以Figure 2的节点内groups、substituents、positions、source_row和evidence实现严格核心Schema及确定性回放。
+- 自主读图、全文补证、探索交接及局部JSON Patch后显式申请结构审查；结构审查最多三次有效结论。回填阶段确定性读取目录结构并保护原始值只读，支持真实拼接worker交互、严格参数披露与新计划来源hash计算及独立格式检查（上限需显式传入，不审查字段具体内容）。发现流程事实错误可退回第一阶段，原计数不清零。
+- 新增来源冻结准备、任务内分子材料快照/标注与按需识别、真实拼接报告分页工具；保持原文档目录不变，远端能力缺失及部分失败显式表达。拼接调用确定性worker，不递归调用SkillRuntime。
+- 新增route_extractions控制状态及0008迁移，CAS/用户会话writer隔离、批准digest、独立计数、工具证据与Patch幂等恢复；控制状态工具不向解析模型开放。输入与材料预算显式失败，partial/needs_review不冒充完整成功。
+
+### 验证
+
+- Ruff格式/静态、框架mypy及Skill入口mypy通过；全量pytest 424 passed、4 skipped，本功能PostgreSQL独立测试1 passed，SQLite迁移升级/降级/再升级通过。
+- 独立图真实两阶段完成（6节点5步骤，3次结构审查+1次格式检查）；Figure 2逐成员提取10+15项但三次后仍needs_review，未强制回填；新工具实际拼接25成员并匹配既有独立预期。真实HTTP Agent对话返回200/answered。详见[验收记录](docs/validation/route-extraction-2026-12-12.md)。
+
+### 文档
+
+- 新增[使用指南](docs/route-extraction-guide.md)，同步README、代码地图、Skill目录、设计现状与AGENTS已知边界。自动详细解析、上传进度/前端按钮及通用并发调度不在本次实现中。
+
 ## [Unreleased] - 2026-12-12 · 流程图设计统一
 
 ### 文档
@@ -1083,7 +1323,7 @@
 - Alembic 从空 SQLite 数据库升级至 head；五张协作表及 JSON 对象复合唯一约束实库确认。
 - 7 个新增 OpenAPI 路径正常生成。
 
-## [0.3.0] - 2026-10-01 · Skill 运行时与渐进式披露
+## [0.3.1] - 2026-10-01 · Skill 运行时与渐进式披露
 
 - 保留严格的 Skill 包加载、Manifest/Schema 校验、版本注册、快照、执行、文件监听与运行时协议。
 - 保留能力索引、触发路由、分层披露、Prompt 预算组装、元工具和动态 Toolset。

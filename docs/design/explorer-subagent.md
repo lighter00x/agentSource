@@ -3,6 +3,21 @@
 > 状态：**已实现（2026-12-03）**，实施细案与核验修正见 `explorer-subagent-implementation.md`；前端消费（`explore.*` SSE / children 折叠卡）仍为规划（`web/docs/EXPLORER-PLAN.md`）。P1（Skill 共源、提示词打磨）/ P2（完整 Supervisor 编排）项见 §11，保持未实现标注。
 > 配套阅读：`AGENTS.md`（开发约束，§8 多智能体编排目标与边界）、`docs/design/molecular-pipeline-backend.md`（分子流水线，本设计 `context_note` 的来源）、`web/docs/EXPLORER-PLAN.md`（**前端设计**，本文档 §8 的 SSE 契约与 §9 的回看端点是它的实现依据）。
 
+## 已实现增量：读取图表最终解析（2026-12-13）
+
+选图的 `context_note` 继续提供位置、图像和已保存分子参考，不自动注入完整流程 JSON。主 Agent 需要步骤、条件或展开成员关系时，通过 `explore_document` 交接问题与锚点；explorer 可使用以下只读能力：
+
+1. 根据选图位置，或先经 `inspect_layout_block` / `list_figures` 定位，调用 `lookup_route_result(block_ref)`。返回当前图最新产物状态、ID、hash和数量目录，不提供流程事实。
+2. `ready` 后调用 `inspect_route_result(artifact_id, pointer, offset, limit)` 读取具体 JSON。默认 `/route`；可继续读取 `/route/nodes`、`/route/steps`、具体节点及 groups 成员。`value_omitted` 只有目录，需继续下钻；`has_more` 使用 `next_offset` 翻页。复用 JSON 工作文件已有的有界片段协议。
+3. 读取节点、条件、成员及已回填 SMILES 后回答；不足时使用原有正文检索、区域读取、页面渲染和看图工具补证。节点ID与检测index独立，不自行生成SMILES，不重新执行提取Skill，不修改原产物。
+4. JSON依据以 `kind=route` 回填，`ref` 为真实artifact_id，同时保存 `source_object_id`、`source_pointer`、`source_payload_sha256`；主 Agent 收到的 findings 和运行回看均保留这些字段。机器解析/格式通过不代表独立化学审查，按实际 `chemical_content_reviewed` 状态说明。
+
+读取复用最终产物服务：核对用户、绑定文档、显式会话限制、layout/原图/解析代次、已保存工作版本/hash和Schema 2.0 inline_smiles。显式ID固定版本；历史结果标记historical，来源过期明确失败；缺失/待复核不回退旧成功。当前仅支持已有单路线最终解析；其他图表仍用分类、分子参考与原文工具，不声称通用图表提取已实现。
+
+权限边界：读取工具直接接收的显式session_id会参与过滤；探索缓存按run/user/session/文档/完整任务隔离。当前explore_document未实现协作会话内的独立子task分配，因此父ToolContext带显式session_id时返回SESSION_EXPLORATION_UNSUPPORTED；不能丢弃session限制，也不能借用父task提交findings。前端普通文档对话使用conversation线程，不传此协作session_id，现有入口正常。该边界不等于Supervisor编排已实现。
+
+实现位于 `documents/route_extraction/reading.py`，bootstrap注册；explorer定义必选开放；doc_qa通过宿主提示交接，无Runtime业务分支、数据库迁移或新增自动解析任务。`show_route_graph` 只负责展示链接，不能代替权威JSON读取。
+
 ## 1. 背景与目标
 
 分子流水线（已实现）为选中图表注入 `context_note`（SMILES 摘要），但存在**信息不全**的可能：识别遗漏、caption 未覆盖、化合物性质/合成路线在论文正文其他位置。用户提问时主 agent 上下文不足，需要到**论文原文自主检索补充**。

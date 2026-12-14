@@ -25,6 +25,7 @@ from drugpaper.api import (
     documents,
     figure_classifications,
     json_files,
+    route_results,
     skills,
     workspaces,
 )
@@ -108,6 +109,7 @@ def create_app(services: Services | None = None) -> FastAPI:
         skills.router,
         agent_sessions.router,
         json_files.router,
+        route_results.router,
         figure_classifications.router,
         workspaces.router,
         conversations.router,

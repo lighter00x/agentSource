@@ -355,3 +355,22 @@ async def test_creator_bootstrap_discovers_package(tmp_path: Path) -> None:
         assert (await bundle.registry.resolve("skill_creator")).manifest.kind == "python"
     finally:
         await services.aclose()
+
+
+async def test_skill_envelope_exposes_required_inputs_or_artifact_links(creator: Any) -> None:
+    from jsonschema import Draft202012Validator, ValidationError
+
+    _, _, tools, _ = creator
+    schema = tools.get("skill_creator").spec.parameters_schema
+    validator = Draft202012Validator(schema)
+    validator.validate({"target_ref": "target", "inputs": INPUTS})
+    required = {branch["anyOf"][0]["properties"]["inputs"]["required"][0] for branch in schema["allOf"]}
+    assert required
+    with pytest.raises(ValidationError):
+        validator.validate({"target_ref": "target", "inputs": {}})
+    validator.validate(
+        {
+            "target_ref": "target",
+            "artifact_inputs": {key: {"artifact_id": "real-artifact", "path": []} for key in required},
+        }
+    )

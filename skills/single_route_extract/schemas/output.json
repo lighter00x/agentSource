@@ -1,0 +1,1710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "file_id",
+    "file_version",
+    "file_sha256",
+    "structure_reviews",
+    "format_checks",
+    "format_check_limit",
+    "approved_route_digest",
+    "reports",
+    "feedback",
+    "chemical_content_reviewed",
+    "representation",
+    "route"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.1"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "structure_completed",
+        "partial",
+        "needs_review"
+      ]
+    },
+    "file_id": {
+      "type": "string"
+    },
+    "file_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "file_sha256": {
+      "type": "string"
+    },
+    "structure_reviews": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "format_checks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "format_check_limit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "approved_route_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "feedback": {
+      "type": "object"
+    },
+    "chemical_content_reviewed": {
+      "const": false
+    },
+    "representation": {
+      "enum": [
+        "indexed",
+        "inline_smiles"
+      ]
+    },
+    "route": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "Indexed_CatalogRole": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "route_node",
+            "reagent",
+            "catalyst",
+            "substituent",
+            "duplicate",
+            "uncertain"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Id"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "title": "CatalogRole",
+      "type": "object"
+    },
+    "Indexed_Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "text",
+        "evidence"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Indexed_Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "issue_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue Id"
+        },
+        "category": {
+          "default": "source_missing",
+          "enum": [
+            "source_missing",
+            "recognition_uncertain",
+            "mapping_missing",
+            "capability_unsupported",
+            "source_conflict"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "searching",
+            "resolved",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Id"
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant Id"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Indexed_ImageEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "image_region",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_image_blob_ref": {
+          "title": "Source Image Blob Ref",
+          "type": "string"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bbox",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        }
+      },
+      "required": [
+        "kind",
+        "source_image_blob_ref",
+        "bbox",
+        "text"
+      ],
+      "title": "ImageEvidence",
+      "type": "object"
+    },
+    "Indexed_Member": {
+      "additionalProperties": false,
+      "properties": {
+        "variant_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Variant Id",
+          "type": "string"
+        },
+        "reference": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Reference",
+          "type": "string"
+        },
+        "scaffold": {
+          "$ref": "#/$defs/Indexed_MoleculeLink"
+        },
+        "positions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Scaffold locants only, keyed by the source site/variable; preserve primes and numbering convention. E.g. X: 3′, not 3′-Cl. Omit unknown positions and record a gap.",
+          "title": "Positions",
+          "type": "object"
+        },
+        "substituents": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "molecule": "#/$defs/Indexed_MoleculeValue",
+                "text": "#/$defs/Indexed_TextValue",
+                "unresolved": "#/$defs/Indexed_UnknownValue"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Indexed_TextValue"
+              },
+              {
+                "$ref": "#/$defs/Indexed_MoleculeValue"
+              },
+              {
+                "$ref": "#/$defs/Indexed_UnknownValue"
+              }
+            ]
+          },
+          "description": "Group identity or molecule link only, without scaffold locants. Internal locants in group names remain part of the group.",
+          "title": "Substituents",
+          "type": "object"
+        },
+        "source_row": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Verbatim original cells/labels including locants, primes and punctuation; never rewrite them to match normalization.",
+          "title": "Source Row",
+          "type": "object"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "variant_id",
+        "reference",
+        "scaffold",
+        "positions",
+        "substituents",
+        "source_row",
+        "evidence"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "Indexed_MoleculeLink": {
+      "additionalProperties": false,
+      "properties": {
+        "molecule_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Molecule Index"
+        },
+        "catalog_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog Ref"
+        }
+      },
+      "required": [
+        "molecule_index"
+      ],
+      "title": "MoleculeLink",
+      "type": "object"
+    },
+    "Indexed_MoleculeValue": {
+      "additionalProperties": false,
+      "properties": {
+        "molecule_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Molecule Index"
+        },
+        "catalog_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog Ref"
+        },
+        "kind": {
+          "const": "molecule",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "molecule_index",
+        "kind"
+      ],
+      "title": "MoleculeValue",
+      "type": "object"
+    },
+    "Indexed_Node": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "concrete",
+            "generic",
+            "reference_only",
+            "unresolved"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "molecule_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Molecule Index"
+        },
+        "catalog_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog Ref"
+        },
+        "references": {
+          "description": "Verbatim source compound labels, series ranges or names; [] if unlabeled. Never evidence IDs or internal node IDs. Evidence keys must use a distinct namespace.",
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "variable_definitions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Indexed_Variables"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/Indexed_Member"
+          },
+          "maxItems": 512,
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "molecule_index",
+        "references",
+        "description",
+        "evidence"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Indexed_Step": {
+      "additionalProperties": false,
+      "properties": {
+        "reactants": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reactants",
+          "type": "array"
+        },
+        "products": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Products",
+          "type": "array"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "display_order": {
+          "minimum": 0,
+          "title": "Display Order",
+          "type": "integer"
+        },
+        "relation_kind": {
+          "enum": [
+            "reaction",
+            "optimization",
+            "unspecified"
+          ],
+          "title": "Relation Kind",
+          "type": "string"
+        },
+        "conditions_status": {
+          "enum": [
+            "reported",
+            "not_reported",
+            "unreadable"
+          ],
+          "title": "Conditions Status",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Indexed_Condition"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "direction": {
+          "default": "forward",
+          "enum": [
+            "forward",
+            "reversible",
+            "unknown"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reactants",
+        "products",
+        "label",
+        "display_order",
+        "relation_kind",
+        "conditions_status",
+        "conditions",
+        "evidence"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Indexed_TextEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "source_payload_sha256": {
+          "title": "Source Payload Sha256",
+          "type": "string"
+        },
+        "source_pointer": {
+          "title": "Source Pointer",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source_ref",
+        "source_payload_sha256",
+        "source_pointer",
+        "text"
+      ],
+      "title": "TextEvidence",
+      "type": "object"
+    },
+    "Indexed_TextValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "TextValue",
+      "type": "object"
+    },
+    "Indexed_UnknownValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unresolved",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason"
+      ],
+      "title": "UnknownValue",
+      "type": "object"
+    },
+    "Indexed_Variables": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "domains": {
+          "additionalProperties": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "molecule": "#/$defs/Indexed_MoleculeValue",
+                  "text": "#/$defs/Indexed_TextValue",
+                  "unresolved": "#/$defs/Indexed_UnknownValue"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Indexed_TextValue"
+                },
+                {
+                  "$ref": "#/$defs/Indexed_MoleculeValue"
+                },
+                {
+                  "$ref": "#/$defs/Indexed_UnknownValue"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Domains",
+          "type": "object"
+        },
+        "member_mapping_status": {
+          "enum": [
+            "not_required",
+            "unresolved",
+            "partial",
+            "resolved_from_target",
+            "resolved_from_supplementary_source"
+          ],
+          "title": "Member Mapping Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "raw_text",
+        "domains",
+        "member_mapping_status",
+        "evidence"
+      ],
+      "title": "Variables",
+      "type": "object"
+    },
+    "Inline_CatalogRole": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "route_node",
+            "reagent",
+            "catalyst",
+            "substituent",
+            "duplicate",
+            "uncertain"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Id"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "title": "CatalogRole",
+      "type": "object"
+    },
+    "Inline_Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "text",
+        "evidence"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "Inline_Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "issue_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue Id"
+        },
+        "category": {
+          "default": "source_missing",
+          "enum": [
+            "source_missing",
+            "recognition_uncertain",
+            "mapping_missing",
+            "capability_unsupported",
+            "source_conflict"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "searching",
+            "resolved",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Id"
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant Id"
+        },
+        "step_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Id"
+        }
+      },
+      "required": [
+        "code",
+        "detail"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Inline_ImageEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "image_region",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_image_blob_ref": {
+          "title": "Source Image Blob Ref",
+          "type": "string"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bbox",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        }
+      },
+      "required": [
+        "kind",
+        "source_image_blob_ref",
+        "bbox",
+        "text"
+      ],
+      "title": "ImageEvidence",
+      "type": "object"
+    },
+    "Inline_Member": {
+      "additionalProperties": false,
+      "properties": {
+        "variant_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Variant Id",
+          "type": "string"
+        },
+        "reference": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Reference",
+          "type": "string"
+        },
+        "scaffold": {
+          "$ref": "#/$defs/Inline_MoleculeLink"
+        },
+        "positions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Scaffold locants only, keyed by the source site/variable; preserve primes and numbering convention. E.g. X: 3′, not 3′-Cl. Omit unknown positions and record a gap.",
+          "title": "Positions",
+          "type": "object"
+        },
+        "substituents": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "molecule": "#/$defs/MoleculeValue",
+                "text": "#/$defs/TextValue",
+                "unresolved": "#/$defs/UnknownValue"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Inline_TextValue"
+              },
+              {
+                "$ref": "#/$defs/Inline_MoleculeValue"
+              },
+              {
+                "$ref": "#/$defs/Inline_UnknownValue"
+              }
+            ]
+          },
+          "description": "Group identity or molecule link only, without scaffold locants. Internal locants in group names remain part of the group.",
+          "title": "Substituents",
+          "type": "object"
+        },
+        "source_row": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Verbatim original cells/labels including locants, primes and punctuation; never rewrite them to match normalization.",
+          "title": "Source Row",
+          "type": "object"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "complete_smiles": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "assembly_status": {
+          "enum": [
+            "pending",
+            "resolved",
+            "ambiguous",
+            "needs_input",
+            "unsupported",
+            "failed"
+          ]
+        },
+        "assembly_result_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assembly_diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "assembly_note": {
+          "$ref": "#/$defs/Inline_AssemblyNote"
+        }
+      },
+      "required": [
+        "variant_id",
+        "reference",
+        "scaffold",
+        "positions",
+        "substituents",
+        "source_row",
+        "evidence",
+        "complete_smiles",
+        "assembly_status",
+        "assembly_result_ref",
+        "assembly_diagnostics"
+      ],
+      "title": "Member",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "assembly_status": {
+                "const": "resolved"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "complete_smiles": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assembly_result_ref": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "complete_smiles": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "assembly_note"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assembly_status": {
+                "const": "resolved"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Inline_MoleculeLink": {
+      "additionalProperties": false,
+      "properties": {
+        "smiles": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "esmiles": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "smiles"
+      ],
+      "title": "MoleculeLink",
+      "type": "object"
+    },
+    "Inline_MoleculeValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "molecule",
+          "title": "Kind",
+          "type": "string"
+        },
+        "smiles": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "esmiles": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "smiles"
+      ],
+      "title": "MoleculeValue",
+      "type": "object"
+    },
+    "Inline_Node": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "concrete",
+            "generic",
+            "reference_only",
+            "unresolved"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "references": {
+          "description": "Verbatim source compound labels, series ranges or names; [] if unlabeled. Never evidence IDs or internal node IDs. Evidence keys must use a distinct namespace.",
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "variable_definitions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Inline_Variables"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/Inline_Member"
+          },
+          "maxItems": 512,
+          "title": "Groups",
+          "type": "array"
+        },
+        "smiles": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "esmiles": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assembly_note": {
+          "$ref": "#/$defs/Inline_AssemblyNote"
+        }
+      },
+      "required": [
+        "kind",
+        "references",
+        "description",
+        "evidence",
+        "smiles"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Inline_Step": {
+      "additionalProperties": false,
+      "properties": {
+        "reactants": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Reactants",
+          "type": "array"
+        },
+        "products": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Products",
+          "type": "array"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "display_order": {
+          "minimum": 0,
+          "title": "Display Order",
+          "type": "integer"
+        },
+        "relation_kind": {
+          "enum": [
+            "reaction",
+            "optimization",
+            "unspecified"
+          ],
+          "title": "Relation Kind",
+          "type": "string"
+        },
+        "conditions_status": {
+          "enum": [
+            "reported",
+            "not_reported",
+            "unreadable"
+          ],
+          "title": "Conditions Status",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/Inline_Condition"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "direction": {
+          "default": "forward",
+          "enum": [
+            "forward",
+            "reversible",
+            "unknown"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reactants",
+        "products",
+        "label",
+        "display_order",
+        "relation_kind",
+        "conditions_status",
+        "conditions",
+        "evidence"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Inline_TextEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "source_payload_sha256": {
+          "title": "Source Payload Sha256",
+          "type": "string"
+        },
+        "source_pointer": {
+          "title": "Source Pointer",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "source_ref",
+        "source_payload_sha256",
+        "source_pointer",
+        "text"
+      ],
+      "title": "TextEvidence",
+      "type": "object"
+    },
+    "Inline_TextValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "text",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "TextValue",
+      "type": "object"
+    },
+    "Inline_UnknownValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unresolved",
+          "title": "Kind",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "reason"
+      ],
+      "title": "UnknownValue",
+      "type": "object"
+    },
+    "Inline_Variables": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_text": {
+          "title": "Raw Text",
+          "type": "string"
+        },
+        "domains": {
+          "additionalProperties": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "molecule": "#/$defs/MoleculeValue",
+                  "text": "#/$defs/TextValue",
+                  "unresolved": "#/$defs/UnknownValue"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Inline_TextValue"
+                },
+                {
+                  "$ref": "#/$defs/Inline_MoleculeValue"
+                },
+                {
+                  "$ref": "#/$defs/Inline_UnknownValue"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Domains",
+          "type": "object"
+        },
+        "member_mapping_status": {
+          "enum": [
+            "not_required",
+            "unresolved",
+            "partial",
+            "resolved_from_target",
+            "resolved_from_supplementary_source"
+          ],
+          "title": "Member Mapping Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "raw_text",
+        "domains",
+        "member_mapping_status",
+        "evidence"
+      ],
+      "title": "Variables",
+      "type": "object"
+    },
+    "Inline_AssemblyNote": {
+      "additionalProperties": false,
+      "properties": {
+        "issue": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Issue",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "issue",
+        "reason",
+        "evidence_refs"
+      ],
+      "title": "AssemblyNote",
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "representation": {
+            "const": "indexed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "route": {
+            "additionalProperties": false,
+            "properties": {
+              "nodes": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Indexed_Node"
+                },
+                "title": "Nodes",
+                "type": "object"
+              },
+              "steps": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Indexed_Step"
+                },
+                "title": "Steps",
+                "type": "object"
+              },
+              "catalog_roles": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Indexed_CatalogRole"
+                },
+                "title": "Catalog Roles",
+                "type": "object"
+              },
+              "evidence": {
+                "additionalProperties": {
+                  "discriminator": {
+                    "mapping": {
+                      "image_region": "#/$defs/Indexed_ImageEvidence",
+                      "text": "#/$defs/Indexed_TextEvidence"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/Indexed_ImageEvidence"
+                    },
+                    {
+                      "$ref": "#/$defs/Indexed_TextEvidence"
+                    }
+                  ]
+                },
+                "title": "Evidence",
+                "type": "object"
+              },
+              "unresolved": {
+                "items": {
+                  "$ref": "#/$defs/Indexed_Gap"
+                },
+                "title": "Unresolved",
+                "type": "array"
+              }
+            },
+            "title": "Route",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "representation": {
+            "const": "inline_smiles"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "route": {
+            "additionalProperties": false,
+            "properties": {
+              "nodes": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Inline_Node"
+                },
+                "title": "Nodes",
+                "type": "object"
+              },
+              "steps": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Inline_Step"
+                },
+                "title": "Steps",
+                "type": "object"
+              },
+              "catalog_roles": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Inline_CatalogRole"
+                },
+                "title": "Catalog Roles",
+                "type": "object"
+              },
+              "evidence": {
+                "additionalProperties": {
+                  "discriminator": {
+                    "mapping": {
+                      "image_region": "#/$defs/ImageEvidence",
+                      "text": "#/$defs/TextEvidence"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/Inline_ImageEvidence"
+                    },
+                    {
+                      "$ref": "#/$defs/Inline_TextEvidence"
+                    }
+                  ]
+                },
+                "title": "Evidence",
+                "type": "object"
+              },
+              "unresolved": {
+                "items": {
+                  "$ref": "#/$defs/Inline_Gap"
+                },
+                "title": "Unresolved",
+                "type": "array"
+              }
+            },
+            "title": "Route",
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}

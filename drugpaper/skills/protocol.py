@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from drugpaper.gateway.base import Usage
+
 if TYPE_CHECKING:
     from drugpaper.gateway.base import ModelClient
     from drugpaper.skills.materials import Materials
@@ -205,6 +207,8 @@ class SkillBudget:
     max_model_calls: int
     max_wall_time_s: float
     model_calls: int = 0
+    usage: Usage = field(default_factory=Usage)
+    observations: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass

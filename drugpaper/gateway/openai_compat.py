@@ -334,6 +334,23 @@ def _is_response_format_unsupported(e: ModelError) -> bool:
     )
 
 
+def _cached_usage(details: Any) -> dict[str, Any]:
+    value = getattr(details, "cached_tokens", None)
+    return {"cached_tokens": value if type(value) is int else 0, "cached_tokens_reported": type(value) is int}
+
+
+def _wire_identity(stream: Any) -> dict[str, str]:
+    response = getattr(stream, "response", None)
+    if not isinstance(response, httpx2.Response):
+        return {}
+    request = response.request
+    body = json.loads(request.content)
+    result = {key: request.headers[key] for key in ("session-id", "thread-id") if key in request.headers}
+    if isinstance(body.get("prompt_cache_key"), str):
+        result["prompt_cache_key"] = body["prompt_cache_key"]
+    return result
+
+
 class OpenAICompatClient:
     """OpenAI 兼容的 ModelClient。一个实例对应一个模型端点，进程内复用连接池。"""
 
@@ -518,6 +535,7 @@ class OpenAICompatClient:
                         usage = Usage(
                             input_tokens=chunk.usage.prompt_tokens or 0,
                             output_tokens=chunk.usage.completion_tokens or 0,
+                            **_cached_usage(getattr(chunk.usage, "prompt_tokens_details", None)),
                         )
                     if not chunk.choices:
                         continue
@@ -660,10 +678,12 @@ class OpenAICompatClient:
             content=text or None,
             tool_calls=calls,
             response_items=output,
+            request_identity=_wire_identity(stream),
             model=completed.model or self.model.model_name,
             usage=Usage(
                 input_tokens=usage_obj.input_tokens if usage_obj else 0,
                 output_tokens=usage_obj.output_tokens if usage_obj else 0,
+                **_cached_usage(getattr(usage_obj, "input_tokens_details", None)),
             ),
         )
         resp.usage.image_count = sum(
@@ -682,6 +702,24 @@ class OpenAICompatClient:
         await self._client.close()
 
     # ------------------------------------------------------------ 内部实现
+
+    def _apply_affinity(self, kwargs: dict[str, Any], req: ChatRequest) -> dict[str, Any]:
+        # Re-evaluated for each resolved candidate, including model failover.
+        enabled = (
+            self.model.request_affinity == "auto"
+            and self.model.family == "openai"
+            and self.model.model_name.lower().startswith("gpt-")
+        )
+        if not enabled or req.session_id is None:
+            return kwargs
+        headers = {"session-id": req.session_id}
+        if req.thread_id is not None:
+            headers["thread-id"] = req.thread_id
+        kwargs["extra_headers"] = headers
+        body = dict(kwargs.get("extra_body") or {})
+        body["prompt_cache_key"] = req.prompt_cache_key or req.session_id
+        kwargs["extra_body"] = body
+        return kwargs
 
     def structured_mode(self) -> str:
         return self._structured_mode_cache.get(self.model.model_name, self.model.structured_output)
@@ -727,7 +765,7 @@ class OpenAICompatClient:
             extra_body["chat_template_kwargs"] = ctk
         if extra_body:
             kwargs["extra_body"] = extra_body
-        return kwargs
+        return self._apply_affinity(kwargs, req)
 
     async def _chat_once(self, req: ChatRequest) -> ChatResponse:
         if self.model.api == "responses":
@@ -822,7 +860,7 @@ class OpenAICompatClient:
         kwargs["input"] = items
         if self.model.extra_body:
             kwargs["extra_body"] = dict(self.model.extra_body)
-        return kwargs
+        return self._apply_affinity(kwargs, req)
 
     async def _responses_once(self, req: ChatRequest) -> ChatResponse:
         mode = self.structured_mode() if req.response_schema is not None else None
@@ -933,10 +971,12 @@ class OpenAICompatClient:
                         content=text or None,
                         tool_calls=calls,
                         response_items=output,
+                        request_identity=_wire_identity(stream),
                         model=completed.model or self.model.model_name,
                         usage=Usage(
                             input_tokens=usage.input_tokens if usage else 0,
                             output_tokens=usage.output_tokens if usage else 0,
+                            **_cached_usage(getattr(usage, "input_tokens_details", None)),
                         ),
                     )
                 except ModelError as exc:
@@ -1047,6 +1087,7 @@ class OpenAICompatClient:
             usage = Usage(
                 input_tokens=completion.usage.prompt_tokens or 0,
                 output_tokens=completion.usage.completion_tokens or 0,
+                **_cached_usage(getattr(completion.usage, "prompt_tokens_details", None)),
             )
         return ChatResponse(
             content=content,

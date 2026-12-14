@@ -78,6 +78,7 @@ class ModelSpec(_Loose):
     capabilities: Capabilities = Field(default_factory=Capabilities)
     limits: dict[str, int] = Field(default_factory=dict)
     concurrency: int = 4
+    request_affinity: Literal["auto", "none"] = "auto"
     extra_body: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -119,6 +120,7 @@ class ResolvedModel(BaseModel):
     retry_max_delay_s: float = Field(default=60, ge=0)
     retry_jitter_s: float = Field(default=0.3, ge=0)
     model_name: str
+    request_affinity: Literal["auto", "none"] = "auto"
     extra_body: dict[str, Any] = Field(default_factory=dict)
     timeout_s: float = 60
     retry_timeout_multiplier: float = Field(default=1, ge=1, le=10)
@@ -244,6 +246,7 @@ def resolve_task(
         retry_jitter_s=p.retry_jitter_s,
         model_name=_expand(m.model_name, env, f"models.{model_key}.model_name"),
         extra_body=dict(m.extra_body),
+        request_affinity=m.request_affinity,
         timeout_s=t.timeout_s,
         retry_timeout_multiplier=t.retry_timeout_multiplier,
         retry_timeout_max_s=t.retry_timeout_max_s,

@@ -63,6 +63,23 @@ def chain(text: str, chem: Any, helpers: Any, *, depth: int = 0) -> str:
         return text
     except AssemblyIssue:
         pass
+    # A terminal halomethyl group has one external bond: H + halogens = 3.
+    # Resolve condensed formulas deterministically, including mixed halogens.
+    halo = re.fullmatch(r"C(H([1-3])?)?((?:(?:Cl|Br|F|I)[1-3]?)+)", text)
+    if halo:
+        hydrogens = int(halo[2] or "1") if halo[1] else 0
+        atoms = [
+            element
+            for element, count in re.findall(r"(Cl|Br|F|I)([1-3]?)", halo[3])
+            for _ in range(int(count or "1"))
+        ]
+        if hydrogens + len(atoms) != 3:
+            raise AssemblyIssue(
+                "UNSUPPORTED_DEFINITION", "A terminal halomethyl group requires H + halogens = 3"
+            )
+        result = "C" + "".join(f"({element})" for element in atoms)
+        parse_mol(chem, result)
+        return result
     # Conventional sulfoximine imino notation specifies a double bond to N.
     # Unknown branch grammar is rejected rather than treated as a single bond.
     match = re.fullmatch(r"SO\((N[^()]*)\)([^()]+)", text)

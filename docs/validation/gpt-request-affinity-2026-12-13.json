@@ -1,0 +1,47 @@
+{
+  "status": "completed",
+  "duration_s": 11.83,
+  "model": "gpt-6-luna",
+  "usage": {
+    "input_tokens": 2115,
+    "output_tokens": 12,
+    "image_count": 1,
+    "cached_tokens": 2048,
+    "cached_tokens_reported": true
+  },
+  "content": "{\"status\":\"ok\"}",
+  "requests": [
+    {
+      "turn": 1,
+      "duration_s": 9.3,
+      "usage": {
+        "input_tokens": 2115,
+        "output_tokens": 12,
+        "image_count": 1,
+        "cached_tokens": 0,
+        "cached_tokens_reported": true
+      },
+      "wire_identity": {
+        "session-id": "57910830-344c-5568-8bf8-a9036fbab7d4",
+        "thread-id": "094843f6-fd45-597c-a8b8-d4f1f13d2f5a",
+        "prompt_cache_key": "57910830-344c-5568-8bf8-a9036fbab7d4"
+      }
+    },
+    {
+      "turn": 2,
+      "duration_s": 2.52,
+      "usage": {
+        "input_tokens": 2115,
+        "output_tokens": 12,
+        "image_count": 1,
+        "cached_tokens": 2048,
+        "cached_tokens_reported": true
+      },
+      "wire_identity": {
+        "session-id": "57910830-344c-5568-8bf8-a9036fbab7d4",
+        "thread-id": "094843f6-fd45-597c-a8b8-d4f1f13d2f5a",
+        "prompt_cache_key": "57910830-344c-5568-8bf8-a9036fbab7d4"
+      }
+    }
+  ]
+}

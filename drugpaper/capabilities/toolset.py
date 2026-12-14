@@ -110,7 +110,19 @@ class SkillTool(Tool):
             inputs["description"] = (
                 "Skill输入；required字段也可通过artifact_inputs提供，服务端读取完整持久化产物。"
             )
-            inputs.pop("required")
+            required = inputs.pop("required")
+            parameters["allOf"] = [
+                {
+                    "anyOf": [
+                        {"required": ["inputs"], "properties": {"inputs": {"required": [key]}}},
+                        {
+                            "required": ["artifact_inputs"],
+                            "properties": {"artifact_inputs": {"required": [key]}},
+                        },
+                    ]
+                }
+                for key in required
+            ]
         parameters["properties"]["inputs"] = inputs
         if input_fields:
             parameters["properties"]["artifact_inputs"] = {
@@ -133,6 +145,16 @@ class SkillTool(Tool):
 
     async def run(self, ctx: ToolContext, args: BaseModel) -> ToolResult:
         request = SkillInvocation.model_validate(args)
+        from jsonschema import Draft202012Validator
+        from jsonschema.exceptions import ValidationError as SchemaError
+
+        assert self.spec.parameters_schema is not None
+        try:
+            Draft202012Validator(self.spec.parameters_schema).validate(request.model_dump(exclude_unset=True))
+        except SchemaError as exc:
+            pointer = "/" + "/".join(str(p) for p in exc.absolute_path)
+            detail = "; ".join(e.message[:200] for e in exc.context[:4]) if exc.context else exc.message
+            return ToolResult(ok=False, error=f"Skill输入Schema校验失败 ({pointer[:200]}): {detail[:500]}")
         skill_ctx = await self.context_factory(ctx, request.target_ref)
         import copy
 

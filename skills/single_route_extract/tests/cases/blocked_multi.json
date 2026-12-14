@@ -1,0 +1,33 @@
+{
+  "inputs": {
+    "file_id": "jfile_test",
+    "max_actions": 2
+  },
+  "response_file": "../fixtures/blocked.json",
+  "tool_results": {
+    "read_json": {
+      "file_id": "jfile_test",
+      "version": 1,
+      "blob_ref": "ba208dca71a026c7a0692470a0d1e96a3b145cf7a760eb88b2cd48341553dc46"
+    },
+    "route_execution_state": {
+      "revision": 1,
+      "state": {}
+    },
+    "inspect_figure_classification": {
+      "is_current": true,
+      "review_required": false,
+      "source": {
+        "source_image_blob_ref": "a12747ea09f432430ce53dcab9faedb50e8e21e2d1770c001ddfdd6661935cd4",
+        "layout_blob_ref": "layout"
+      },
+      "output": {
+        "decision": "classified",
+        "primary_category": "Synthetic_Scheme_Multi"
+      }
+    }
+  },
+  "target": {
+    "ref": "jfile_test"
+  }
+}

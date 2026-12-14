@@ -1,0 +1,4450 @@
+{
+  "run": {
+    "phase": "full",
+    "run_id": "run_01M9Q7V6FSBGVQ1CYFRRESGAEC",
+    "session_id": "sess_01M9Q7V6CG4GC758GZXWQ50Q7B",
+    "task_id": "task_01M9Q7V6FCF38DKMZCTAM6BJ2R",
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "block_ref": "blk:2:1",
+    "start_time": 1797150054.9058137
+  },
+  "artifact": {
+    "artifact_id": "art_01M9Q909F3FZKCBDF81Y75SSDQ",
+    "target_ref": "blk:2:1",
+    "scope_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "status": "needs_review",
+    "payload": {
+      "route": {
+        "nodes": {
+          "n0": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "*c1ccccc1",
+                  "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:CHO</r>"
+                },
+                "positions": {},
+                "reference": "A = B(OH)2",
+                "source_row": {
+                  "A": "B(OH)2"
+                },
+                "variant_id": "n0-v1",
+                "substituents": {
+                  "A": {
+                    "kind": "text",
+                    "text": "B(OH)2"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "*c1ccccc1",
+                  "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:CHO</r>"
+                },
+                "positions": {},
+                "reference": "A = Br",
+                "source_row": {
+                  "A": "Br"
+                },
+                "variant_id": "n0-v2",
+                "substituents": {
+                  "A": {
+                    "kind": "text",
+                    "text": "Br"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "*c1ccccc1",
+            "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:CHO</r>",
+            "evidence": [
+              "ev0"
+            ],
+            "references": [],
+            "description": "上方路线起始芳基醛；图示变量A。",
+            "variable_definitions": {
+              "domains": {
+                "A": [
+                  {
+                    "kind": "text",
+                    "text": "B(OH)2"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Br"
+                  }
+                ]
+              },
+              "evidence": [
+                "ev0"
+              ],
+              "raw_text": "A = B(OH)2, Br",
+              "member_mapping_status": "resolved_from_target"
+            }
+          },
+          "n1": {
+            "kind": "concrete",
+            "smiles": "*c1ccccc1",
+            "esmiles": "*c1ccccc1<sep><a>0:A</a><r>0:OH</r>",
+            "evidence": [
+              "ev0"
+            ],
+            "references": [],
+            "description": "上方路线羟基芳基偶联伙伴。"
+          },
+          "n2": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+                },
+                "positions": {
+                  "4": "4",
+                  "3′": "3′"
+                },
+                "reference": "11",
+                "source_row": {
+                  "compound": "11",
+                  "substituents": "4-CHO, 3′-OH"
+                },
+                "variant_id": "n2-v11",
+                "substituents": {
+                  "4": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "3′": {
+                    "kind": "text",
+                    "text": "OH"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+                },
+                "positions": {
+                  "4": "4",
+                  "2′": "2′"
+                },
+                "reference": "12",
+                "source_row": {
+                  "compound": "12",
+                  "substituents": "4-CHO, 2′-OH"
+                },
+                "variant_id": "n2-v12",
+                "substituents": {
+                  "4": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "2′": {
+                    "kind": "text",
+                    "text": "OH"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>"
+                },
+                "positions": {
+                  "3": "3",
+                  "2′": "2′"
+                },
+                "reference": "13",
+                "source_row": {
+                  "compound": "13",
+                  "substituents": "3-CHO, 2′-OH"
+                },
+                "variant_id": "n2-v13",
+                "substituents": {
+                  "3": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "2′": {
+                    "kind": "text",
+                    "text": "OH"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "c1ccc(-c2ccccc2)cc1",
+            "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>",
+            "evidence": [
+              "ev0"
+            ],
+            "references": [
+              "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+              "11",
+              "12",
+              "13"
+            ],
+            "description": "上方路线羟基联芳基醛中间体；图列化合物11–13。",
+            "variable_definitions": {
+              "domains": {},
+              "evidence": [
+                "ev0"
+              ],
+              "raw_text": "11: 4-CHO, 3′-OH; 12: 4-CHO, 2′-OH; 13: 3-CHO, 2′-OH",
+              "member_mapping_status": "resolved_from_target"
+            }
+          },
+          "n3": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+                },
+                "positions": {
+                  "4": "4",
+                  "4′": "4′"
+                },
+                "reference": "1",
+                "source_row": {
+                  "compound": "1",
+                  "substituents": "4-CHO, 4′-OCH2F"
+                },
+                "variant_id": "n3-v1",
+                "substituents": {
+                  "4": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "4′": {
+                    "kind": "text",
+                    "text": "OCH2F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+                },
+                "positions": {
+                  "4": "4",
+                  "3′": "3′"
+                },
+                "reference": "2",
+                "source_row": {
+                  "compound": "2",
+                  "substituents": "4-CHO, 3′-OCH2F"
+                },
+                "variant_id": "n3-v2",
+                "substituents": {
+                  "4": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "3′": {
+                    "kind": "text",
+                    "text": "OCH2F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+                },
+                "positions": {
+                  "4": "4",
+                  "2′": "2′"
+                },
+                "reference": "3",
+                "source_row": {
+                  "compound": "3",
+                  "substituents": "4-CHO, 2′-OCH2F"
+                },
+                "variant_id": "n3-v3",
+                "substituents": {
+                  "4": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "2′": {
+                    "kind": "text",
+                    "text": "OCH2F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+                },
+                "positions": {
+                  "3": "3",
+                  "2′": "2′"
+                },
+                "reference": "4",
+                "source_row": {
+                  "compound": "4",
+                  "substituents": "3-CHO, 2′-OCH2F"
+                },
+                "variant_id": "n3-v4",
+                "substituents": {
+                  "3": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "2′": {
+                    "kind": "text",
+                    "text": "OCH2F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev0"
+                ],
+                "scaffold": {
+                  "smiles": "c1ccc(-c2ccccc2)cc1",
+                  "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>"
+                },
+                "positions": {
+                  "3": "3",
+                  "2′": "2′"
+                },
+                "reference": "8",
+                "source_row": {
+                  "compound": "8",
+                  "substituents": "3-CHO, 2′-OCHF2"
+                },
+                "variant_id": "n3-v8",
+                "substituents": {
+                  "3": {
+                    "kind": "text",
+                    "text": "CHO"
+                  },
+                  "2′": {
+                    "kind": "text",
+                    "text": "OCHF2"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "c1ccc(-c2ccccc2)cc1",
+            "esmiles": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>",
+            "evidence": [
+              "ev0"
+            ],
+            "references": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "8"
+            ],
+            "description": "上方路线烷氧基联芳基醛产物；图示OCHYZ及化合物编号。",
+            "variable_definitions": {
+              "domains": {},
+              "evidence": [
+                "ev0"
+              ],
+              "raw_text": "1: 4-CHO, 4′-OCH2F; 2: 4-CHO, 3′-OCH2F; 3: 4-CHO, 2′-OCH2F; 4: 3-CHO, 2′-OCH2F; 8: 3-CHO, 2′-OCHF2",
+              "member_mapping_status": "resolved_from_target"
+            }
+          },
+          "n4": {
+            "kind": "concrete",
+            "smiles": "O=Cc1ccc(B(O)O)cc1",
+            "evidence": [
+              "ev1"
+            ],
+            "references": [],
+            "description": "中间路线甲酰基苯硼酸偶联伙伴。"
+          },
+          "n5": {
+            "kind": "concrete",
+            "smiles": "Brc1ccccc1",
+            "esmiles": "Brc1ccccc1<sep><r>0:OCHF2</r>",
+            "evidence": [
+              "ev1"
+            ],
+            "references": [],
+            "description": "中间路线溴代OCHF2芳基偶联伙伴。"
+          },
+          "n6": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev1"
+                ],
+                "scaffold": {
+                  "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+                  "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+                },
+                "positions": {
+                  "4′": "4′"
+                },
+                "reference": "5",
+                "source_row": {
+                  "compound": "5",
+                  "substituents": "4′-OCHF2"
+                },
+                "variant_id": "n6-v5",
+                "substituents": {
+                  "4′": {
+                    "kind": "text",
+                    "text": "OCHF2"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev1"
+                ],
+                "scaffold": {
+                  "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+                  "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+                },
+                "positions": {
+                  "3′": "3′"
+                },
+                "reference": "6",
+                "source_row": {
+                  "compound": "6",
+                  "substituents": "3′-OCHF2"
+                },
+                "variant_id": "n6-v6",
+                "substituents": {
+                  "3′": {
+                    "kind": "text",
+                    "text": "OCHF2"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev1"
+                ],
+                "scaffold": {
+                  "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+                  "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>"
+                },
+                "positions": {
+                  "2′": "2′"
+                },
+                "reference": "7",
+                "source_row": {
+                  "compound": "7",
+                  "substituents": "2′-OCHF2"
+                },
+                "variant_id": "n6-v7",
+                "substituents": {
+                  "2′": {
+                    "kind": "text",
+                    "text": "OCHF2"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "O=Cc1ccc(-c2ccccc2)cc1",
+            "esmiles": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>",
+            "evidence": [
+              "ev1"
+            ],
+            "references": [
+              "5",
+              "6",
+              "7"
+            ],
+            "description": "中间路线OCHF2联芳基醛产物；图列化合物5–7。",
+            "variable_definitions": {
+              "domains": {},
+              "evidence": [
+                "ev1"
+              ],
+              "raw_text": "5: 4′-OCHF2; 6: 3′-OCHF2; 7: 2′-OCHF2",
+              "member_mapping_status": "resolved_from_target"
+            }
+          },
+          "n7": {
+            "kind": "concrete",
+            "smiles": "Sc1ccccc1Br",
+            "evidence": [
+              "ev2"
+            ],
+            "references": [],
+            "description": "下方路线溴代苯硫酚起始物。"
+          },
+          "n8": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev2"
+                ],
+                "scaffold": {
+                  "smiles": "*Sc1ccccc1Br",
+                  "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>"
+                },
+                "positions": {},
+                "reference": "14",
+                "source_row": {
+                  "compound": "14",
+                  "variables": "Y = H, Z = F"
+                },
+                "variant_id": "n8-v14",
+                "substituents": {
+                  "Y": {
+                    "kind": "text",
+                    "text": "H"
+                  },
+                  "Z": {
+                    "kind": "text",
+                    "text": "F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev2"
+                ],
+                "scaffold": {
+                  "smiles": "*Sc1ccccc1Br",
+                  "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>"
+                },
+                "positions": {},
+                "reference": "15",
+                "source_row": {
+                  "compound": "15",
+                  "variables": "Y = Z = F"
+                },
+                "variant_id": "n8-v15",
+                "substituents": {
+                  "Y": {
+                    "kind": "text",
+                    "text": "F"
+                  },
+                  "Z": {
+                    "kind": "text",
+                    "text": "F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "*Sc1ccccc1Br",
+            "esmiles": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>",
+            "evidence": [
+              "ev2"
+            ],
+            "references": [
+              "14",
+              "15"
+            ],
+            "description": "下方路线S-烷基化溴代苯中间体；图示SCHYZ及化合物14、15。",
+            "variable_definitions": {
+              "domains": {},
+              "evidence": [
+                "ev2"
+              ],
+              "raw_text": "14: Y = H, Z = F; 15: Y = Z = F",
+              "member_mapping_status": "resolved_from_target"
+            }
+          },
+          "n9": {
+            "kind": "concrete",
+            "smiles": "O=Cc1ccc(B(O)O)cc1",
+            "evidence": [
+              "ev2"
+            ],
+            "references": [],
+            "description": "下方路线甲酰基苯硼酸偶联伙伴。"
+          },
+          "n10": {
+            "kind": "generic",
+            "groups": [
+              {
+                "evidence": [
+                  "ev2"
+                ],
+                "scaffold": {
+                  "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+                  "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>"
+                },
+                "positions": {},
+                "reference": "9",
+                "source_row": {
+                  "compound": "9",
+                  "variables": "Y = H, Z = F"
+                },
+                "variant_id": "n10-v9",
+                "substituents": {
+                  "Y": {
+                    "kind": "text",
+                    "text": "H"
+                  },
+                  "Z": {
+                    "kind": "text",
+                    "text": "F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              },
+              {
+                "evidence": [
+                  "ev2"
+                ],
+                "scaffold": {
+                  "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+                  "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>"
+                },
+                "positions": {},
+                "reference": "10",
+                "source_row": {
+                  "compound": "10",
+                  "variables": "Y = Z = F"
+                },
+                "variant_id": "n10-v10",
+                "substituents": {
+                  "Y": {
+                    "kind": "text",
+                    "text": "F"
+                  },
+                  "Z": {
+                    "kind": "text",
+                    "text": "F"
+                  }
+                },
+                "assembly_status": "pending",
+                "complete_smiles": null,
+                "assembly_result_ref": null,
+                "assembly_diagnostics": []
+              }
+            ],
+            "smiles": "*Sc1ccccc1-c1ccc(C=O)cc1",
+            "esmiles": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>",
+            "evidence": [
+              "ev2"
+            ],
+            "references": [
+              "9",
+              "10"
+            ],
+            "description": "下方路线硫代联芳基醛产物；图列化合物9、10。",
+            "variable_definitions": {
+              "domains": {},
+              "evidence": [
+                "ev2"
+              ],
+              "raw_text": "9: Y = H, Z = F; 10: Y = Z = F",
+              "member_mapping_status": "resolved_from_target"
+            }
+          }
+        },
+        "steps": {
+          "s0": {
+            "label": "a",
+            "evidence": [
+              "ev0"
+            ],
+            "products": [
+              "n2"
+            ],
+            "reactants": [
+              "n0",
+              "n1"
+            ],
+            "conditions": [
+              {
+                "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                "label": "a",
+                "evidence": [
+                  "ev3"
+                ]
+              }
+            ],
+            "display_order": 1,
+            "relation_kind": "reaction",
+            "conditions_status": "reported"
+          },
+          "s1": {
+            "label": "b or c",
+            "evidence": [
+              "ev0"
+            ],
+            "products": [
+              "n3"
+            ],
+            "reactants": [
+              "n2"
+            ],
+            "conditions": [
+              {
+                "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%",
+                "label": "b",
+                "evidence": [
+                  "ev3"
+                ]
+              },
+              {
+                "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%",
+                "label": "c",
+                "evidence": [
+                  "ev3"
+                ]
+              }
+            ],
+            "display_order": 2,
+            "relation_kind": "reaction",
+            "conditions_status": "reported"
+          },
+          "s2": {
+            "label": "a",
+            "evidence": [
+              "ev1"
+            ],
+            "products": [
+              "n6"
+            ],
+            "reactants": [
+              "n4",
+              "n5"
+            ],
+            "conditions": [
+              {
+                "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                "label": "a",
+                "evidence": [
+                  "ev3"
+                ]
+              }
+            ],
+            "display_order": 3,
+            "relation_kind": "reaction",
+            "conditions_status": "reported"
+          },
+          "s3": {
+            "label": "b or c",
+            "evidence": [
+              "ev2"
+            ],
+            "products": [
+              "n8"
+            ],
+            "reactants": [
+              "n7"
+            ],
+            "conditions": [
+              {
+                "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%",
+                "label": "b",
+                "evidence": [
+                  "ev3"
+                ]
+              },
+              {
+                "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%",
+                "label": "c",
+                "evidence": [
+                  "ev3"
+                ]
+              }
+            ],
+            "display_order": 4,
+            "relation_kind": "reaction",
+            "conditions_status": "reported"
+          },
+          "s4": {
+            "label": "a",
+            "evidence": [
+              "ev2"
+            ],
+            "products": [
+              "n10"
+            ],
+            "reactants": [
+              "n8",
+              "n9"
+            ],
+            "conditions": [
+              {
+                "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                "label": "a",
+                "evidence": [
+                  "ev3"
+                ]
+              }
+            ],
+            "display_order": 5,
+            "relation_kind": "reaction",
+            "conditions_status": "reported"
+          }
+        },
+        "evidence": {
+          "ev0": {
+            "bbox": [
+              275,
+              45,
+              1150,
+              335
+            ],
+            "kind": "image_region",
+            "text": "上方路线：A取B(OH)2或Br的芳基醛与带OH的芳基偶联，箭头a；产物再经b or c得到含OCHYZ产物。图列化合物1–4、8及相关羟基中间体11–13的位置说明。",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          },
+          "ev1": {
+            "bbox": [
+              275,
+              350,
+              865,
+              655
+            ],
+            "kind": "image_region",
+            "text": "中间路线：甲酰基苯硼酸与溴代OCHF2芳基化合物经a偶联，得到化合物5–7。",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          },
+          "ev2": {
+            "bbox": [
+              275,
+              635,
+              930,
+              920
+            ],
+            "kind": "image_region",
+            "text": "下方路线：溴代苯硫酚经b or c得到中间体14或15，再与甲酰基苯硼酸经a偶联得到化合物9或10。",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          },
+          "ev3": {
+            "bbox": [
+              5,
+              930,
+              1400,
+              1005
+            ],
+            "kind": "image_region",
+            "text": "Reagents and conditions: (a) Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%; (b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%.",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          },
+          "ev4": {
+            "bbox": [
+              578,
+              235,
+              834,
+              266
+            ],
+            "kind": "image_region",
+            "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          },
+          "ev5": {
+            "bbox": [
+              575,
+              235,
+              838,
+              260
+            ],
+            "kind": "image_region",
+            "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+            "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+          }
+        },
+        "unresolved": [],
+        "catalog_roles": {
+          "0": {
+            "role": "route_node",
+            "node_id": "n10",
+            "evidence": [
+              "ev2"
+            ]
+          },
+          "1": {
+            "role": "route_node",
+            "node_id": "n6",
+            "evidence": [
+              "ev1"
+            ]
+          },
+          "2": {
+            "role": "route_node",
+            "node_id": "n2",
+            "evidence": [
+              "ev0"
+            ]
+          },
+          "3": {
+            "role": "route_node",
+            "node_id": "n3",
+            "evidence": [
+              "ev0"
+            ]
+          },
+          "4": {
+            "role": "route_node",
+            "node_id": "n1",
+            "evidence": [
+              "ev0"
+            ]
+          },
+          "5": {
+            "role": "route_node",
+            "node_id": "n8",
+            "evidence": [
+              "ev2"
+            ]
+          },
+          "6": {
+            "role": "route_node",
+            "node_id": "n5",
+            "evidence": [
+              "ev1"
+            ]
+          },
+          "7": {
+            "role": "route_node",
+            "node_id": "n7",
+            "evidence": [
+              "ev2"
+            ]
+          },
+          "8": {
+            "role": "route_node",
+            "node_id": "n9",
+            "evidence": [
+              "ev2"
+            ]
+          },
+          "9": {
+            "role": "route_node",
+            "node_id": "n0",
+            "evidence": [
+              "ev0"
+            ]
+          },
+          "10": {
+            "role": "route_node",
+            "node_id": "n4",
+            "evidence": [
+              "ev1"
+            ]
+          }
+        }
+      },
+      "status": "needs_review",
+      "file_id": "jfile_01M9Q7VG4XKY95TCF3PF91PJX7",
+      "reports": [
+        {
+          "kind": "structure_review",
+          "round": 1,
+          "usage": {
+            "image_count": 2,
+            "input_tokens": 12877,
+            "output_tokens": 363
+          },
+          "result": {
+            "issues": [
+              {
+                "reason": "图中n2对应羟基联苯醛，图示名称为4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde，并列出的化合物11–13为取代位置变体；当前references仅列11–13，遗漏了图中明确标出的未编号羟基联苯醛名称，不能完整保留节点的图上指代。",
+                "pointer": "/route/nodes/n2/references",
+                "evidence": [
+                  "ev0"
+                ],
+                "issue_id": "ref-n2-compounds",
+                "criterion": "reference",
+                "current_value": [
+                  "11",
+                  "12",
+                  "13"
+                ],
+                "requested_change": "在n2的references中补录图示未编号羟基联苯醛名称，同时保留11、12、13编号；不要将图中名称作为新的路线节点。"
+              }
+            ],
+            "verdict": "revise",
+            "coverage": [
+              "目标图上方路线：n0+n1经a至n2，再经b或c至n3；核对A=B(OH)2/Br及11–13、1–4、8的位置列表。",
+              "目标图中间路线：n4+n5经a至n6；核对5–7的4′、3′、2′-OCHF2成员。",
+              "目标图下方路线：n7经b或c至n8，再与n9经a至n10；核对14、15及9、10的Y/Z成员映射。",
+              "核对图下注释a、b、c条件、箭头方向及三个独立路线；n2图示名称与references指代。"
+            ]
+          },
+          "file_sha256": "227e053cfe4e8c3a80b8802926e8a8d77bc23fe35943a69bec744bb18b3da3b3",
+          "file_version": 4,
+          "route_digest": "b1e7ad3d644e75706cff92f7d089053a425bff014bfcc95291e03cc39f3b207f",
+          "evidence_bindings": {
+            "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+            "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+            "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+            "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829"
+          }
+        },
+        {
+          "kind": "issue_response",
+          "responses": [
+            {
+              "reason": "n2.references已包含图示未编号名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，同时保留图上化合物编号；未新增路线节点。",
+              "evidence": [
+                "ev0",
+                "ev4"
+              ],
+              "issue_id": "ref-n2-compounds",
+              "disposition": "corrected"
+            }
+          ],
+          "file_version": 5,
+          "review_round": 1,
+          "route_digest": "c1237fb660efd51b7f5ac00258a6ac9e6b3fd33c34b7a01c74c8727c56e0a91e"
+        },
+        {
+          "kind": "issue_response",
+          "responses": [
+            {
+              "reason": "已在n2.references中保留图示未编号名称，并补齐原图列出的11、12、13；当前值满足审查要求。",
+              "evidence": [
+                "ev0",
+                "ev4"
+              ],
+              "issue_id": "ref-n2-compounds",
+              "disposition": "corrected"
+            }
+          ],
+          "file_version": 6,
+          "review_round": 1,
+          "route_digest": "7f246e069a2e37565a0200a2bd0acb4b420aaf3aeadf3bca22003bf643abce43"
+        },
+        {
+          "kind": "structure_review",
+          "round": 2,
+          "usage": {
+            "image_count": 2,
+            "input_tokens": 13001,
+            "output_tokens": 376
+          },
+          "result": {
+            "issues": [
+              {
+                "reason": "图中对11–13之前未编号的羟基中间体名称明确写作“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”；当前reference写成4′-hydroxy，却与该名称及列出的异构体不符。",
+                "pointer": "/route/nodes/n2/references/0",
+                "evidence": [
+                  "ev4"
+                ],
+                "issue_id": "ref-n2-name",
+                "criterion": "reference",
+                "current_value": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "requested_change": "将该reference逐字改为图中实际名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”之前，先核对原图名称；如确认图上读数不同，按原图逐字录入。"
+              }
+            ],
+            "verdict": "revise",
+            "coverage": [
+              "核对目标图上方路线：n0+n1经a至n2，再经b or c至n3；检查A的B(OH)2/Br选项及11–13、1–4和8成员与位置映射。",
+              "核对目标图中间路线：n4+n5经a至n6；检查5–7的4′、3′、2′成员映射。",
+              "核对目标图下方路线：n7经b or c至n8，再与n9经a至n10；检查14/15与9/10的Y、Z映射。",
+              "核对图中箭头方向、三个不连通路线、a/b/c脚注条件及目标图已有证据区域。"
+            ]
+          },
+          "file_sha256": "e5177f4f5461bc376d3730ce3d96fd7601938399ae5d389b2c8728ae469f433b",
+          "file_version": 6,
+          "route_digest": "7f246e069a2e37565a0200a2bd0acb4b420aaf3aeadf3bca22003bf643abce43",
+          "evidence_bindings": {
+            "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+            "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+            "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+            "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+            "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760"
+          }
+        },
+        {
+          "kind": "issue_response",
+          "responses": [
+            {
+              "reason": "审查意见指出的名称不符在当前权威值中不存在：n2.references/0已为“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，与目标图名称逐字一致。为支持核对，ev5记录了该名称所在的原图区域；不应将正确的图中文字改成其他写法。",
+              "evidence": [
+                "ev5"
+              ],
+              "issue_id": "ref-n2-name",
+              "disposition": "disputed"
+            }
+          ],
+          "file_version": 7,
+          "review_round": 2,
+          "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6"
+        },
+        {
+          "kind": "structure_review",
+          "round": 3,
+          "usage": {
+            "image_count": 2,
+            "input_tokens": 13106,
+            "output_tokens": 438
+          },
+          "result": {
+            "issues": [
+              {
+                "reason": "目标图在产物中间体下方只标示名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”及化合物11、12、13的定位列表。名称并非该中间体在图中的已标记指代，且其与11–13所列结构位置并不一致：名称为4′-OH/4-CHO，而11–13分别为3′-OH/4-CHO、2′-OH/4-CHO、2′-OH/3-CHO。当前references将未标注名称错误地并入该节点的图上指代。",
+                "pointer": "/route/nodes/n2/references",
+                "evidence": [
+                  "ev0"
+                ],
+                "issue_id": "ref-n2-hydroxy",
+                "criterion": "reference",
+                "current_value": [
+                  "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                  "11",
+                  "12",
+                  "13"
+                ],
+                "requested_change": "将n2.references改为图中明确列出的化合物编号11、12、13；如需记录图上名称，应保留在忠实的名称/说明字段中，不将其作为该节点参考标签。"
+              }
+            ],
+            "verdict": "revise",
+            "coverage": [
+              "目标图上方路线：n0+n1→n2（a）、n2→n3（b or c）；核对n0的A选项及n2、n3各化合物编号和定位列表。",
+              "目标图中间路线：n4+n5→n6（a）；核对化合物5–7的定位列表。",
+              "目标图下方路线：n7→n8（b or c）、n8+n9→n10（a）；核对化合物14、15及9、10的变量成员。",
+              "核对图下注释(a)、(b)、(c)反应条件及各箭头标签；b or c作为选项保留。"
+            ]
+          },
+          "file_sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9",
+          "file_version": 7,
+          "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6",
+          "evidence_bindings": {
+            "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+            "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+            "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+            "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+            "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760",
+            "ev5": "08080deaa03d06ce07615f40bc536721a9fa693aa6dd16290e01ddea07c66974"
+          }
+        }
+      ],
+      "feedback": {
+        "kind": "structure_review",
+        "round": 3,
+        "usage": {
+          "image_count": 2,
+          "input_tokens": 13106,
+          "output_tokens": 438
+        },
+        "result": {
+          "issues": [
+            {
+              "reason": "目标图在产物中间体下方只标示名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”及化合物11、12、13的定位列表。名称并非该中间体在图中的已标记指代，且其与11–13所列结构位置并不一致：名称为4′-OH/4-CHO，而11–13分别为3′-OH/4-CHO、2′-OH/4-CHO、2′-OH/3-CHO。当前references将未标注名称错误地并入该节点的图上指代。",
+              "pointer": "/route/nodes/n2/references",
+              "evidence": [
+                "ev0"
+              ],
+              "issue_id": "ref-n2-hydroxy",
+              "criterion": "reference",
+              "current_value": [
+                "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "11",
+                "12",
+                "13"
+              ],
+              "requested_change": "将n2.references改为图中明确列出的化合物编号11、12、13；如需记录图上名称，应保留在忠实的名称/说明字段中，不将其作为该节点参考标签。"
+            }
+          ],
+          "verdict": "revise",
+          "coverage": [
+            "目标图上方路线：n0+n1→n2（a）、n2→n3（b or c）；核对n0的A选项及n2、n3各化合物编号和定位列表。",
+            "目标图中间路线：n4+n5→n6（a）；核对化合物5–7的定位列表。",
+            "目标图下方路线：n7→n8（b or c）、n8+n9→n10（a）；核对化合物14、15及9、10的变量成员。",
+            "核对图下注释(a)、(b)、(c)反应条件及各箭头标签；b or c作为选项保留。"
+          ]
+        },
+        "file_sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9",
+        "file_version": 7,
+        "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6",
+        "evidence_bindings": {
+          "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+          "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+          "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+          "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+          "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760",
+          "ev5": "08080deaa03d06ce07615f40bc536721a9fa693aa6dd16290e01ddea07c66974"
+        }
+      },
+      "file_sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9",
+      "file_version": 7,
+      "format_checks": 0,
+      "representation": "inline_smiles",
+      "schema_version": "2.0",
+      "structure_reviews": 3,
+      "format_check_limit": 3,
+      "approved_route_digest": null,
+      "chemical_content_reviewed": false
+    }
+  },
+  "file": {
+    "file_id": "jfile_01M9Q7VG4XKY95TCF3PF91PJX7",
+    "version": 7,
+    "sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9"
+  },
+  "working_file": {
+    "hydration": {
+      "members": {},
+      "nodes": {},
+      "unresolved": []
+    },
+    "identity": {
+      "schema_version": "route-draft-1",
+      "session_id": "sess_01M9Q7V6CG4GC758GZXWQ50Q7B",
+      "task_id": "task_01M9Q7V6FCF38DKMZCTAM6BJ2R"
+    },
+    "molecule_catalog": {
+      "blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+      "error": null,
+      "height": 1200,
+      "img_path": "merged_images/0f7b7b4c20f0bd61b4287a4b7c779195c20d11c7f91e0bb8a2a84f2d37821bb1.jpg",
+      "index": 1,
+      "molecule_count": 11,
+      "molecules": [
+        {
+          "bbox": [
+            769.5133056640625,
+            675.24462890625,
+            914.6336669921875,
+            862.07373046875
+          ],
+          "confidence": 0.926355242729187,
+          "crop_blob_ref": "f24402bc866cc2263a0c967611fd25d6abef142febf5128e29b37c621ca8bddf",
+          "error": null,
+          "esmi": "*Sc1ccccc1-c1ccc(C=O)cc1<sep><a>0:CHYZ</a>",
+          "groups": "<a>0:CHYZ</a>",
+          "index": 0,
+          "markush": true,
+          "smi": "*Sc1ccccc1-c1ccc(C=O)cc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            704.1915893554688,
+            360.75738525390625,
+            837.4638061523438,
+            549.349365234375
+          ],
+          "confidence": 0.9250494241714478,
+          "crop_blob_ref": "990b093dc7dafd7bf3728019725bb1317de5a1d58b7745c3f5fee4d46634aa36",
+          "error": null,
+          "esmi": "O=Cc1ccc(-c2ccccc2)cc1<sep><r>1:OCHF2</r>",
+          "groups": "<r>1:OCHF2</r>",
+          "index": 1,
+          "markush": true,
+          "smi": "O=Cc1ccc(-c2ccccc2)cc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            696.7269287109375,
+            48.33797073364258,
+            796.618896484375,
+            219.45401000976562
+          ],
+          "confidence": 0.9191069006919861,
+          "crop_blob_ref": "775a67dff29e2bd998d6061ad79eda0319a04dc1894cb49ed1d4ea437bcb3f4b",
+          "error": null,
+          "esmi": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OH</r>",
+          "groups": "<r>0:CHO</r><r>1:OH</r>",
+          "index": 2,
+          "markush": true,
+          "smi": "c1ccc(-c2ccccc2)cc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            983.9572143554688,
+            46.54205322265625,
+            1122.3909912109375,
+            218.22239685058594
+          ],
+          "confidence": 0.9190335273742676,
+          "crop_blob_ref": "5071d2aeb6b263d46617f9e1b7ab9fe350122999f182a391575199cf8146c303",
+          "error": null,
+          "esmi": "c1ccc(-c2ccccc2)cc1<sep><r>0:CHO</r><r>1:OCHYZ</r>",
+          "groups": "<r>0:CHO</r><r>1:OCHYZ</r>",
+          "index": 3,
+          "markush": true,
+          "smi": "c1ccc(-c2ccccc2)cc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            448.3896179199219,
+            87.06050872802734,
+            548.0061645507812,
+            186.5540313720703
+          ],
+          "confidence": 0.9161187410354614,
+          "crop_blob_ref": "7c7db34bb1e9587033a1b19c7bda14b21835126b012f1398da9ff2aee119c83a",
+          "error": null,
+          "esmi": "*c1ccccc1<sep><a>0:A</a><r>0:OH</r>",
+          "groups": "<a>0:A</a><r>0:OH</r>",
+          "index": 4,
+          "markush": true,
+          "smi": "*c1ccccc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            500.1180114746094,
+            736.0814819335938,
+            644.0947265625,
+            835.2853393554688
+          ],
+          "confidence": 0.9112043976783752,
+          "crop_blob_ref": "82cb1dade043519ef4cd69e4e85b865d9c9c5f69041e97ec12906b58f3a53df3",
+          "error": null,
+          "esmi": "*Sc1ccccc1Br<sep><a>0:CHYZ</a>",
+          "groups": "<a>0:CHYZ</a>",
+          "index": 5,
+          "markush": true,
+          "smi": "*Sc1ccccc1Br",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            424.4626159667969,
+            415.7988586425781,
+            560.6744995117188,
+            514.9046630859375
+          ],
+          "confidence": 0.9081282019615173,
+          "crop_blob_ref": "1b03ffa690cdb875297dbdd94610fd6e75437b5ab951b288b8306b687b338386",
+          "error": null,
+          "esmi": "Brc1ccccc1<sep><r>0:OCHF2</r>",
+          "groups": "<r>0:OCHF2</r>",
+          "index": 6,
+          "markush": true,
+          "smi": "Brc1ccccc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            282.6336975097656,
+            735.8907470703125,
+            382.7093811035156,
+            835.50341796875
+          ],
+          "confidence": 0.9032247066497803,
+          "crop_blob_ref": "2c8bd2257207ceca7e235c5ec5d89d987037cb169c6c4118d0751de366142884",
+          "error": null,
+          "esmi": "Sc1ccccc1Br<sep>",
+          "groups": "",
+          "index": 7,
+          "markush": false,
+          "smi": "Sc1ccccc1Br",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            281.8308410644531,
+            403.24334716796875,
+            372.2555847167969,
+            544.056884765625
+          ],
+          "confidence": 0.8985534310340881,
+          "crop_blob_ref": "4f69ecba66d0e73cb95b465f2ab261e5e17086746b692328bd074ca754d9d18e",
+          "error": null,
+          "esmi": "O=Cc1ccc(B(O)O)cc1<sep>",
+          "groups": "",
+          "index": 8,
+          "markush": false,
+          "smi": "O=Cc1ccc(B(O)O)cc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            282.88397216796875,
+            72.9832763671875,
+            374.047119140625,
+            192.7527313232422
+          ],
+          "confidence": 0.8822952508926392,
+          "crop_blob_ref": "00fd93705346b8b10d8881a8fd2cc8fb0e438e1adfc11a2af36eba6e0e4d7196",
+          "error": null,
+          "esmi": "*c1ccccc1<sep><a>0:A</a><r>0:CHO</r>",
+          "groups": "<a>0:A</a><r>0:CHO</r>",
+          "index": 9,
+          "markush": true,
+          "smi": "*c1ccccc1",
+          "sru": false,
+          "status": "recognized"
+        },
+        {
+          "bbox": [
+            661.2775268554688,
+            640.7855224609375,
+            748.1924438476562,
+            781.3455810546875
+          ],
+          "confidence": 0.8637291193008423,
+          "crop_blob_ref": "b0e378cb8a281f7c30646132ca9f1a115aa45fb8b8730ea3b39e3292ff04cd17",
+          "error": null,
+          "esmi": "O=Cc1ccc(B(O)O)cc1<sep>",
+          "groups": "",
+          "index": 10,
+          "markush": false,
+          "smi": "O=Cc1ccc(B(O)O)cc1",
+          "sru": false,
+          "status": "recognized"
+        }
+      ],
+      "status": "processed",
+      "width": 1409
+    },
+    "route": {
+      "catalog_roles": {
+        "0": {
+          "evidence": [
+            "ev2"
+          ],
+          "node_id": "n10",
+          "role": "route_node"
+        },
+        "1": {
+          "evidence": [
+            "ev1"
+          ],
+          "node_id": "n6",
+          "role": "route_node"
+        },
+        "10": {
+          "evidence": [
+            "ev1"
+          ],
+          "node_id": "n4",
+          "role": "route_node"
+        },
+        "2": {
+          "evidence": [
+            "ev0"
+          ],
+          "node_id": "n2",
+          "role": "route_node"
+        },
+        "3": {
+          "evidence": [
+            "ev0"
+          ],
+          "node_id": "n3",
+          "role": "route_node"
+        },
+        "4": {
+          "evidence": [
+            "ev0"
+          ],
+          "node_id": "n1",
+          "role": "route_node"
+        },
+        "5": {
+          "evidence": [
+            "ev2"
+          ],
+          "node_id": "n8",
+          "role": "route_node"
+        },
+        "6": {
+          "evidence": [
+            "ev1"
+          ],
+          "node_id": "n5",
+          "role": "route_node"
+        },
+        "7": {
+          "evidence": [
+            "ev2"
+          ],
+          "node_id": "n7",
+          "role": "route_node"
+        },
+        "8": {
+          "evidence": [
+            "ev2"
+          ],
+          "node_id": "n9",
+          "role": "route_node"
+        },
+        "9": {
+          "evidence": [
+            "ev0"
+          ],
+          "node_id": "n0",
+          "role": "route_node"
+        }
+      },
+      "evidence": {
+        "ev0": {
+          "bbox": [
+            275,
+            45,
+            1150,
+            335
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "上方路线：A取B(OH)2或Br的芳基醛与带OH的芳基偶联，箭头a；产物再经b or c得到含OCHYZ产物。图列化合物1–4、8及相关羟基中间体11–13的位置说明。"
+        },
+        "ev1": {
+          "bbox": [
+            275,
+            350,
+            865,
+            655
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "中间路线：甲酰基苯硼酸与溴代OCHF2芳基化合物经a偶联，得到化合物5–7。"
+        },
+        "ev2": {
+          "bbox": [
+            275,
+            635,
+            930,
+            920
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "下方路线：溴代苯硫酚经b or c得到中间体14或15，再与甲酰基苯硼酸经a偶联得到化合物9或10。"
+        },
+        "ev3": {
+          "bbox": [
+            5,
+            930,
+            1400,
+            1005
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "Reagents and conditions: (a) Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%; (b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%."
+        },
+        "ev4": {
+          "bbox": [
+            578,
+            235,
+            834,
+            266
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde"
+        },
+        "ev5": {
+          "bbox": [
+            575,
+            235,
+            838,
+            260
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde"
+        }
+      },
+      "nodes": {
+        "n0": {
+          "description": "上方路线起始芳基醛；图示变量A。",
+          "evidence": [
+            "ev0"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {},
+              "reference": "A = B(OH)2",
+              "scaffold": {
+                "molecule_index": 9
+              },
+              "source_row": {
+                "A": "B(OH)2"
+              },
+              "substituents": {
+                "A": {
+                  "kind": "text",
+                  "text": "B(OH)2"
+                }
+              },
+              "variant_id": "n0-v1"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {},
+              "reference": "A = Br",
+              "scaffold": {
+                "molecule_index": 9
+              },
+              "source_row": {
+                "A": "Br"
+              },
+              "substituents": {
+                "A": {
+                  "kind": "text",
+                  "text": "Br"
+                }
+              },
+              "variant_id": "n0-v2"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 9,
+          "references": [],
+          "variable_definitions": {
+            "domains": {
+              "A": [
+                {
+                  "kind": "text",
+                  "text": "B(OH)2"
+                },
+                {
+                  "kind": "text",
+                  "text": "Br"
+                }
+              ]
+            },
+            "evidence": [
+              "ev0"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "A = B(OH)2, Br"
+          }
+        },
+        "n1": {
+          "description": "上方路线羟基芳基偶联伙伴。",
+          "evidence": [
+            "ev0"
+          ],
+          "kind": "concrete",
+          "molecule_index": 4,
+          "references": []
+        },
+        "n10": {
+          "description": "下方路线硫代联芳基醛产物；图列化合物9、10。",
+          "evidence": [
+            "ev2"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev2"
+              ],
+              "positions": {},
+              "reference": "9",
+              "scaffold": {
+                "molecule_index": 0
+              },
+              "source_row": {
+                "compound": "9",
+                "variables": "Y = H, Z = F"
+              },
+              "substituents": {
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n10-v9"
+            },
+            {
+              "evidence": [
+                "ev2"
+              ],
+              "positions": {},
+              "reference": "10",
+              "scaffold": {
+                "molecule_index": 0
+              },
+              "source_row": {
+                "compound": "10",
+                "variables": "Y = Z = F"
+              },
+              "substituents": {
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n10-v10"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 0,
+          "references": [
+            "9",
+            "10"
+          ],
+          "variable_definitions": {
+            "domains": {},
+            "evidence": [
+              "ev2"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "9: Y = H, Z = F; 10: Y = Z = F"
+          }
+        },
+        "n2": {
+          "description": "上方路线羟基联芳基醛中间体；图列化合物11–13。",
+          "evidence": [
+            "ev0"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "3′": "3′",
+                "4": "4"
+              },
+              "reference": "11",
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "source_row": {
+                "compound": "11",
+                "substituents": "4-CHO, 3′-OH"
+              },
+              "substituents": {
+                "3′": {
+                  "kind": "text",
+                  "text": "OH"
+                },
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n2-v11"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "2′": "2′",
+                "4": "4"
+              },
+              "reference": "12",
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "source_row": {
+                "compound": "12",
+                "substituents": "4-CHO, 2′-OH"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OH"
+                },
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n2-v12"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "2′": "2′",
+                "3": "3"
+              },
+              "reference": "13",
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "source_row": {
+                "compound": "13",
+                "substituents": "3-CHO, 2′-OH"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OH"
+                },
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n2-v13"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 2,
+          "references": [
+            "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+            "11",
+            "12",
+            "13"
+          ],
+          "variable_definitions": {
+            "domains": {},
+            "evidence": [
+              "ev0"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "11: 4-CHO, 3′-OH; 12: 4-CHO, 2′-OH; 13: 3-CHO, 2′-OH"
+          }
+        },
+        "n3": {
+          "description": "上方路线烷氧基联芳基醛产物；图示OCHYZ及化合物编号。",
+          "evidence": [
+            "ev0"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "4": "4",
+                "4′": "4′"
+              },
+              "reference": "1",
+              "scaffold": {
+                "molecule_index": 3
+              },
+              "source_row": {
+                "compound": "1",
+                "substituents": "4-CHO, 4′-OCH2F"
+              },
+              "substituents": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "4′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                }
+              },
+              "variant_id": "n3-v1"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "3′": "3′",
+                "4": "4"
+              },
+              "reference": "2",
+              "scaffold": {
+                "molecule_index": 3
+              },
+              "source_row": {
+                "compound": "2",
+                "substituents": "4-CHO, 3′-OCH2F"
+              },
+              "substituents": {
+                "3′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                },
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n3-v2"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "2′": "2′",
+                "4": "4"
+              },
+              "reference": "3",
+              "scaffold": {
+                "molecule_index": 3
+              },
+              "source_row": {
+                "compound": "3",
+                "substituents": "4-CHO, 2′-OCH2F"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                },
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n3-v3"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "2′": "2′",
+                "3": "3"
+              },
+              "reference": "4",
+              "scaffold": {
+                "molecule_index": 3
+              },
+              "source_row": {
+                "compound": "4",
+                "substituents": "3-CHO, 2′-OCH2F"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                },
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n3-v4"
+            },
+            {
+              "evidence": [
+                "ev0"
+              ],
+              "positions": {
+                "2′": "2′",
+                "3": "3"
+              },
+              "reference": "8",
+              "scaffold": {
+                "molecule_index": 3
+              },
+              "source_row": {
+                "compound": "8",
+                "substituents": "3-CHO, 2′-OCHF2"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OCHF2"
+                },
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                }
+              },
+              "variant_id": "n3-v8"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 3,
+          "references": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "8"
+          ],
+          "variable_definitions": {
+            "domains": {},
+            "evidence": [
+              "ev0"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "1: 4-CHO, 4′-OCH2F; 2: 4-CHO, 3′-OCH2F; 3: 4-CHO, 2′-OCH2F; 4: 3-CHO, 2′-OCH2F; 8: 3-CHO, 2′-OCHF2"
+          }
+        },
+        "n4": {
+          "description": "中间路线甲酰基苯硼酸偶联伙伴。",
+          "evidence": [
+            "ev1"
+          ],
+          "kind": "concrete",
+          "molecule_index": 10,
+          "references": []
+        },
+        "n5": {
+          "description": "中间路线溴代OCHF2芳基偶联伙伴。",
+          "evidence": [
+            "ev1"
+          ],
+          "kind": "concrete",
+          "molecule_index": 6,
+          "references": []
+        },
+        "n6": {
+          "description": "中间路线OCHF2联芳基醛产物；图列化合物5–7。",
+          "evidence": [
+            "ev1"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev1"
+              ],
+              "positions": {
+                "4′": "4′"
+              },
+              "reference": "5",
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "source_row": {
+                "compound": "5",
+                "substituents": "4′-OCHF2"
+              },
+              "substituents": {
+                "4′": {
+                  "kind": "text",
+                  "text": "OCHF2"
+                }
+              },
+              "variant_id": "n6-v5"
+            },
+            {
+              "evidence": [
+                "ev1"
+              ],
+              "positions": {
+                "3′": "3′"
+              },
+              "reference": "6",
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "source_row": {
+                "compound": "6",
+                "substituents": "3′-OCHF2"
+              },
+              "substituents": {
+                "3′": {
+                  "kind": "text",
+                  "text": "OCHF2"
+                }
+              },
+              "variant_id": "n6-v6"
+            },
+            {
+              "evidence": [
+                "ev1"
+              ],
+              "positions": {
+                "2′": "2′"
+              },
+              "reference": "7",
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "source_row": {
+                "compound": "7",
+                "substituents": "2′-OCHF2"
+              },
+              "substituents": {
+                "2′": {
+                  "kind": "text",
+                  "text": "OCHF2"
+                }
+              },
+              "variant_id": "n6-v7"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 1,
+          "references": [
+            "5",
+            "6",
+            "7"
+          ],
+          "variable_definitions": {
+            "domains": {},
+            "evidence": [
+              "ev1"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "5: 4′-OCHF2; 6: 3′-OCHF2; 7: 2′-OCHF2"
+          }
+        },
+        "n7": {
+          "description": "下方路线溴代苯硫酚起始物。",
+          "evidence": [
+            "ev2"
+          ],
+          "kind": "concrete",
+          "molecule_index": 7,
+          "references": []
+        },
+        "n8": {
+          "description": "下方路线S-烷基化溴代苯中间体；图示SCHYZ及化合物14、15。",
+          "evidence": [
+            "ev2"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev2"
+              ],
+              "positions": {},
+              "reference": "14",
+              "scaffold": {
+                "molecule_index": 5
+              },
+              "source_row": {
+                "compound": "14",
+                "variables": "Y = H, Z = F"
+              },
+              "substituents": {
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n8-v14"
+            },
+            {
+              "evidence": [
+                "ev2"
+              ],
+              "positions": {},
+              "reference": "15",
+              "scaffold": {
+                "molecule_index": 5
+              },
+              "source_row": {
+                "compound": "15",
+                "variables": "Y = Z = F"
+              },
+              "substituents": {
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n8-v15"
+            }
+          ],
+          "kind": "generic",
+          "molecule_index": 5,
+          "references": [
+            "14",
+            "15"
+          ],
+          "variable_definitions": {
+            "domains": {},
+            "evidence": [
+              "ev2"
+            ],
+            "member_mapping_status": "resolved_from_target",
+            "raw_text": "14: Y = H, Z = F; 15: Y = Z = F"
+          }
+        },
+        "n9": {
+          "description": "下方路线甲酰基苯硼酸偶联伙伴。",
+          "evidence": [
+            "ev2"
+          ],
+          "kind": "concrete",
+          "molecule_index": 8,
+          "references": []
+        }
+      },
+      "steps": {
+        "s0": {
+          "conditions": [
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "a",
+              "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%"
+            }
+          ],
+          "conditions_status": "reported",
+          "display_order": 1,
+          "evidence": [
+            "ev0"
+          ],
+          "label": "a",
+          "products": [
+            "n2"
+          ],
+          "reactants": [
+            "n0",
+            "n1"
+          ],
+          "relation_kind": "reaction"
+        },
+        "s1": {
+          "conditions": [
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "b",
+              "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%"
+            },
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "c",
+              "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%"
+            }
+          ],
+          "conditions_status": "reported",
+          "display_order": 2,
+          "evidence": [
+            "ev0"
+          ],
+          "label": "b or c",
+          "products": [
+            "n3"
+          ],
+          "reactants": [
+            "n2"
+          ],
+          "relation_kind": "reaction"
+        },
+        "s2": {
+          "conditions": [
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "a",
+              "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%"
+            }
+          ],
+          "conditions_status": "reported",
+          "display_order": 3,
+          "evidence": [
+            "ev1"
+          ],
+          "label": "a",
+          "products": [
+            "n6"
+          ],
+          "reactants": [
+            "n4",
+            "n5"
+          ],
+          "relation_kind": "reaction"
+        },
+        "s3": {
+          "conditions": [
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "b",
+              "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%"
+            },
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "c",
+              "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%"
+            }
+          ],
+          "conditions_status": "reported",
+          "display_order": 4,
+          "evidence": [
+            "ev2"
+          ],
+          "label": "b or c",
+          "products": [
+            "n8"
+          ],
+          "reactants": [
+            "n7"
+          ],
+          "relation_kind": "reaction"
+        },
+        "s4": {
+          "conditions": [
+            {
+              "evidence": [
+                "ev3"
+              ],
+              "label": "a",
+              "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%"
+            }
+          ],
+          "conditions_status": "reported",
+          "display_order": 5,
+          "evidence": [
+            "ev2"
+          ],
+          "label": "a",
+          "products": [
+            "n10"
+          ],
+          "reactants": [
+            "n8",
+            "n9"
+          ],
+          "relation_kind": "reaction"
+        }
+      },
+      "unresolved": []
+    },
+    "source": {
+      "annotated_image": {
+        "blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2",
+        "mime": "image/png"
+      },
+      "block_ref": "blk:2:1",
+      "classification_id": "fcls_01M9HKHYS7XQWJZMMT3DYY1914",
+      "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+      "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+      "parse_generation": 0,
+      "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+    }
+  },
+  "execution": {
+    "input": {
+      "mode": "with_hydration",
+      "file_id": "jfile_01M9Q7VG4XKY95TCF3PF91PJX7",
+      "max_actions": 100,
+      "format_check_limit": 3
+    },
+    "phase": "structure",
+    "status": "needs_review",
+    "actions": 16,
+    "history": [
+      {
+        "action": "patch",
+        "reason": "根据目标图逐一识别三条独立路线：上方由可变A芳基醛与羟基芳基偶联、再进行可选烷氧基化；中间由甲酰基苯硼酸与溴代二氟甲氧基苯偶联；下方由溴代苯硫酚先烷基化、再与甲酰基苯硼酸偶联。先建立图示节点、箭头及区域证据；条件脚注选项按原文保留。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "add",
+              "path": "/route/evidence/ev0",
+              "value": {
+                "bbox": [
+                  275,
+                  45,
+                  1150,
+                  335
+                ],
+                "kind": "image_region",
+                "text": "上方路线：A取B(OH)2或Br的芳基醛与带OH的芳基偶联，箭头a；产物再经b or c得到含OCHYZ产物。图列化合物1–4、8及相关羟基中间体11–13的位置说明。",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/evidence/ev1",
+              "value": {
+                "bbox": [
+                  275,
+                  350,
+                  865,
+                  655
+                ],
+                "kind": "image_region",
+                "text": "中间路线：甲酰基苯硼酸与溴代OCHF2芳基化合物经a偶联，得到化合物5–7。",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/evidence/ev2",
+              "value": {
+                "bbox": [
+                  275,
+                  635,
+                  930,
+                  920
+                ],
+                "kind": "image_region",
+                "text": "下方路线：溴代苯硫酚经b or c得到中间体14或15，再与甲酰基苯硼酸经a偶联得到化合物9或10。",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/evidence/ev3",
+              "value": {
+                "bbox": [
+                  5,
+                  930,
+                  1400,
+                  1005
+                ],
+                "kind": "image_region",
+                "text": "Reagents and conditions: (a) Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%; (b) ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%; (c) BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%.",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n0",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev0"
+                ],
+                "references": [],
+                "description": "上方路线起始芳基醛；图示变量A。",
+                "molecule_index": 9,
+                "variable_definitions": {
+                  "domains": {
+                    "A": [
+                      {
+                        "kind": "text",
+                        "text": "B(OH)2"
+                      },
+                      {
+                        "kind": "text",
+                        "text": "Br"
+                      }
+                    ]
+                  },
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "raw_text": "A = B(OH)2, Br",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n1",
+              "value": {
+                "kind": "concrete",
+                "evidence": [
+                  "ev0"
+                ],
+                "references": [],
+                "description": "上方路线羟基芳基偶联伙伴。",
+                "molecule_index": 4
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n2",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev0"
+                ],
+                "references": [
+                  "11",
+                  "12",
+                  "13"
+                ],
+                "description": "上方路线羟基联芳基醛中间体；图列化合物11–13。",
+                "molecule_index": 2,
+                "variable_definitions": {
+                  "domains": {},
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "raw_text": "11: 4-CHO, 3′-OH; 12: 4-CHO, 2′-OH; 13: 3-CHO, 2′-OH",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n3",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev0"
+                ],
+                "references": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "8"
+                ],
+                "description": "上方路线烷氧基联芳基醛产物；图示OCHYZ及化合物编号。",
+                "molecule_index": 3,
+                "variable_definitions": {
+                  "domains": {},
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "raw_text": "1: 4-CHO, 4′-OCH2F; 2: 4-CHO, 3′-OCH2F; 3: 4-CHO, 2′-OCH2F; 4: 3-CHO, 2′-OCH2F; 8: 3-CHO, 2′-OCHF2",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n4",
+              "value": {
+                "kind": "concrete",
+                "evidence": [
+                  "ev1"
+                ],
+                "references": [],
+                "description": "中间路线甲酰基苯硼酸偶联伙伴。",
+                "molecule_index": 10
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n5",
+              "value": {
+                "kind": "concrete",
+                "evidence": [
+                  "ev1"
+                ],
+                "references": [],
+                "description": "中间路线溴代OCHF2芳基偶联伙伴。",
+                "molecule_index": 6
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n6",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev1"
+                ],
+                "references": [
+                  "5",
+                  "6",
+                  "7"
+                ],
+                "description": "中间路线OCHF2联芳基醛产物；图列化合物5–7。",
+                "molecule_index": 1,
+                "variable_definitions": {
+                  "domains": {},
+                  "evidence": [
+                    "ev1"
+                  ],
+                  "raw_text": "5: 4′-OCHF2; 6: 3′-OCHF2; 7: 2′-OCHF2",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n7",
+              "value": {
+                "kind": "concrete",
+                "evidence": [
+                  "ev2"
+                ],
+                "references": [],
+                "description": "下方路线溴代苯硫酚起始物。",
+                "molecule_index": 7
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n8",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev2"
+                ],
+                "references": [
+                  "14",
+                  "15"
+                ],
+                "description": "下方路线S-烷基化溴代苯中间体；图示SCHYZ及化合物14、15。",
+                "molecule_index": 5,
+                "variable_definitions": {
+                  "domains": {},
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "raw_text": "14: Y = H, Z = F; 15: Y = Z = F",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n9",
+              "value": {
+                "kind": "concrete",
+                "evidence": [
+                  "ev2"
+                ],
+                "references": [],
+                "description": "下方路线甲酰基苯硼酸偶联伙伴。",
+                "molecule_index": 8
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n10",
+              "value": {
+                "kind": "generic",
+                "evidence": [
+                  "ev2"
+                ],
+                "references": [
+                  "9",
+                  "10"
+                ],
+                "description": "下方路线硫代联芳基醛产物；图列化合物9、10。",
+                "molecule_index": 0,
+                "variable_definitions": {
+                  "domains": {},
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "raw_text": "9: Y = H, Z = F; 10: Y = Z = F",
+                  "member_mapping_status": "unresolved"
+                }
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/steps/s0",
+              "value": {
+                "label": "a",
+                "evidence": [
+                  "ev0"
+                ],
+                "products": [
+                  "n2"
+                ],
+                "reactants": [
+                  "n0",
+                  "n1"
+                ],
+                "conditions": [
+                  {
+                    "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                    "label": "a",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  }
+                ],
+                "display_order": 1,
+                "relation_kind": "reaction",
+                "conditions_status": "reported"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/steps/s1",
+              "value": {
+                "label": "b or c",
+                "evidence": [
+                  "ev0"
+                ],
+                "products": [
+                  "n3"
+                ],
+                "reactants": [
+                  "n2"
+                ],
+                "conditions": [
+                  {
+                    "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%",
+                    "label": "b",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  },
+                  {
+                    "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%",
+                    "label": "c",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  }
+                ],
+                "display_order": 2,
+                "relation_kind": "reaction",
+                "conditions_status": "reported"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/steps/s2",
+              "value": {
+                "label": "a",
+                "evidence": [
+                  "ev1"
+                ],
+                "products": [
+                  "n6"
+                ],
+                "reactants": [
+                  "n4",
+                  "n5"
+                ],
+                "conditions": [
+                  {
+                    "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                    "label": "a",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  }
+                ],
+                "display_order": 3,
+                "relation_kind": "reaction",
+                "conditions_status": "reported"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/steps/s3",
+              "value": {
+                "label": "b or c",
+                "evidence": [
+                  "ev2"
+                ],
+                "products": [
+                  "n8"
+                ],
+                "reactants": [
+                  "n7"
+                ],
+                "conditions": [
+                  {
+                    "text": "ClCH2F (2.0 M in DMF), Cs2CO3, DMF, −78 °C to rt, on, 59–84%",
+                    "label": "b",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  },
+                  {
+                    "text": "BrF2CP(O)(OEt)2, KOH, ACN/H2O, −78 °C to rt, on, 40–81%",
+                    "label": "c",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  }
+                ],
+                "display_order": 4,
+                "relation_kind": "reaction",
+                "conditions_status": "reported"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/steps/s4",
+              "value": {
+                "label": "a",
+                "evidence": [
+                  "ev2"
+                ],
+                "products": [
+                  "n10"
+                ],
+                "reactants": [
+                  "n8",
+                  "n9"
+                ],
+                "conditions": [
+                  {
+                    "text": "Pd(PPh3)4, Na2CO3, toluene/EtOH/H2O or THF/H2O, MW, 100/120/130 °C, 20 min or Δ, on, 49–90%",
+                    "label": "a",
+                    "evidence": [
+                      "ev3"
+                    ]
+                  }
+                ],
+                "display_order": 5,
+                "relation_kind": "reaction",
+                "conditions_status": "reported"
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/9",
+              "value": {
+                "role": "route_node",
+                "node_id": "n0",
+                "evidence": [
+                  "ev0"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/4",
+              "value": {
+                "role": "route_node",
+                "node_id": "n1",
+                "evidence": [
+                  "ev0"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/2",
+              "value": {
+                "role": "route_node",
+                "node_id": "n2",
+                "evidence": [
+                  "ev0"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/3",
+              "value": {
+                "role": "route_node",
+                "node_id": "n3",
+                "evidence": [
+                  "ev0"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/10",
+              "value": {
+                "role": "route_node",
+                "node_id": "n4",
+                "evidence": [
+                  "ev1"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/6",
+              "value": {
+                "role": "route_node",
+                "node_id": "n5",
+                "evidence": [
+                  "ev1"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/1",
+              "value": {
+                "role": "route_node",
+                "node_id": "n6",
+                "evidence": [
+                  "ev1"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/7",
+              "value": {
+                "role": "route_node",
+                "node_id": "n7",
+                "evidence": [
+                  "ev2"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/5",
+              "value": {
+                "role": "route_node",
+                "node_id": "n8",
+                "evidence": [
+                  "ev2"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/8",
+              "value": {
+                "role": "route_node",
+                "node_id": "n9",
+                "evidence": [
+                  "ev2"
+                ]
+              }
+            },
+            {
+              "op": "add",
+              "path": "/route/catalog_roles/0",
+              "value": {
+                "role": "route_node",
+                "node_id": "n10",
+                "evidence": [
+                  "ev2"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "自查发现所有通式节点都缺少逐成员 groups；图中已有逐项编号及取代位置说明，先补录上方路线成员，保留原文编号、逐字单元格与图像目录索引，不将 b/c 选项合并成同一成员。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "add",
+              "path": "/route/nodes/n0/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 9
+                  },
+                  "positions": {},
+                  "reference": null,
+                  "source_row": {
+                    "A": "A = B(OH)2"
+                  },
+                  "variant_id": "n0-v1",
+                  "substituents": {
+                    "A": {
+                      "kind": "text",
+                      "text": "B(OH)2"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 9
+                  },
+                  "positions": {},
+                  "reference": null,
+                  "source_row": {
+                    "A": "A = Br"
+                  },
+                  "variant_id": "n0-v2",
+                  "substituents": {
+                    "A": {
+                      "kind": "text",
+                      "text": "Br"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n2/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "4": "CHO",
+                    "3′": "OH"
+                  },
+                  "reference": "11",
+                  "source_row": {
+                    "compound": "11",
+                    "substitution": "4-CHO, 3′-OH"
+                  },
+                  "variant_id": "n2-v11",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "3′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "4": "CHO",
+                    "2′": "OH"
+                  },
+                  "reference": "12",
+                  "source_row": {
+                    "compound": "12",
+                    "substitution": "4-CHO, 2′-OH"
+                  },
+                  "variant_id": "n2-v12",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "3": "CHO",
+                    "2′": "OH"
+                  },
+                  "reference": "13",
+                  "source_row": {
+                    "compound": "13",
+                    "substitution": "3-CHO, 2′-OH"
+                  },
+                  "variant_id": "n2-v13",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n3/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "CHO",
+                    "4′": "OCH2F"
+                  },
+                  "reference": "1",
+                  "source_row": {
+                    "compound": "1",
+                    "substitution": "4-CHO, 4′-OCH2F"
+                  },
+                  "variant_id": "n3-v1",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "4′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "CHO",
+                    "3′": "OCH2F"
+                  },
+                  "reference": "2",
+                  "source_row": {
+                    "compound": "2",
+                    "substitution": "4-CHO, 3′-OCH2F"
+                  },
+                  "variant_id": "n3-v2",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "3′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "CHO",
+                    "2′": "OCH2F"
+                  },
+                  "reference": "3",
+                  "source_row": {
+                    "compound": "3",
+                    "substitution": "4-CHO, 2′-OCH2F"
+                  },
+                  "variant_id": "n3-v3",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "3": "CHO",
+                    "2′": "OCH2F"
+                  },
+                  "reference": "4",
+                  "source_row": {
+                    "compound": "4",
+                    "substitution": "3-CHO, 2′-OCH2F"
+                  },
+                  "variant_id": "n3-v4",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "3": "CHO",
+                    "2′": "OCHF2"
+                  },
+                  "reference": "8",
+                  "source_row": {
+                    "compound": "8",
+                    "substitution": "3-CHO, 2′-OCHF2"
+                  },
+                  "variant_id": "n3-v8",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCHF2"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "修复上次补丁导致的成员结构校验错误，并按字段约定将骨架位点与取代基身份分开：positions仅保留位置标签，取代基写入substituents；无化合物编号的A取值用图中原文作成员reference。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "replace",
+              "path": "/route/nodes/n0/groups/0/reference",
+              "value": "A = B(OH)2"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n0/groups/1/reference",
+              "value": "A = Br"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/0/positions",
+              "value": {
+                "4": "4",
+                "3′": "3′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/1/positions",
+              "value": {
+                "4": "4",
+                "2′": "2′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/2/positions",
+              "value": {
+                "3": "3",
+                "2′": "2′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/0/substituents",
+              "value": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "3′": {
+                  "kind": "text",
+                  "text": "OH"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/1/substituents",
+              "value": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "2′": {
+                  "kind": "text",
+                  "text": "OH"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/groups/2/substituents",
+              "value": {
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "2′": {
+                  "kind": "text",
+                  "text": "OH"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/0/positions",
+              "value": {
+                "4": "4",
+                "4′": "4′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/1/positions",
+              "value": {
+                "4": "4",
+                "3′": "3′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/2/positions",
+              "value": {
+                "4": "4",
+                "2′": "2′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/3/positions",
+              "value": {
+                "3": "3",
+                "2′": "2′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/4/positions",
+              "value": {
+                "3": "3",
+                "2′": "2′"
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/0/substituents",
+              "value": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "4′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/1/substituents",
+              "value": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "3′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/2/substituents",
+              "value": {
+                "4": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "2′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/3/substituents",
+              "value": {
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "2′": {
+                  "kind": "text",
+                  "text": "OCH2F"
+                }
+              }
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/groups/4/substituents",
+              "value": {
+                "3": {
+                  "kind": "text",
+                  "text": "CHO"
+                },
+                "2′": {
+                  "kind": "text",
+                  "text": "OCHF2"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "上次补丁因 groups 尚不存在而整体未生效；先按目标图和现有目录逐个建立通式成员，使用已存在索引作骨架占位，并逐字保留编号、位置与变量取值。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "add",
+              "path": "/route/nodes/n0/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 9
+                  },
+                  "positions": {},
+                  "reference": "A = B(OH)2",
+                  "source_row": {
+                    "A": "B(OH)2"
+                  },
+                  "variant_id": "n0-v1",
+                  "substituents": {
+                    "A": {
+                      "kind": "text",
+                      "text": "B(OH)2"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 9
+                  },
+                  "positions": {},
+                  "reference": "A = Br",
+                  "source_row": {
+                    "A": "Br"
+                  },
+                  "variant_id": "n0-v2",
+                  "substituents": {
+                    "A": {
+                      "kind": "text",
+                      "text": "Br"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n2/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "4": "4",
+                    "3′": "3′"
+                  },
+                  "reference": "11",
+                  "source_row": {
+                    "compound": "11",
+                    "substituents": "4-CHO, 3′-OH"
+                  },
+                  "variant_id": "n2-v11",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "3′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "4": "4",
+                    "2′": "2′"
+                  },
+                  "reference": "12",
+                  "source_row": {
+                    "compound": "12",
+                    "substituents": "4-CHO, 2′-OH"
+                  },
+                  "variant_id": "n2-v12",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 2
+                  },
+                  "positions": {
+                    "3": "3",
+                    "2′": "2′"
+                  },
+                  "reference": "13",
+                  "source_row": {
+                    "compound": "13",
+                    "substituents": "3-CHO, 2′-OH"
+                  },
+                  "variant_id": "n2-v13",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OH"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n3/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "4",
+                    "4′": "4′"
+                  },
+                  "reference": "1",
+                  "source_row": {
+                    "compound": "1",
+                    "substituents": "4-CHO, 4′-OCH2F"
+                  },
+                  "variant_id": "n3-v1",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "4′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "4",
+                    "3′": "3′"
+                  },
+                  "reference": "2",
+                  "source_row": {
+                    "compound": "2",
+                    "substituents": "4-CHO, 3′-OCH2F"
+                  },
+                  "variant_id": "n3-v2",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "3′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "4": "4",
+                    "2′": "2′"
+                  },
+                  "reference": "3",
+                  "source_row": {
+                    "compound": "3",
+                    "substituents": "4-CHO, 2′-OCH2F"
+                  },
+                  "variant_id": "n3-v3",
+                  "substituents": {
+                    "4": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "3": "3",
+                    "2′": "2′"
+                  },
+                  "reference": "4",
+                  "source_row": {
+                    "compound": "4",
+                    "substituents": "3-CHO, 2′-OCH2F"
+                  },
+                  "variant_id": "n3-v4",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCH2F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev0"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 3
+                  },
+                  "positions": {
+                    "3": "3",
+                    "2′": "2′"
+                  },
+                  "reference": "8",
+                  "source_row": {
+                    "compound": "8",
+                    "substituents": "3-CHO, 2′-OCHF2"
+                  },
+                  "variant_id": "n3-v8",
+                  "substituents": {
+                    "3": {
+                      "kind": "text",
+                      "text": "CHO"
+                    },
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCHF2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n6/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev1"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 1
+                  },
+                  "positions": {
+                    "4′": "4′"
+                  },
+                  "reference": "5",
+                  "source_row": {
+                    "compound": "5",
+                    "substituents": "4′-OCHF2"
+                  },
+                  "variant_id": "n6-v5",
+                  "substituents": {
+                    "4′": {
+                      "kind": "text",
+                      "text": "OCHF2"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev1"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 1
+                  },
+                  "positions": {
+                    "3′": "3′"
+                  },
+                  "reference": "6",
+                  "source_row": {
+                    "compound": "6",
+                    "substituents": "3′-OCHF2"
+                  },
+                  "variant_id": "n6-v6",
+                  "substituents": {
+                    "3′": {
+                      "kind": "text",
+                      "text": "OCHF2"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev1"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 1
+                  },
+                  "positions": {
+                    "2′": "2′"
+                  },
+                  "reference": "7",
+                  "source_row": {
+                    "compound": "7",
+                    "substituents": "2′-OCHF2"
+                  },
+                  "variant_id": "n6-v7",
+                  "substituents": {
+                    "2′": {
+                      "kind": "text",
+                      "text": "OCHF2"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n8/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 5
+                  },
+                  "positions": {},
+                  "reference": "14",
+                  "source_row": {
+                    "compound": "14",
+                    "variables": "Y = H, Z = F"
+                  },
+                  "variant_id": "n8-v14",
+                  "substituents": {
+                    "Y": {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    "Z": {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 5
+                  },
+                  "positions": {},
+                  "reference": "15",
+                  "source_row": {
+                    "compound": "15",
+                    "variables": "Y = Z = F"
+                  },
+                  "variant_id": "n8-v15",
+                  "substituents": {
+                    "Y": {
+                      "kind": "text",
+                      "text": "F"
+                    },
+                    "Z": {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n10/groups",
+              "value": [
+                {
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 0
+                  },
+                  "positions": {},
+                  "reference": "9",
+                  "source_row": {
+                    "compound": "9",
+                    "variables": "Y = H, Z = F"
+                  },
+                  "variant_id": "n10-v9",
+                  "substituents": {
+                    "Y": {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    "Z": {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  }
+                },
+                {
+                  "evidence": [
+                    "ev2"
+                  ],
+                  "scaffold": {
+                    "molecule_index": 0
+                  },
+                  "positions": {},
+                  "reference": "10",
+                  "source_row": {
+                    "compound": "10",
+                    "variables": "Y = Z = F"
+                  },
+                  "variant_id": "n10-v10",
+                  "substituents": {
+                    "Y": {
+                      "kind": "text",
+                      "text": "F"
+                    },
+                    "Z": {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "目标图及其原始图中文字已完整给出各通式成员映射；现有逐成员 groups、原文编号和取代位置与图中列表对应，可将六处 unresolved 状态更新为 resolved_from_target，其他节点与成员保持不变。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "replace",
+              "path": "/route/nodes/n0/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n3/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n6/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n8/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            },
+            {
+              "op": "replace",
+              "path": "/route/nodes/n10/variable_definitions/member_mapping_status",
+              "value": "resolved_from_target"
+            }
+          ]
+        }
+      },
+      {
+        "action": "request_structure_review",
+        "reason": "已依据目标图逐一核对三条互不相连的路线及其全部反应物、中间体、产物和箭头；已记录 a 与 b or c 脚注条件并保留选项语义，通式成员编号、变量取值和取代位置均按图中文字登记，目录分子仅以已保存 molecule_index 占位。",
+        "arguments": {}
+      },
+      {
+        "action": "patch",
+        "reason": "按审查意见核对目标图：n2旁明确标有名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，并另列化合物11–13。补充该原文名称到references，同时保留编号；新增局部图像证据以准确支持名称。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/references",
+              "value": [
+                "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "11",
+                "12",
+                "13"
+              ]
+            },
+            {
+              "op": "add",
+              "path": "/route/evidence/ev4",
+              "value": {
+                "bbox": [
+                  578,
+                  235,
+                  834,
+                  266
+                ],
+                "kind": "image_region",
+                "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "上次补丁因直接替换references数组而未生效。现按局部子项操作，保留11–13并补录图中明确标注的未编号名称；新增区域证据支持该名称。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "remove",
+              "path": "/route/nodes/n2/references/0"
+            },
+            {
+              "op": "add",
+              "path": "/route/nodes/n2/references/0",
+              "value": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde"
+            },
+            {
+              "op": "add",
+              "path": "/route/evidence/ev4",
+              "value": {
+                "bbox": [
+                  578,
+                  235,
+                  834,
+                  266
+                ],
+                "kind": "image_region",
+                "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "action": "address_review_issues",
+        "reason": "已核对审查意见及当前权威route：n2.references现已补录图中名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，并保留编号12、13（及原有指代）；ev0记录路线区域，ev4记录该名称的图像区域。",
+        "arguments": {
+          "responses": [
+            {
+              "reason": "n2.references已包含图示未编号名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，同时保留图上化合物编号；未新增路线节点。",
+              "evidence": [
+                "ev0",
+                "ev4"
+              ],
+              "issue_id": "ref-n2-compounds",
+              "disposition": "corrected"
+            }
+          ],
+          "review_round": 1
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "复核当前route发现n2.references虽已补入图示名称，但列表仅保留12、13，遗漏图中明确列出的11。按审查要求保留该名称及全部化合物编号11–13。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "replace",
+              "path": "/route/nodes/n2/references",
+              "value": [
+                "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "11",
+                "12",
+                "13"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "patch",
+        "reason": "上次补丁因直接替换references数组而未生效，当前n2.references仍需核实并补入化合物11。按数组子项局部操作，在现有名称及编号之前插入11，保留其余原文指代。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "add",
+              "path": "/route/nodes/n2/references/1",
+              "value": "11"
+            }
+          ]
+        }
+      },
+      {
+        "action": "address_review_issues",
+        "reason": "已按正式审查意见复核当前权威route及原图：n2.references现包含图示名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”以及化合物编号11、12、13；ev0和ev4支持该图上指代。未新增路线节点，问题所指字段已修正。",
+        "arguments": {
+          "responses": [
+            {
+              "reason": "已在n2.references中保留图示未编号名称，并补齐原图列出的11、12、13；当前值满足审查要求。",
+              "evidence": [
+                "ev0",
+                "ev4"
+              ],
+              "issue_id": "ref-n2-compounds",
+              "disposition": "corrected"
+            }
+          ],
+          "review_round": 1
+        }
+      },
+      {
+        "action": "request_structure_review",
+        "reason": "已按第一轮正式意见核对当前权威route及原图：n2.references保留图示名称和编号11–13，且未新增节点。自主复核确认目标图的三条独立路线、箭头方向、反应物与产物、通式成员及取代位置均已记录；b or c仍作为原文选项，条件按a、b、c分别关联。",
+        "arguments": {}
+      },
+      {
+        "action": "patch",
+        "reason": "核对正式审查意见的pointer/current_value与当前route：n2.references/0已经是“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，与请求的原图名称完全一致；目标图对应区域也清楚显示该名称。因此该issue所述不符在当前权威值中不存在，不能在不篡改原文的情况下将其标为corrected。补充一条独立原图区域证据，以便按disputed规则答复。",
+        "arguments": {
+          "operations": [
+            {
+              "op": "add",
+              "path": "/route/evidence/ev5",
+              "value": {
+                "bbox": [
+                  575,
+                  235,
+                  838,
+                  260
+                ],
+                "kind": "image_region",
+                "text": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "action": "address_review_issues",
+        "reason": "按第2轮正式意见核对当前权威route及目标原图：/route/nodes/n2/references/0现为“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，与图中文字逐字一致，因此无需再改该值。新增的ev5直接框选并记录图中名称，作为独立原图区域证据；该issue在当前值下不成立，故按disputed答复。",
+        "arguments": {
+          "responses": [
+            {
+              "reason": "审查意见指出的名称不符在当前权威值中不存在：n2.references/0已为“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，与目标图名称逐字一致。为支持核对，ev5记录了该名称所在的原图区域；不应将正确的图中文字改成其他写法。",
+              "evidence": [
+                "ev5"
+              ],
+              "issue_id": "ref-n2-name",
+              "disposition": "disputed"
+            }
+          ],
+          "review_round": 2
+        }
+      },
+      {
+        "action": "request_structure_review",
+        "reason": "第2轮正式意见已逐项核对并以disputed答复：目标图中名称确为“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，当前n2.references/0与原图逐字一致，新增ev5提供了该名称的独立图像区域证据。自主复查确认三条独立路线、箭头方向、成员映射及a、b、c条件均已记录，且“b or c”保留为选项；现提交当前结构供再次审查。",
+        "arguments": {}
+      }
+    ],
+    "reports": [
+      {
+        "kind": "structure_review",
+        "round": 1,
+        "usage": {
+          "image_count": 2,
+          "input_tokens": 12877,
+          "output_tokens": 363
+        },
+        "result": {
+          "issues": [
+            {
+              "reason": "图中n2对应羟基联苯醛，图示名称为4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde，并列出的化合物11–13为取代位置变体；当前references仅列11–13，遗漏了图中明确标出的未编号羟基联苯醛名称，不能完整保留节点的图上指代。",
+              "pointer": "/route/nodes/n2/references",
+              "evidence": [
+                "ev0"
+              ],
+              "issue_id": "ref-n2-compounds",
+              "criterion": "reference",
+              "current_value": [
+                "11",
+                "12",
+                "13"
+              ],
+              "requested_change": "在n2的references中补录图示未编号羟基联苯醛名称，同时保留11、12、13编号；不要将图中名称作为新的路线节点。"
+            }
+          ],
+          "verdict": "revise",
+          "coverage": [
+            "目标图上方路线：n0+n1经a至n2，再经b或c至n3；核对A=B(OH)2/Br及11–13、1–4、8的位置列表。",
+            "目标图中间路线：n4+n5经a至n6；核对5–7的4′、3′、2′-OCHF2成员。",
+            "目标图下方路线：n7经b或c至n8，再与n9经a至n10；核对14、15及9、10的Y/Z成员映射。",
+            "核对图下注释a、b、c条件、箭头方向及三个独立路线；n2图示名称与references指代。"
+          ]
+        },
+        "file_sha256": "227e053cfe4e8c3a80b8802926e8a8d77bc23fe35943a69bec744bb18b3da3b3",
+        "file_version": 4,
+        "route_digest": "b1e7ad3d644e75706cff92f7d089053a425bff014bfcc95291e03cc39f3b207f",
+        "evidence_bindings": {
+          "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+          "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+          "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+          "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829"
+        }
+      },
+      {
+        "kind": "issue_response",
+        "responses": [
+          {
+            "reason": "n2.references已包含图示未编号名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，同时保留图上化合物编号；未新增路线节点。",
+            "evidence": [
+              "ev0",
+              "ev4"
+            ],
+            "issue_id": "ref-n2-compounds",
+            "disposition": "corrected"
+          }
+        ],
+        "file_version": 5,
+        "review_round": 1,
+        "route_digest": "c1237fb660efd51b7f5ac00258a6ac9e6b3fd33c34b7a01c74c8727c56e0a91e"
+      },
+      {
+        "kind": "issue_response",
+        "responses": [
+          {
+            "reason": "已在n2.references中保留图示未编号名称，并补齐原图列出的11、12、13；当前值满足审查要求。",
+            "evidence": [
+              "ev0",
+              "ev4"
+            ],
+            "issue_id": "ref-n2-compounds",
+            "disposition": "corrected"
+          }
+        ],
+        "file_version": 6,
+        "review_round": 1,
+        "route_digest": "7f246e069a2e37565a0200a2bd0acb4b420aaf3aeadf3bca22003bf643abce43"
+      },
+      {
+        "kind": "structure_review",
+        "round": 2,
+        "usage": {
+          "image_count": 2,
+          "input_tokens": 13001,
+          "output_tokens": 376
+        },
+        "result": {
+          "issues": [
+            {
+              "reason": "图中对11–13之前未编号的羟基中间体名称明确写作“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”；当前reference写成4′-hydroxy，却与该名称及列出的异构体不符。",
+              "pointer": "/route/nodes/n2/references/0",
+              "evidence": [
+                "ev4"
+              ],
+              "issue_id": "ref-n2-name",
+              "criterion": "reference",
+              "current_value": "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+              "requested_change": "将该reference逐字改为图中实际名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”之前，先核对原图名称；如确认图上读数不同，按原图逐字录入。"
+            }
+          ],
+          "verdict": "revise",
+          "coverage": [
+            "核对目标图上方路线：n0+n1经a至n2，再经b or c至n3；检查A的B(OH)2/Br选项及11–13、1–4和8成员与位置映射。",
+            "核对目标图中间路线：n4+n5经a至n6；检查5–7的4′、3′、2′成员映射。",
+            "核对目标图下方路线：n7经b or c至n8，再与n9经a至n10；检查14/15与9/10的Y、Z映射。",
+            "核对图中箭头方向、三个不连通路线、a/b/c脚注条件及目标图已有证据区域。"
+          ]
+        },
+        "file_sha256": "e5177f4f5461bc376d3730ce3d96fd7601938399ae5d389b2c8728ae469f433b",
+        "file_version": 6,
+        "route_digest": "7f246e069a2e37565a0200a2bd0acb4b420aaf3aeadf3bca22003bf643abce43",
+        "evidence_bindings": {
+          "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+          "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+          "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+          "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+          "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760"
+        }
+      },
+      {
+        "kind": "issue_response",
+        "responses": [
+          {
+            "reason": "审查意见指出的名称不符在当前权威值中不存在：n2.references/0已为“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”，与目标图名称逐字一致。为支持核对，ev5记录了该名称所在的原图区域；不应将正确的图中文字改成其他写法。",
+            "evidence": [
+              "ev5"
+            ],
+            "issue_id": "ref-n2-name",
+            "disposition": "disputed"
+          }
+        ],
+        "file_version": 7,
+        "review_round": 2,
+        "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6"
+      },
+      {
+        "kind": "structure_review",
+        "round": 3,
+        "usage": {
+          "image_count": 2,
+          "input_tokens": 13106,
+          "output_tokens": 438
+        },
+        "result": {
+          "issues": [
+            {
+              "reason": "目标图在产物中间体下方只标示名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”及化合物11、12、13的定位列表。名称并非该中间体在图中的已标记指代，且其与11–13所列结构位置并不一致：名称为4′-OH/4-CHO，而11–13分别为3′-OH/4-CHO、2′-OH/4-CHO、2′-OH/3-CHO。当前references将未标注名称错误地并入该节点的图上指代。",
+              "pointer": "/route/nodes/n2/references",
+              "evidence": [
+                "ev0"
+              ],
+              "issue_id": "ref-n2-hydroxy",
+              "criterion": "reference",
+              "current_value": [
+                "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+                "11",
+                "12",
+                "13"
+              ],
+              "requested_change": "将n2.references改为图中明确列出的化合物编号11、12、13；如需记录图上名称，应保留在忠实的名称/说明字段中，不将其作为该节点参考标签。"
+            }
+          ],
+          "verdict": "revise",
+          "coverage": [
+            "目标图上方路线：n0+n1→n2（a）、n2→n3（b or c）；核对n0的A选项及n2、n3各化合物编号和定位列表。",
+            "目标图中间路线：n4+n5→n6（a）；核对化合物5–7的定位列表。",
+            "目标图下方路线：n7→n8（b or c）、n8+n9→n10（a）；核对化合物14、15及9、10的变量成员。",
+            "核对图下注释(a)、(b)、(c)反应条件及各箭头标签；b or c作为选项保留。"
+          ]
+        },
+        "file_sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9",
+        "file_version": 7,
+        "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6",
+        "evidence_bindings": {
+          "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+          "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+          "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+          "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+          "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760",
+          "ev5": "08080deaa03d06ce07615f40bc536721a9fa693aa6dd16290e01ddea07c66974"
+        }
+      }
+    ],
+    "feedback": {
+      "kind": "structure_review",
+      "round": 3,
+      "usage": {
+        "image_count": 2,
+        "input_tokens": 13106,
+        "output_tokens": 438
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "目标图在产物中间体下方只标示名称“4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde”及化合物11、12、13的定位列表。名称并非该中间体在图中的已标记指代，且其与11–13所列结构位置并不一致：名称为4′-OH/4-CHO，而11–13分别为3′-OH/4-CHO、2′-OH/4-CHO、2′-OH/3-CHO。当前references将未标注名称错误地并入该节点的图上指代。",
+            "pointer": "/route/nodes/n2/references",
+            "evidence": [
+              "ev0"
+            ],
+            "issue_id": "ref-n2-hydroxy",
+            "criterion": "reference",
+            "current_value": [
+              "4′-hydroxy[1,1′-biphenyl]-4-carbaldehyde",
+              "11",
+              "12",
+              "13"
+            ],
+            "requested_change": "将n2.references改为图中明确列出的化合物编号11、12、13；如需记录图上名称，应保留在忠实的名称/说明字段中，不将其作为该节点参考标签。"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "目标图上方路线：n0+n1→n2（a）、n2→n3（b or c）；核对n0的A选项及n2、n3各化合物编号和定位列表。",
+          "目标图中间路线：n4+n5→n6（a）；核对化合物5–7的定位列表。",
+          "目标图下方路线：n7→n8（b or c）、n8+n9→n10（a）；核对化合物14、15及9、10的变量成员。",
+          "核对图下注释(a)、(b)、(c)反应条件及各箭头标签；b or c作为选项保留。"
+        ]
+      },
+      "file_sha256": "971595215bcb8a5fa14b1ae3d487a0431a6f01f8cc2705a628272fe78e51fed9",
+      "file_version": 7,
+      "route_digest": "fea20fc6cba59e55222f933a9585307561e1bf8ea958f6d2b19c9e2916de2ba6",
+      "evidence_bindings": {
+        "ev0": "40a4903e39979929abb9366f29c6d63fc7c7c499ef6f56ff89c955578da62796",
+        "ev1": "ef9395d6e50ef110bc7532238fd38692ab3aa04d39f89b93860e2cd47b9fc241",
+        "ev2": "280cda44b719b08b90f0b37d786f8626c2f637d2c67af78e2f7f9f71fd806139",
+        "ev3": "8e2232ef0821c7aff814e248f0fc7af30d6dbfe4d1ce06f24d6ecc22e23e9829",
+        "ev4": "2ec68f125d073618080c4debbc789573bc9062619d990a15e52f791f717fe760",
+        "ev5": "08080deaa03d06ce07615f40bc536721a9fa693aa6dd16290e01ddea07c66974"
+      }
+    },
+    "skill_id": "single_route_extract@0.2.2#9968f18ff56d",
+    "image_refs": [],
+    "action_errors": [
+      {
+        "error": "2 validation errors for Route\nnodes.n0.groups.0.reference\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nnodes.n0.groups.1.reference\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type",
+        "action_number": 2
+      },
+      {
+        "error": "operation 0 (replace /route/nodes/n0/groups/0/reference): JSON Pointer not found: /route/nodes/n0/groups/0",
+        "action_number": 3
+      },
+      {
+        "error": "operation 0 (replace /route/nodes/n2/references): edit container children instead of replacing the container",
+        "action_number": 7
+      },
+      {
+        "error": "operation 0 (replace /route/nodes/n2/references): edit container children instead of replacing the container",
+        "action_number": 10
+      }
+    ],
+    "format_checks": 0,
+    "pending_patch": null,
+    "tool_materials": [],
+    "issue_responses": {
+      "responses": {},
+      "review_round": 3
+    },
+    "structure_reviews": 3,
+    "approved_route_digest": null
+  }
+}

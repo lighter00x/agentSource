@@ -26,3 +26,9 @@ Agent 调用 `skill_creator`，传入 `name`、`request`，可选 `kind`、`exis
 `available_tools`、`available_model_tasks`，得到静态校验后的待审查 Artifact。
 生成包经可信代码审查、保存和注册回放后才能激活；模型桩回放不代表真实模型语义质量已验收。
 详细输入及运行边界见根 README。
+
+`single_route_extract` 0.2.1：单路线图自主提取、全文补证、显式内容审查与回填。回填前分子只用带目录来源的index占位，模型不生成或手抄已有结构；回填由宿主按冻结目录取数，完整成员只取真实拼接结果。二阶段最终route直接在节点内回填smiles，展开成员包含complete_smiles及实际拼接状态/引用；内部索引工作文件保留。先经prepare_route_extraction建立session/task工作文件；with_hydration必须指定格式检查上限。见[调用指南](../docs/route-extraction-guide.md)。产物保存后可由调用者Agent调用show_route_graph(artifact_id)打开通用节点图；不在Skill提交Artifact之前调用展示。不自动解析上传图表。
+
+`single_route_extract` 0.2.2接受单路线/多路线分类，一次处理一张图并覆盖全部独立路线；名称为兼容保留，支持多路线确定性回放。
+
+`single_route_extract` 0.2.4为完整目标绑定与审查账本修复版。0.2.3开发期快照保留，发布与验收需比较冻结hash及实际执行skill_id。

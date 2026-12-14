@@ -12,6 +12,7 @@ from drugpaper.capabilities.index import CapabilityIndex
 from drugpaper.capabilities.meta_tools import make_meta_tools
 from drugpaper.capabilities.toolset import SkillTool
 from drugpaper.domain.ids import new_id
+from drugpaper.gateway.affinity import affinity_ids
 from drugpaper.gateway.base import ToolCall
 from drugpaper.gateway.task_router import RoutedModelClient, TaskRouter
 from drugpaper.skills.materials import Materials
@@ -69,7 +70,11 @@ class SkillServices:
 
             async def invoke_tool(*, _name: str = name, **kwargs: Any) -> Any:
                 result = await self.tools.invoke(
-                    ctx,
+                    ctx.model_copy(
+                        update={
+                            "capability_state": {**ctx.capability_state, "_trusted_skill_tool_call": True}
+                        }
+                    ),
                     ToolCall(id=new_id("call"), name=_name, arguments=kwargs),
                     allowed={_name},
                     truncate=False,
@@ -88,6 +93,9 @@ class SkillServices:
         `materials.target/images` 中注入自己的数据。
         """
         store = self.services.store_for(ctx.user_id)
+        model_session, _ = affinity_ids(
+            ctx.user_id, "session:" + ctx.session_id if ctx.session_id else "run:" + ctx.run_id, ctx.run_id
+        )
         target: dict[str, Any] = {"ref": target_ref, "type": "generic"}
         material_hash = hashlib.sha256(json.dumps(target, sort_keys=True).encode()).hexdigest()
         return SkillContext(
@@ -101,7 +109,15 @@ class SkillServices:
             store,
             SkillBudget(0, 120),
             Materials(target=target, images=[], material_hash=material_hash),
-            extras={"parent_run_id": ctx.run_id},
+            extras={
+                "parent_run_id": ctx.run_id,
+                "model_session_id": ctx.model_session_id or model_session,
+                "tool_schemas": {
+                    name: self.tools.get(name).spec.to_schema().model_dump()
+                    for name in self.tools.names()
+                    if not getattr(self.tools.get(name), "is_skill", False)
+                },
+            },
         )
 
 
@@ -175,6 +191,30 @@ async def bootstrap(services: Services) -> SkillServices:
                 timeout_s=s.molparser_timeout_s,
             )
         )
+    from drugpaper.documents.route_extraction.graph import graph_preparation_tool
+    from drugpaper.documents.route_extraction.reading import route_reading_tools
+    from drugpaper.documents.route_extraction.tools import (
+        assembly_tool,
+        image_material_tool,
+        material_reader_tool,
+        preparation_tool,
+        state_tool,
+    )
+    from drugpaper.documents.route_extraction.visualization import show_route_graph_tool
+
+    tools.register(preparation_tool(services.db, services.json_files(), services.store_for, tools))
+    tools.register(show_route_graph_tool(services.db, services.store_for))
+    for reading_tool in route_reading_tools(services.db, services.store_for):
+        tools.register(reading_tool)
+    tools.register(state_tool(services.db, services.json_files()))
+    tools.register(graph_preparation_tool(services.store_for, services.json_files()))
+    tools.register(material_reader_tool(services.db, services.store_for))
+    tools.register(image_material_tool(services.db, tools, services.store_for))
+    tools.register(
+        assembly_tool(
+            BUILTIN_ROOT.parents[2] / "skills/molecule_assemble", services.store_for, services.json_files()
+        )
+    )
     router = TaskRouter.from_file(services.settings.models_config_path)
     models = RoutedModelClient(router)
     from redis.asyncio import Redis

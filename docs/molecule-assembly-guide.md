@@ -1,5 +1,7 @@
 # 分子拼接 Skill
 
+> 2026-12-14：解析Skill0.3.1已接入[最后兜底](design/route-extraction-workflow-and-vlm-fallback.md)。现有规则、参数修正及真实失败后的补证优先；VLM方案仍由本工具实际执行。备注采用三字段，见[Schema2.1](design/route-schema-and-review.md)。本拼接包保持2.0.1，未增加模型调用或递归Skill。
+
 `molecule_assemble`是可独立复用的确定性业务Skill，适用于不同图像/表格解析流程提供的结构化成员。它接收骨架E-SMILES、逐成员取代基及明确片段连接点，不绑定论文、图像编号或某个类别。
 
 当前Skill版本2.0.0、输出Schema版本2.0；兼容原始E-SMILES定义替换，并新增带来源约束的结构操作计划。
@@ -89,10 +91,13 @@ inputs = {
 
 包入口、严格JSON Schema与注册回放随Skill版本冻结，结果通过现有SkillRuntime持久化为molecule_assembly Artifact。报告记录MolParser提交、RDKit版本、原骨架、逐成员解析定义、调用方证据引用和诊断。证据引用是追溯输入，不自动成为本轮可信Tool引用；实际ToolResult.refs只返回持久化Artifact ID。缓存关闭，避免环境引擎变化复用旧结果。
 
-没有模型调用、网络访问或工作JSON写入；接入方核对member_id、版本、来源和业务状态后，再通过自己的JSON Patch流程回填。图像解析、全文补证、独立审查、类别自动路由、前端按钮和多端口桥连尚未接入。源立体/同位素/重复/虚拟注解的适配迁移尚不支持，明确拒绝而不丢失信息；旧模式的保留/展开功能仍可用。
+没有模型调用、网络访问或工作JSON写入；接入方核对member_id、版本、来源和业务状态后，再通过自己的JSON Patch流程回填。[单路线解析宿主](route-extraction-guide.md)已复用确定性worker，与自主补证、独立结构审查和JSON回填衔接，不递归调用本Skill；类别自动派发、前端按钮和多端口桥连仍待后续。源立体/同位素/重复/虚拟注解的适配迁移尚不支持，明确拒绝而不丢失信息；旧模式的保留/展开功能仍可用。
 
 ## 实例验证
 
-Figure 2的25成员以明确证据化位点计划进行真实Skill调用，输入及独立预期结构保存在[验收输入](validation/molecule-assembly-figure2-v2-inputs.json)，实际Artifact与逐项比较见[验收结果](validation/molecule-assembly-figure2-v2-results.json)。原始识别E-SMILES未修改；位点映射是本次人工核对的验收输入，不表示Skill已自动理解图像，也不是独立盲测准确率。生产代码没有Figure 2特判。
+Figure 2当前回归使用[经Scheme 4核实的v3验收输入](validation/molecule-assembly-figure2-v3-inputs.json)及[控制修正记录](validation/molecule-assembly-controls-2026-12-12.json)：旧v2控制将46号Cl放错苯环，已独立纠正，旧输入/报告保留历史原样。最新[Agent二阶段验收](validation/route-hydration-2026-12-12.md)中，Agent自行准备计划并真实拼接/自动回填25成员，补读Scheme 4后保留与原图一致的46号候选；未注入人工计划或预期SMILES。该单篇数据对照不是其他图像盲测准确率，生产代码没有图号/成员特判。
 
 实现与上游资料见[Skill说明](../skills/molecule_assemble/SKILL.md)及[详细协议](../skills/molecule_assemble/references/assembly.md)。测试位于`tests/unit/test_molecule_assembly.py`；注册回放使用真实本地拼接，不依赖外部模型或服务。
+
+
+2026-12-13：single_route_extract 0.2.7统一结构/完成阶段的not_required成员策略；已编号系列仍须完整展开。相同动作/参数/错误连续三次明确停止。molecule_assemble 2.0.1增加满足单端口价态的通用卤代甲基缩合式规则，支持既有O/S前缀组合。第三页区域1已真实完成11节点及15编号成员回填，V26最终Artifact completed，格式检查通过，尚无第二阶段独立化学审查。[真实运行与最终JSON](validation/scheme1-backfill-completed-2026-12-13.md)。

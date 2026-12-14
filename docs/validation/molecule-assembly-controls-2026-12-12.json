@@ -1,0 +1,52 @@
+{
+  "control_revision": "2026-12-12-source-verified-v3",
+  "corrections": [
+    {
+      "reference": "46",
+      "previous_expected_smiles": "CS(=N)(=O)c1ccc(-c2cccc(Cl)c2OCF)cc1",
+      "corrected_expected_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1Cl",
+      "paper_position_label": "3′",
+      "regression_plan_alias": "sulfoximine-ring-3-prime",
+      "source": {
+        "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+        "page_idx": 6,
+        "block_ref": "blk:6:0",
+        "figure": "Scheme 4",
+        "source_image_blob_ref": "3d0efff7b7321bd03cb475bfe9a7a91b2fa4d587714b81f121689bdadf9fbcc4"
+      },
+      "basis": "Scheme 4 directly depicts compound 46 chlorine on the sulfoximine-bearing aryl ring, not the fluoromethoxy-bearing ring. Independent control reconstructed from compound 26 by chlorine attachment to either symmetry-equivalent neighbor of the sulfur-bearing aromatic carbon; both give one canonical graph.",
+      "original_fixture_sha256": "dddf151349fb15ef3ed2d62ee7f52064b7ce6a2ee83b969ed0086bb209f05725"
+    }
+  ],
+  "expected_smiles": {
+    "1": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+    "2": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+    "3": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+    "4": "O=Cc1cccc(-c2ccccc2OCF)c1",
+    "5": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+    "6": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+    "7": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+    "8": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+    "9": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+    "10": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+    "16": "CC(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "17": "COC(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "18": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "19": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "20": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "21": "O=C(O)c1ccc(-c2ccccc2OCF)cc1",
+    "22": "NC(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "23": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "24": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "25": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "26": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "27": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1",
+    "45": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1",
+    "46": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1Cl",
+    "47": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1"
+  },
+  "notes": [
+    "Expected structures are validation data only, not Agent inputs or production dispatch rules.",
+    "Legacy v2 inputs/reports remain unchanged as historical evidence of the prior wrong-ring control."
+  ]
+}

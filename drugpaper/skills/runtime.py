@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -17,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 from drugpaper.domain.artifacts import Artifact
 from drugpaper.domain.ids import new_id
 from drugpaper.domain.work_units import work_unit_key
+from drugpaper.gateway.affinity import affinity_ids
 from drugpaper.gateway.base import (
     ChatRequest,
     ChatResponse,
@@ -45,11 +47,42 @@ class SkillOutcome:
 
 
 class BudgetedModel:
-    def __init__(self, model: ModelClient, skill: LoadedSkill, budget: SkillBudget) -> None:
+    def __init__(
+        self,
+        model: ModelClient,
+        skill: LoadedSkill,
+        budget: SkillBudget,
+        *,
+        session_id: str | None = None,
+        thread_seed: str = "",
+    ) -> None:
         self.model, self.skill, self.budget = model, skill, budget
+        self.session_id, self.thread_seed = session_id, thread_seed
+
+    def identify(self, req: ChatRequest, task: str) -> ChatRequest:
+        if self.session_id is None:
+            return req
+        _, thread = affinity_ids(self.session_id, self.thread_seed, task)
+        return req.model_copy(
+            update={"session_id": self.session_id, "prompt_cache_key": self.session_id, "thread_id": thread}
+        )
+
+    def observe(self, response: ChatResponse, task: str, started: float) -> None:
+        self.budget.usage = self.budget.usage + response.usage
+        self.budget.observations.append(
+            {
+                "task": task,
+                "model": response.model,
+                "latency_ms": round((time.perf_counter() - started) * 1000),
+                "usage": response.usage.model_dump(),
+                "request_identity": response.request_identity,
+            }
+        )
 
     async def chat_stream(self, req: ChatRequest, *, task: str = "default") -> AsyncIterator[StreamEvent]:
         """流式变体：预算约束与 chat() 完全一致（任务白名单、次数、max_tokens 封顶）。"""
+        started = time.perf_counter()
+        req = self.identify(req, task)
         manifest = self.skill.manifest
         assert manifest is not None
         if task not in manifest.model_tasks.values():
@@ -61,12 +94,18 @@ class BudgetedModel:
             req = req.model_copy(update={"max_tokens": min(req.max_tokens, manifest.budgets.max_tokens)})
         stream = getattr(self.model, "chat_stream", None)
         if stream is None:  # 内部模型不支持流式：退化为 chat() + 单个 final
-            yield StreamFinal(response=await self.model.chat(req, task=task))
+            response = await self.model.chat(req, task=task)
+            self.observe(response, task, started)
+            yield StreamFinal(response=response)
             return
         async for ev in stream(req, task=task):
+            if isinstance(ev, StreamFinal):
+                self.observe(ev.response, task, started)
             yield ev
 
     async def chat(self, req: ChatRequest, *, task: str = "default") -> ChatResponse:
+        started = time.perf_counter()
+        req = self.identify(req, task)
         manifest = self.skill.manifest
         assert manifest is not None
         if task not in manifest.model_tasks.values():
@@ -76,7 +115,9 @@ class BudgetedModel:
         self.budget.model_calls += 1
         if manifest.budgets.max_tokens:
             req = req.model_copy(update={"max_tokens": min(req.max_tokens, manifest.budgets.max_tokens)})
-        return await self.model.chat(req, task=task)
+        response = await self.model.chat(req, task=task)
+        self.observe(response, task, started)
+        return response
 
 
 def input_fingerprint(skill: LoadedSkill, inputs: dict[str, Any], ctx: SkillContext) -> str:
@@ -181,7 +222,14 @@ class SkillRuntime:
         )
         current = replace(ctx, target_ref=target_ref, run_id=run_id, skill_id=skill.skill_id, budget=budget)
         fp = input_fingerprint(skill, inputs, current)
-        current.model = BudgetedModel(ctx.model, skill, budget)
+        session_id, _ = affinity_ids(ctx.user_id, "run:" + ctx.run_id, ctx.run_id)
+        current.model = BudgetedModel(
+            ctx.model,
+            skill,
+            budget,
+            session_id=ctx.extras.get("model_session_id") or session_id,
+            thread_seed=skill.name + ":" + target_ref,
+        )
         current.tools = replace(ctx.tools, allowed=frozenset(manifest.tools))
         key = work_unit_key(skill_name, target_ref)
         # 同进程去重；跨进程 PostgreSQL 在提交中使用事务级 advisory lock。
@@ -284,7 +332,11 @@ class SkillRuntime:
                             parent_run_id=ctx.run_id,
                             status="failed",
                             error=error_details,
-                            metrics={"model_calls": budget.model_calls},
+                            metrics={
+                                "model_calls": budget.model_calls,
+                                "usage": budget.usage.model_dump(),
+                                "model_observations": budget.observations,
+                            },
                             ended_at=utcnow(),
                         )
                     )
@@ -364,7 +416,11 @@ class SkillRuntime:
                             trace_id=ctx.trace_id,
                             status="completed",
                             ended_at=utcnow(),
-                            metrics={"model_calls": ctx.budget.model_calls},
+                            metrics={
+                                "model_calls": ctx.budget.model_calls,
+                                "usage": ctx.budget.usage.model_dump(),
+                                "model_observations": ctx.budget.observations,
+                            },
                         )
                     )
                     return [repo.to_domain(row)]

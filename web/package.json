@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "dev:lan": "vite --host 0.0.0.0",
     "preview:lan": "vite preview --host 0.0.0.0",
-    "test:layout": "node scripts/check-layout-contract.mjs"
+    "test:layout": "node scripts/check-layout-contract.mjs",
+    "test:route": "node scripts/check-route-graph.mjs"
   },
   "dependencies": {
     "markdown-it": "^15.0.3",

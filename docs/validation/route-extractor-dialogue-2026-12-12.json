@@ -1,0 +1,32 @@
+{
+  "http_status": 200,
+  "result": {
+    "run_id": "run_01M9K3JPZ8A4AXPQBYPT8Z13A3",
+    "answer": {
+      "answer": "文件 `jfile_01M9K2C9JX62A5CFC3B597K34K` 的 `/source` 信息：\n- document_id：`doc_01M8M2TGJ1X4X646XFBZ7QKQPA`\n- block_ref：`blk:2:0`\n- 文件版本：9（version_id：`jver_01M9K3548NKKQHVM2AS8PW3QCG`）",
+      "citations": [],
+      "warnings": []
+    },
+    "stop_reason": "answered",
+    "steps": 2,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "usage": {
+      "input_tokens": 3240,
+      "output_tokens": 182,
+      "image_count": 0
+    },
+    "seen_refs": [
+      "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+      "6dcb90288d50fd7b550b314a2e314b94f15b5427226c24ef6d5272bee967bf1c",
+      "jfile_01M9K2C9JX62A5CFC3B597K34K",
+      "jver_01M9K3548NKKQHVM2AS8PW3QCG"
+    ],
+    "warnings": [],
+    "error": null,
+    "elapsed_ms": 6861,
+    "published": true,
+    "evidence": []
+  },
+  "task_id": "task_01M9K3JPPDWP1TZ2PX6CWBFP7Z"
+}

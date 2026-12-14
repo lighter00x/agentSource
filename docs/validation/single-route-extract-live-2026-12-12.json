@@ -1,0 +1,1658 @@
+{
+  "validation_kind": "live_model_autonomous_extraction_with_explicit_test_version_continuation",
+  "meta": {
+    "session_id": "sess_01M9K2C9C0VJWVAE611XHXK1TM",
+    "task_id": "task_01M9K2C9CK0KMGHGWPQE0F0D03",
+    "owner_run_id": "routetest_01M9K2C9CV2WCR8K730NB3QEKN",
+    "file_id": "jfile_01M9K2C9JX62A5CFC3B597K34K",
+    "skill_hash": "f66d6f90fe54bb5173cede36e8407b8c955c001962aadd144fd039f6c4011bb4",
+    "previous_skill_hash": "b2fe4274ae77f5b6e2a6299c8f12832c1fc1d11591d7b2a9e7d87230dc790195",
+    "continuation": true
+  },
+  "file_receipt": {
+    "file_id": "jfile_01M9K2C9JX62A5CFC3B597K34K",
+    "version_id": "jver_01M9K3548NKKQHVM2AS8PW3QCG",
+    "version": 9,
+    "parent_version": 8,
+    "before_sha256": "4728b79f0d17b3e6b934c92e1011ed5737f543b4292285cfb82a8372d684c49d",
+    "after_sha256": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+    "blob_ref": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+    "patch_blob_ref": "6dcb90288d50fd7b550b314a2e314b94f15b5427226c24ef6d5272bee967bf1c",
+    "bytes": 16747,
+    "operation_count": 4,
+    "kind": "patch",
+    "writer_task_id": "task_01M9K2C9CK0KMGHGWPQE0F0D03",
+    "run_id": "routetest_01M9K2C9CV2WCR8K730NB3QEKN",
+    "request_id": "route-run_01M9K349TQV2264YSJDKMRZW2Y-25",
+    "replayed": false,
+    "committed": true,
+    "changed": true,
+    "created_at": "2026-12-11T17:41:59.701973+00:00",
+    "logical_key": "route:live_01M9K2C9CW34VE3SG27JK3E3ZP",
+    "editable_paths": [
+      "/route",
+      "/hydration"
+    ],
+    "head_version_at_read": 9,
+    "part": "document",
+    "content_blob_ref": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+    "pointer": "",
+    "value_omitted": true,
+    "type": "object",
+    "count": 5,
+    "entries": [
+      {
+        "key": "hydration",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "members": {},
+          "nodes": {},
+          "unresolved": []
+        }
+      },
+      {
+        "key": "identity",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "schema_version": "route-draft-1",
+          "session_id": "sess_01M9K2C9C0VJWVAE611XHXK1TM",
+          "task_id": "task_01M9K2C9CK0KMGHGWPQE0F0D03"
+        }
+      },
+      {
+        "key": "molecule_catalog",
+        "type": "object",
+        "count": 9,
+        "value": {
+          "blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "error": null,
+          "height": 706,
+          "img_path": "merged_images/730b41ba980c4f740d3901df361fdcf277a67a5f2515ae8e903fac5074c233a8.jpg",
+          "index": 11,
+          "molecule_count": 5,
+          "molecules": [
+            {
+              "bbox": [
+                966.4823608398438,
+                311.9549865722656,
+                1128.841552734375,
+                526.8718872070312
+              ],
+              "confidence": 0.9298046231269836,
+              "crop_blob_ref": "23046cf6c82235e2e862e5a610834017f3990bcb2dc5017892ed7100ee37b758",
+              "error": null,
+              "esmi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 0,
+              "markush": false,
+              "smi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                447.6007080078125,
+                31.107484817504883,
+                590.0990600585938,
+                204.16818237304688
+              ],
+              "confidence": 0.9249866604804993,
+              "crop_blob_ref": "173b11bca4f671d115da7569b2db10b20eb9a69b696a9c07a45ec0e3b32bd4a5",
+              "error": null,
+              "esmi": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>",
+              "groups": "<r>0:XHCHYZ</r><r>1:CHX</r>",
+              "index": 1,
+              "markush": true,
+              "smi": "O=Cc1cccc(-c2ccccc2)c1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                674.3720703125,
+                325.8982849121094,
+                825.3827514648438,
+                514.3186645507812
+              ],
+              "confidence": 0.9192699790000916,
+              "crop_blob_ref": "a4e9ef1ed32b04403ca3b259ec34de74561faaa785c1af3e16ad9316713082ce",
+              "error": null,
+              "esmi": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "groups": "<a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "index": 2,
+              "markush": true,
+              "smi": "*c1ccc(-c2*cccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                681.9523315429688,
+                5.629679203033447,
+                830.6476440429688,
+                206.5986328125
+              ],
+              "confidence": 0.9174906611442566,
+              "crop_blob_ref": "e1d69dac1e4d239488e54977240d693195a0165d0840727f5dbeef748090923b",
+              "error": null,
+              "esmi": "O=Cc1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 3,
+              "markush": false,
+              "smi": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                277.8634948730469,
+                2.122899293899536,
+                351.0491638183594,
+                243.16680908203125
+              ],
+              "confidence": 0.8595483899116516,
+              "crop_blob_ref": "b1ddca30beec6a90a63c89b7861c75be0e922288654846ddfaa39332ffaf8515",
+              "error": null,
+              "esmi": "COc1ccc(-c2ccc(C=O)cc2)cc1<sep>",
+              "groups": "",
+              "index": 4,
+              "markush": false,
+              "smi": "COc1ccc(-c2ccc(C=O)cc2)cc1",
+              "sru": false,
+              "status": "recognized"
+            }
+          ],
+          "status": "processed",
+          "width": 1129
+        }
+      },
+      {
+        "key": "route",
+        "type": "object",
+        "count": 5,
+        "value_omitted": true
+      },
+      {
+        "key": "source",
+        "type": "object",
+        "count": 7,
+        "value": {
+          "annotated_image": {
+            "blob_ref": "da8dcb355e5e4107166b1e7efe1dcd49d0589399899af433e9ac1e30b59614fc",
+            "mime": "image/png"
+          },
+          "block_ref": "blk:2:0",
+          "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+          "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+          "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+          "parse_generation": 0,
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+        }
+      }
+    ],
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null
+  },
+  "route": {
+    "catalog_roles": {
+      "0": {
+        "node_id": "n4",
+        "role": "route_node"
+      },
+      "1": {
+        "node_id": "n1",
+        "role": "route_node"
+      },
+      "2": {
+        "node_id": "n3",
+        "role": "route_node"
+      },
+      "3": {
+        "node_id": "n2",
+        "role": "route_node"
+      },
+      "4": {
+        "node_id": "n0",
+        "role": "route_node"
+      }
+    },
+    "evidence": {
+      "ev0": {
+        "bbox": [
+          277,
+          2,
+          351,
+          243
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "Figure 2 左上初始命中物；对应目录分子 index 4。"
+      },
+      "ev1": {
+        "bbox": [
+          447,
+          31,
+          590,
+          204
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "通式中间体 1–10；标注 X = O, S；Y, Z = H, F。"
+      },
+      "ev10": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2",
+        "text": "Scheme 1 明列化合物 2：4-CHO、3′-OCH2F；化合物 3：4-CHO、2′-OCH2F。"
+      },
+      "ev11": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2",
+        "text": "Scheme 1：化合物 4 为 3-CHO、2′-OCH₂F；5、6、7 分别为 4′-、3′-、2′-OCHF₂；8 为 3-CHO、2′-OCHF₂；9 为 4-CHO、2′-SCH₂F；10 为 4-CHO、2′-SC(H)F₂。"
+      },
+      "ev12": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e60905e007d0292886443f0e2465ad3b86676ce701a6405975697e353e370dda",
+        "text": "Scheme 2：化合物 16–24 的结构与编号映射。"
+      },
+      "ev13": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "c205884fda9293ade56f8ba10b63f82d12753bc34c4a6206295c85260f6ed0b3",
+        "text": "Scheme 3：化合物 25–27 的结构与编号映射。"
+      },
+      "ev14": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8",
+        "text": "Table 2：化合物 16–27、45–47 的逐号 R、X、Y 映射。"
+      },
+      "ev15": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "3d0efff7b7321bd03cb475bfe9a7a91b2fa4d587714b81f121689bdadf9fbcc4",
+        "text": "Scheme 4：化合物 45–47 的结构与取代位置。"
+      },
+      "ev2": {
+        "bbox": [
+          681,
+          5,
+          831,
+          207
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "化合物 3。"
+      },
+      "ev3": {
+        "bbox": [
+          674,
+          326,
+          826,
+          515
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "通式系列 16–27、45–47；R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me；X = H, Cl；Y = CH, N。"
+      },
+      "ev4": {
+        "bbox": [
+          966,
+          312,
+          1129,
+          527
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "终产物 26（UCM-1306）。"
+      },
+      "ev5": {
+        "bbox": [
+          360,
+          100,
+          434,
+          135
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "初始命中物指向 1–10 的箭头。"
+      },
+      "ev6": {
+        "bbox": [
+          594,
+          100,
+          666,
+          135
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "1–10 指向化合物 3 的箭头。"
+      },
+      "ev7": {
+        "bbox": [
+          728,
+          247,
+          774,
+          289
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "化合物 3 指向 16–27、45–47 的向下箭头。"
+      },
+      "ev8": {
+        "bbox": [
+          874,
+          402,
+          946,
+          428
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "16–27、45–47 指向化合物 26 的箭头。"
+      },
+      "ev9": {
+        "bbox": [
+          0,
+          0,
+          1344,
+          1024
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2",
+        "text": "Scheme 1 明列化合物1：4-CHO、4′-OCH2F。原图另列2–10结构，逐号映射以对应文字为准。"
+      }
+    },
+    "nodes": {
+      "n0": {
+        "description": "Figure 2 左上起始 biphenyl aldehyde，含甲氧基取代；目录 index 4。",
+        "evidence": [
+          "ev0"
+        ],
+        "kind": "concrete",
+        "molecule_index": 4,
+        "references": [
+          "初始命中物"
+        ]
+      },
+      "n1": {
+        "description": "通式中间体系列，保留图示 scaffold 及 XCHYZ 标记。",
+        "evidence": [
+          "ev1"
+        ],
+        "groups": [
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4-CHO",
+              "OCH2F": "4′-OCH2F"
+            },
+            "reference": "1",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4-CHO, 4′-OCH2F",
+              "编号": "1"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "1"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {
+              "CHO": "4-CHO",
+              "OCH2F": "3′-OCH2F"
+            },
+            "reference": "2",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4-CHO, 3′-OCH2F",
+              "编号": "2"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "2"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {
+              "CHO": "4-CHO",
+              "OCH2F": "2′-OCH2F"
+            },
+            "reference": "3",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4-CHO, 2′-OCH2F",
+              "编号": "3"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "3"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "CHO": "3-CHO",
+              "OCH2F": "2′-OCH₂F"
+            },
+            "reference": "4",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "3-CHO, 2′-OCH₂F",
+              "编号": "4"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "4"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "OCHF2": "4′-OCHF₂"
+            },
+            "reference": "5",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4′-OCHF₂",
+              "编号": "5"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "5"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "OCHF2": "3′-OCHF₂"
+            },
+            "reference": "6",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "3′-OCHF₂",
+              "编号": "6"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "6"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "OCHF2": "2′-OCHF₂"
+            },
+            "reference": "7",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "2′-OCHF₂",
+              "编号": "7"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "7"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "CHO": "3-CHO",
+              "OCHF2": "2′-OCHF₂"
+            },
+            "reference": "8",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "3-CHO, 2′-OCHF₂",
+              "编号": "8"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "8"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "CHO": "4-CHO",
+              "SCH2F": "2′-SCH₂F"
+            },
+            "reference": "9",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4-CHO, 2′-SCH₂F",
+              "编号": "9"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "S"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "9"
+          },
+          {
+            "evidence": [
+              "ev11"
+            ],
+            "positions": {
+              "CHO": "4-CHO",
+              "SC(H)F2": "2′-SC(H)F₂"
+            },
+            "reference": "10",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "取代基": "4-CHO, 2′-SC(H)F₂",
+              "编号": "10"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "S"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "10"
+          }
+        ],
+        "kind": "generic",
+        "molecule_index": 1,
+        "references": [
+          "1–10"
+        ],
+        "variable_definitions": {
+          "domains": {
+            "X": [
+              {
+                "kind": "text",
+                "text": "O"
+              },
+              {
+                "kind": "text",
+                "text": "S"
+              }
+            ],
+            "Y": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "F"
+              }
+            ],
+            "Z": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "F"
+              }
+            ]
+          },
+          "evidence": [
+            "ev1"
+          ],
+          "member_mapping_status": "resolved_from_supplementary_source",
+          "raw_text": "X = O, S；Y, Z = H, F（图中文字将“Y, Z = H, F”作为共同取值说明）。"
+        }
+      },
+      "n2": {
+        "description": "图示化合物 3，双芳基醛并含 OCH2F 取代基。",
+        "evidence": [
+          "ev2"
+        ],
+        "kind": "concrete",
+        "molecule_index": 3,
+        "references": [
+          "3"
+        ]
+      },
+      "n3": {
+        "description": "通式系列；图示 R、X、Y 变量及取值。",
+        "evidence": [
+          "ev3"
+        ],
+        "groups": [
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "16",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COMe",
+              "X": "H",
+              "Y": "CH",
+              "编号": "16"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "16"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "17",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COOMe",
+              "X": "H",
+              "Y": "CH",
+              "编号": "17"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COOMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "17"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "18",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂NH₂",
+              "X": "H",
+              "Y": "CH",
+              "编号": "18"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂NH₂"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "18"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "19",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂NHMe",
+              "X": "H",
+              "Y": "CH",
+              "编号": "19"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂NHMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "19"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "20",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂Me",
+              "X": "H",
+              "Y": "CH",
+              "编号": "20"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "20"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "21",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COOH",
+              "X": "H",
+              "Y": "CH",
+              "编号": "21"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COOH"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "21"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "22",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "CONH₂",
+              "X": "H",
+              "Y": "CH",
+              "编号": "22"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "CONH₂"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "22"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "23",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SOMe",
+              "X": "H",
+              "Y": "CH",
+              "编号": "23"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SOMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "23"
+          },
+          {
+            "evidence": [
+              "ev12",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "24",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SOEt",
+              "X": "H",
+              "Y": "CH",
+              "编号": "24"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SOEt"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "24"
+          },
+          {
+            "evidence": [
+              "ev13",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "25",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Et",
+              "X": "H",
+              "Y": "CH",
+              "编号": "25"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Et"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "25"
+          },
+          {
+            "evidence": [
+              "ev13",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "27",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NMe)Me",
+              "X": "H",
+              "Y": "CH",
+              "编号": "27"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NMe)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "27"
+          },
+          {
+            "evidence": [
+              "ev15",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "45",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "N",
+              "编号": "45"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "N"
+              }
+            },
+            "variant_id": "45"
+          },
+          {
+            "evidence": [
+              "ev15",
+              "ev14"
+            ],
+            "positions": {
+              "X": "3′-Cl"
+            },
+            "reference": "46",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "3′-Cl",
+              "Y": "CH",
+              "编号": "46"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "3′-Cl"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "46"
+          },
+          {
+            "evidence": [
+              "ev15",
+              "ev14"
+            ],
+            "positions": {
+              "X": "2′-Cl"
+            },
+            "reference": "47",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "2′-Cl",
+              "Y": "CH",
+              "编号": "47"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "2′-Cl"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "47"
+          },
+          {
+            "evidence": [
+              "ev13",
+              "ev14"
+            ],
+            "positions": {},
+            "reference": "26",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "CH",
+              "编号": "26"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "26"
+          }
+        ],
+        "kind": "generic",
+        "molecule_index": 2,
+        "references": [
+          "16–27",
+          "45–47"
+        ],
+        "variable_definitions": {
+          "domains": {
+            "R": [
+              {
+                "kind": "text",
+                "text": "COMe"
+              },
+              {
+                "kind": "text",
+                "text": "COOMe"
+              },
+              {
+                "kind": "text",
+                "text": "COOH"
+              },
+              {
+                "kind": "text",
+                "text": "CONH2"
+              },
+              {
+                "kind": "text",
+                "text": "SO2NH2"
+              },
+              {
+                "kind": "text",
+                "text": "SO2NHMe"
+              },
+              {
+                "kind": "text",
+                "text": "SO2Me"
+              },
+              {
+                "kind": "text",
+                "text": "SOAlk"
+              },
+              {
+                "kind": "text",
+                "text": "SO(NH)Alk"
+              },
+              {
+                "kind": "text",
+                "text": "SO(NMe)Me"
+              }
+            ],
+            "X": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "Cl"
+              }
+            ],
+            "Y": [
+              {
+                "kind": "text",
+                "text": "CH"
+              },
+              {
+                "kind": "text",
+                "text": "N"
+              }
+            ]
+          },
+          "evidence": [
+            "ev3"
+          ],
+          "member_mapping_status": "resolved_from_supplementary_source",
+          "raw_text": "R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me；X = H, Cl；Y = CH, N。"
+        }
+      },
+      "n4": {
+        "description": "图示终产物 26（UCM-1306）。",
+        "evidence": [
+          "ev4"
+        ],
+        "kind": "concrete",
+        "molecule_index": 0,
+        "references": [
+          "26",
+          "UCM-1306"
+        ]
+      }
+    },
+    "steps": {
+      "s0": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 0,
+        "evidence": [
+          "ev5"
+        ],
+        "label": null,
+        "products": [
+          "n1"
+        ],
+        "reactants": [
+          "n0"
+        ],
+        "relation_kind": "optimization"
+      },
+      "s1": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 1,
+        "evidence": [
+          "ev6"
+        ],
+        "label": null,
+        "products": [
+          "n2"
+        ],
+        "reactants": [
+          "n1"
+        ],
+        "relation_kind": "optimization"
+      },
+      "s2": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 2,
+        "evidence": [
+          "ev7"
+        ],
+        "label": null,
+        "products": [
+          "n3"
+        ],
+        "reactants": [
+          "n2"
+        ],
+        "relation_kind": "optimization"
+      },
+      "s3": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 3,
+        "evidence": [
+          "ev8"
+        ],
+        "label": null,
+        "products": [
+          "n4"
+        ],
+        "reactants": [
+          "n3"
+        ],
+        "relation_kind": "optimization"
+      }
+    },
+    "unresolved": []
+  },
+  "source": {
+    "annotated_image": {
+      "blob_ref": "da8dcb355e5e4107166b1e7efe1dcd49d0589399899af433e9ac1e30b59614fc",
+      "mime": "image/png"
+    },
+    "block_ref": "blk:2:0",
+    "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+    "parse_generation": 0,
+    "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+  },
+  "business_status": "needs_review",
+  "actions": 30,
+  "structure_reviews": 3,
+  "format_checks": 0,
+  "reviews": [
+    {
+      "kind": "structure_review",
+      "round": 1,
+      "usage": {
+        "image_count": 12,
+        "input_tokens": 38279,
+        "output_tokens": 718
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "四个 Figure 2 箭头是命中物发现与药化优化关系的示意，不是实际合成反应；但这里全部标为 optimization 仍遗漏原始合成方案的箭头与条件。若 route 旨在覆盖图中合成路线，需按 Scheme 1–4 的反应路径记录实验步骤及试剂条件；Figure 2 本身未给出这些条件。",
+            "pointer": "/route/steps",
+            "evidence": [
+              "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+              "affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2",
+              "e60905e007d0292886443f0e2465ad3b86676ce701a6405975697e353e370dda",
+              "c205884fda9293ade56f8ba10b63f82d12753bc34c4a6206295c85260f6ed0b3",
+              "3d0efff7b7321bd03cb475bfe9a7a91b2fa4d587714b81f121689bdadf9fbcc4"
+            ],
+            "issue_id": "route-steps-misclassified"
+          },
+          {
+            "reason": "26 的成员映射虽与表格一致，但其证据列引用 Scheme 3 和 Table 2，未引用直接展示 26 结构的 Scheme 3 原图证据；应补充 Scheme 3 作为该成员结构来源，并保持与表格交叉核对。",
+            "pointer": "/route/nodes/n3/groups",
+            "evidence": [
+              "c205884fda9293ade56f8ba10b63f82d12753bc34c4a6206295c85260f6ed0b3",
+              "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8"
+            ],
+            "issue_id": "member-26-evidence"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "Figure 2 全部四个箭头的方向及各节点身份：初始命中物→1–10→3→16–27、45–47→26；Figure 2 未标反应条件。",
+          "Scheme 1 的 1–10 逐号结构/取代位置映射；核对了1–10成员信息及X/Y/Z取值，没有发现把变量域任意排列组合成成员的问题。",
+          "Scheme 2、Scheme 3、Table 2 的16–27逐号R/X/Y映射，以及Scheme 4、Table 2的45–47映射；核对45–47的吡啶/氯代成员来源与位置。",
+          "Figure 2中的26为终点UCM-1306，与目录分子及图示结构对应；催化剂和试剂未被当作端点。",
+          "Scheme 1–4显示实际实验反应条件，而Figure 2是优化关系示意；当前route未记录实验合成步骤。"
+        ]
+      },
+      "file_sha256": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+      "file_version": 9,
+      "route_digest": "b67b601c643e1c35cd630dfd136dcb601e56b60190f4c050c7c611af67922288"
+    },
+    {
+      "kind": "structure_review",
+      "round": 2,
+      "usage": {
+        "image_count": 12,
+        "input_tokens": 38279,
+        "output_tokens": 661
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "Figure 2 的四个箭头只表示从起始命中物到系列优化的设计/优化关系，并非逐步合成反应。特别是 3→16–27、45–47 的箭头涵盖了彼此不同的实际合成路线；应避免把这类示意箭头写成已给定的单一反应步骤。",
+            "pointer": "/route/steps",
+            "evidence": [
+              "原图 Figure 2：e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+              "ev5",
+              "ev6",
+              "ev7",
+              "ev8",
+              "Scheme 1–4：affbd1bb90b121c6d67b3217e6b7bcce913b54a429989e49e14ef3a131e365e2、e60905e007d0292886443f0e2465ad3b86676ce701a6405975697e353e370dda、c205884fda9293ade56f8ba10b63f82d12753bc34c4a6206295c85260f6ed0b3、3d0efff7b7321bd03cb475bfe9a7a91b2fa4d587714b81f121689bdadf9fbcc4"
+            ],
+            "issue_id": "route-arrow-coverage"
+          },
+          {
+            "reason": "成员清单漏掉化合物 26 的相邻成员 25 等之外的成员 26? 此处具体缺项是化合物 26 已列；实际漏掉的是化合物 26? 核对 Scheme 2/3 与 Table 2，16–27 的编号均应逐一覆盖，但当前记录包含 16–27 全部；请更正本项：成员 20 的 R 被记为 SO₂Me，与原表相符。未发现该处映射错误。",
+            "pointer": "/route/nodes/n3/groups",
+            "evidence": [
+              "blk:4:0",
+              "blk:5:0",
+              "blk:5:1"
+            ],
+            "issue_id": "groups-16-24-missing-member"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "Figure 2：n0→n1→n2→n3→n4 四个示意箭头、方向及 optimization 标记",
+          "Scheme 1：化合物 1–10 的逐号位置及 X/Y/Z 对应",
+          "Scheme 2–3、Table 2：化合物 16–27 的成员及 R/X/Y 映射",
+          "Scheme 4、Table 2：化合物 45–47 的成员及 R/X/Y 映射",
+          "Figure 2 末端化合物 26（UCM-1306）身份与目录 index 0 结构一致",
+          "所列来源未显示 Figure 2 的实验反应条件；Scheme 1–4 为另列的实验合成方案"
+        ]
+      },
+      "file_sha256": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+      "file_version": 9,
+      "route_digest": "b67b601c643e1c35cd630dfd136dcb601e56b60190f4c050c7c611af67922288"
+    },
+    {
+      "kind": "structure_review",
+      "round": 3,
+      "usage": {
+        "image_count": 12,
+        "input_tokens": 38279,
+        "output_tokens": 619
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "初始命中物的描述与图示结构不符：Figure 2 左上结构的醛基在联苯一端，另一端为对位甲氧基；不应标为仅含甲氧基取代的 biphenyl aldehyde 而遗漏其醛基及位置。请按原图准确描述该节点。",
+            "pointer": "/route/nodes/n0",
+            "evidence": [
+              "Figure 2 原图：初始命中物结构（source_image_blob_ref e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e）",
+              "ev0"
+            ],
+            "issue_id": "wrong-initial-hit-identity"
+          },
+          {
+            "reason": "三条通往系列成员的箭头在 Figure 2 中均未标反应条件，且 n0→n1、n1→n2 与 n2→n3、n3→n4 并非同一性质的“optimization”反应箭头：前三段表达从初始命中物到候选/系列的发现与结构优化关系，最后 n3→n4 是由系列指向26的筛选/选定关系，不是 Figure 2 所示的合成反应。请避免把所有箭头笼统标为 optimization，并保留未报告条件的事实。",
+            "pointer": "/route/steps",
+            "evidence": [
+              "Figure 2 原图及箭头（source_image_blob_ref e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e）",
+              "ev5",
+              "ev6",
+              "ev7",
+              "ev8"
+            ],
+            "issue_id": "incomplete-conditions-and-step-labels"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "Figure 2 全图及四条箭头：初始命中物→1–10→化合物3→16–27、45–47→化合物26；核对箭头方向、节点指代及条件标示。",
+          "Scheme 1 及补充逐号映射：化合物1–10的成员、取代位置和X/Y/Z对应；与Figure 2系列范围交叉核对。",
+          "Scheme 2、Scheme 3、Scheme 4及Table 2：16–27、45–47逐号R/X/Y对应；检查成员覆盖及未从变量域推导组合。",
+          "终产物26（UCM-1306）与通式成员26的结构指代；核对其在Figure 2中的终点身份。",
+          "区分Figure 2的流程/优化示意与Scheme 1–4中实际合成反应及其试剂条件。"
+        ]
+      },
+      "file_sha256": "3b1da4d3714328eafe9bb13c2fb365692253ff8faa4323a675f8ef193ca7a20c",
+      "file_version": 9,
+      "route_digest": "b67b601c643e1c35cd630dfd136dcb601e56b60190f4c050c7c611af67922288"
+    }
+  ],
+  "test_version_migrations": [
+    {
+      "at": "2026-12-11T17:41:32.542921+00:00",
+      "reason": "explicit test continuation after bounded-context implementation update; preserve all JSON, evidence, counts and actions",
+      "new_skill_hash": "f66d6f90fe54bb5173cede36e8407b8c955c001962aadd144fd039f6c4011bb4",
+      "new_max_actions": 60,
+      "previous_skill_hash": "b2fe4274ae77f5b6e2a6299c8f12832c1fc1d11591d7b2a9e7d87230dc790195",
+      "previous_max_actions": 25
+    }
+  ],
+  "baseline_comparison": [
+    {
+      "molecule_index": 1,
+      "actual_count": 10,
+      "baseline_count": 10,
+      "missing_references": [],
+      "extra_references": [],
+      "literal_substituent_differences": []
+    },
+    {
+      "molecule_index": 2,
+      "actual_count": 15,
+      "baseline_count": 15,
+      "missing_references": [],
+      "extra_references": [],
+      "literal_substituent_differences": [
+        {
+          "reference": "46",
+          "actual_substituents": {
+            "R": "SO(NH)Me",
+            "X": "3′-Cl",
+            "Y": "CH"
+          },
+          "baseline_substituents": {
+            "R": "SO(NH)Me",
+            "X": "Cl",
+            "Y": "CH"
+          }
+        },
+        {
+          "reference": "47",
+          "actual_substituents": {
+            "R": "SO(NH)Me",
+            "X": "2′-Cl",
+            "Y": "CH"
+          },
+          "baseline_substituents": {
+            "R": "SO(NH)Me",
+            "X": "Cl",
+            "Y": "CH"
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "未预填Figure2或表格成员答案，原样例和原论文目录未修改。",
+    "这次是结构阶段验证，三次正式审查后保留needs_review，没有运行本任务的回填或宣称内容正确。",
+    "比较原样例仅为事后诊断，逐字差异不等于化学等价性结论，位置需结合原文人工核对。"
+  ]
+}

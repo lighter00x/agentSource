@@ -574,3 +574,16 @@ class FigureClassificationItemRow(Base):
     result_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("figure_classification_results.id"))
     cached: Mapped[bool] = mapped_column(Boolean, default=False)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class RouteExtractionRow(Base):
+    """Host-owned single-figure controller state; model JSON is stored separately."""
+
+    __tablename__ = "route_extractions"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = _user_col()
+    session_id: Mapped[str] = mapped_column(String(64), ForeignKey("agent_sessions.id", ondelete="CASCADE"))
+    task_id: Mapped[str] = mapped_column(String(64), ForeignKey("agent_tasks.id", ondelete="CASCADE"))
+    owner_run_id: Mapped[str] = mapped_column(String(96))
+    revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    state: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)

@@ -3,6 +3,7 @@
 import type {
   FigureClassificationPage,
   FigureClassificationDetail,
+  RouteResultPage,
   Conversation,
   Document,
   DocumentMolecules,
@@ -158,6 +159,16 @@ export async function uploadImage(file: File): Promise<UploadedBlob> {
 
 export function blobUrl(ref: string): string {
   return `${BASE}/blobs/${ref}`;
+}
+
+// Final delivery only: reading never starts a model or extraction job.
+export function getRouteResult(documentId: string, blockRef: string, signal?: AbortSignal): Promise<RouteResultPage> {
+  const query = new URLSearchParams({ block_ref: blockRef });
+  return request(`/documents/${encodeURIComponent(documentId)}/route-result?${query}`, { signal });
+}
+
+export function getRouteArtifact(artifactId: string, signal?: AbortSignal): Promise<RouteResultPage> {
+  return request(`/route-graphs/${encodeURIComponent(artifactId)}`, { signal });
 }
 
 

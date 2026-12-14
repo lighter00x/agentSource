@@ -2,7 +2,7 @@
 
 使用流程与主子 Agent/工具/Skill 总览见 [Agent 工作流程与能力说明书](../../docs/agent-workflow-guide.md)。
 
-> 更新日期：2026-12-11。编号、聊天图表及追问链路以本文当前契约为准。
+> 更新日期：2026-12-13。编号、聊天图表及追问链路以本文当前契约为准；最终解析节点图见末节。
 
 本文档是 `web/` 前端子项目的代码地图，供后续智能体和人快速定位代码。描述均基于当前仓库真实实现，不包含计划中的能力（未实现项见 §8）。
 
@@ -433,3 +433,41 @@ api/sse.ts ─→ api/client.ts（ApiError）
 检查入口：`npm run build`（含vue-tsc）、`npm run test:layout`（覆盖分类身份/错配拒绝与Other/uncertain标签）；这些检查已在前端实现阶段执行通过。本次仅同步文档，未重新构建或运行浏览器/模型。
 
 详细记录：[当前提示词纠错及结果](../../docs/validation/figure-classification-route-correction-2026-12-11.md)、[弹窗实现验收](../../docs/validation/figure-classification-popup-2026-12-11.md)。分类启动/重跑/人工修改管理、类别提取Skill与自动路由仍未实现。
+
+## 最终解析结果节点图（2026-12-13）
+
+- `components/BlockPopup.vue` 挂载 `RouteVisualization.vue`，独立读取 `GET /documents/{id}/route-result?block_ref=...`，与分类、原图/分子叠加分开；不触发提取或模型调用。
+- `types/index.ts` / `api/client.ts`：最终inline_smiles节点、成员、步骤与只读结果状态契约；请求携带AbortSignal。
+- `lib/routeGraph.ts`：只从最终route.nodes/steps构造图；每步一个连接点，保留多输入/输出、分支、循环/孤立节点、可逆及未知方向。校验缺失端点/非法字段与500节点/步骤、2000连接上限；布局不修改输入JSON。
+- `components/RouteGraph.vue`：原生SVG可拖拽节点、平移、缩放、展开及键盘方向键移动；悬浮/聚焦展示分子SMILES/eSMILES，成员选择展示取代基、位置、完整SMILES及诊断；步骤显示条件原文和方向。文字经Vue转义，不使用v-html。
+- `RouteVisualization.vue`：文档/layout/区域/原图匹配时展示最终结果或结构预览；活动工作每10秒重读，切图/关闭清理请求及定时器、丢弃迟到响应。待复核/过期/旧格式/网络失败明确显示。提供最终JSON下载，未增加解析启动按钮。
+- 拖拽坐标以artifact_id及文件hash为key存localStorage，重置仅修改本地布局；不提交JSON Patch，不改后台工作文件/Artifact，不从现有分子检测目录推断流程。布局保存失败有提示。
+- `scripts/check-route-graph.mjs` / `npm run test:route`：实际Figure 2五节点四步骤及25成员、超边语义、条件/方向、循环/孤立节点、无效端点、来源匹配与输入不变契约。`npm run test:layout`继续覆盖既有查看器行为。
+
+实际浏览器与后台验证见[节点图初版验收](../../docs/validation/route-visualization-2026-12-13.md)。后续已重载8000后台修复旧路由404，并在实际5174验证；仍无前端解析启动、事实编辑或跨设备布局同步。
+
+### Agent按产物ID展示（2026-12-13）
+
+- show_route_graph返回`/graphs/routes/{artifact_id}`；路由`route-graph`挂载`views/RouteGraphView.vue`，通过App的RouterView独立展示，返回会话时恢复侧边栏加载。
+- `getRouteArtifact`调用`GET /route-graphs/{artifact_id}`；RouteVisualization复用相同图组件，校验返回artifact_id，历史版本明确标注，按ID访问不轮询为另一个产物。图表详情增加“单独打开节点图”。
+- `routeGraphUrl`统一生成并校验产物链接；展示事实只读已保存JSON，独立链接固定最终Artifact。toolLabel增加“展示流程节点图”，Agent可在回答中返回工具URL的Markdown链接。
+- 契约脚本增加独立三节点分支/不同ID和非法产物链接验证；浏览器实测工具URL、实际图表点击、缺失ID明确报错和独立三节点响应渲染，见[本轮记录](../../docs/validation/show-route-graph-2026-12-13.md)。
+
+### 流程图最后兜底备注（Schema2.1 已实现）
+
+- `src/types/index.ts`增加可选RouteAssemblyNote（issue/reason/evidence_refs），旧无备注结果继续兼容。
+- `src/lib/routeGraph.ts`校验严格三字段备注并保留在所属节点/成员，布局不修改事实。
+- `AssemblyNoteView.vue`显示问题、拼接决定/理由、保存证据ID和“VLM知识推理·待复核”；无直接证据单独提示。只显示引用，不生成证据URL或进行化学推理。
+- `RouteGraph.vue`在节点或所选成员详情显示备注，切换成员不串备注。
+- `RouteVisualization.vue`支持后端验证的2.1 needs_review结果只读绘图，明确区别结构预览/最终交付；指定Artifact不替换为其他产物。`RouteGraphView.vue`使用同一组件。
+- 现有show_route_graph工具仍只提供ready最终产物链接，待复核结果不会被工具标为最终完成。没有新增人工复核操作或解析启动按钮。
+- `web/scripts/check-route-graph.mjs`增加三字段契约、节点/成员隔离和布局不变性检查；隔离前端浏览器验证见[实施记录](../../docs/validation/route-vlm-fallback-2026-12-14.md)。
+
+正常规则与补证仍优先，前端不决定何时进入知识兜底。后端新包默认不自动激活，旧冻结版本和历史JSON保留。详见[全流程](../../docs/design/route-extraction-workflow-and-vlm-fallback.md)。
+
+### 探索过程中的已有流程读取
+
+`src/lib/exploration.ts`为lookup_route_result、inspect_route_result提供中文步骤名称；沿用现有explore.*过程展示。`ExploreFindingItem`增加可选source_object_id/source_pointer/source_payload_sha256，并支持route类别，历史回看保留出处。完整最终JSON不自动加入前端发送上下文，仍由探索Agent按需读取；无新解析启动按钮。
+
+
+`RouteVisualization.vue`支持ready最终结果与working indexed结构预览，并显示结构批准、阶段、中断及工作版本；`buildIndexedRouteGraph`复用通用节点/步骤绘制，仅以检测index表示分子。预览不生成SMILES、Artifact或独立最终链接，下载原始结构JSON；终止状态停止轮询，人工刷新可读取新版本。

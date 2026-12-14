@@ -299,6 +299,51 @@ html.panel-resizing, html.panel-resizing * { cursor: col-resize !important; user
 .popup-close { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #8b948a; font-size: 16px; line-height: 1; }
 .popup-close:hover { background: #eef1ec; color: var(--ink); }
 .popup-body { overflow-y: auto; padding: 15px 18px; }
+
+/* A route is a read-only final JSON delivery; dragging changes browser layout only. */
+.route-visualization { margin: 12px 0 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.route-page { min-height: 100vh; padding: 22px; background: #f4f7f0; }
+.route-page-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.route-page-header h1 { font-size: 21px; margin: 0; }
+.route-page-header p { font-size: 12px; color: #68776c; }
+.route-page-header a, .route-result-heading a { color: #315e40; font-size: 12px; }
+.route-page .route-graph-content { grid-template-columns: minmax(0,1fr) 310px; height: min(74vh, 900px); }
+.route-page .route-graph-canvas { height: 100%; }
+.route-page .route-node-detail { max-height: none; border-top: 0; border-left: 1px solid #d9e3d8; }
+.route-result-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.route-result-heading button, .route-graph-actions button { border: 1px solid #d6e0d5; border-radius: 6px; background: #fff; color: #365544; font-size: 11px; padding: 5px 8px; cursor: pointer; }
+.route-result-heading button:disabled { opacity: .5; cursor: default; }
+.route-result-notice, .route-graph-help { font-size: 11px; color: #68776c; line-height: 1.6; margin: 7px 0; overflow-wrap: anywhere; }
+.route-graph { color: #223b2c; border: 1px solid #d9e3d8; border-radius: 10px; overflow: hidden; background: #f8fbf7; outline: none; }
+.route-graph-full { position: fixed; inset: 20px; z-index: 200; display: flex; flex-direction: column; box-shadow: 0 0 0 40px rgba(15,29,21,.65), 0 18px 60px #172b2460; }
+.route-graph-toolbar { display: flex; gap: 8px; align-items: center; padding: 10px; flex-wrap: wrap; background: #edf4eb; border-bottom: 1px solid #d9e3d8; font-size: 12px; }
+.route-graph-toolbar > span { color: #68776c; font-size: 10px; }
+.route-graph-actions { display: flex; gap: 5px; margin-left: auto; }
+.route-graph > .route-graph-help { padding: 0 10px; }
+.route-graph-content { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; }
+.route-graph-full .route-graph-content { flex: 1; grid-template-columns: minmax(0,1fr) 310px; overflow: hidden; }
+.route-graph-canvas { display: block; width: 100%; height: 300px; background-color: #f8fbf7; background-image: radial-gradient(#d5e0d3 1px, transparent 1px); background-size: 18px 18px; touch-action: none; cursor: grab; }
+.route-graph-full .route-graph-canvas { height: 100%; min-height: 300px; }
+.route-graph-edge { fill: none; stroke: #6c8d76; color: #6c8d76; stroke-width: 2; pointer-events: none; }
+.route-graph-edge.uncertain { stroke-dasharray: 6 5; }
+.route-graph-vertex { cursor: grab; outline: none; }
+.route-graph-vertex:active { cursor: grabbing; }
+.route-graph-vertex rect { fill: #fff; stroke: #82a28a; stroke-width: 1.5; }
+.route-graph-vertex.step rect { fill: #f7f0e1; stroke: #c2ab78; }
+.route-graph-vertex.selected rect, .route-graph-vertex:focus-visible rect { stroke: #2a7347; stroke-width: 3; }
+.route-graph-label { font-size: 13px; font-weight: 650; fill: #244b34; pointer-events: none; }
+.route-graph-subtitle { font-size: 10px; fill: #6b786c; pointer-events: none; }
+.route-node-detail { padding: 13px; background: #fff; border-top: 1px solid #d9e3d8; max-height: 280px; overflow: auto; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.route-graph-full .route-node-detail { max-height: none; border-top: 0; border-left: 1px solid #d9e3d8; }
+.route-node-detail strong, .route-node-detail small, .route-node-detail label, .route-node-detail code { display: block; }
+.route-node-detail small { color: #829080; font-size: 10px; }
+.route-node-detail label { margin-top: 10px; color: #6f7e6c; font-size: 11px; }
+.route-node-detail code { padding: 7px; background: #f2f5ef; border-radius: 5px; font-size: 11px; white-space: pre-wrap; word-break: break-all; user-select: text; }
+.route-node-detail p { margin: 8px 0; }
+.route-member-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.route-member-list button { border: 1px solid #d1dfce; background: #f5f8f2; border-radius: 5px; padding: 4px 8px; cursor: pointer; color: #3f6246; }
+.route-member-list button.active { background: #315e40; color: #fff; }
+@media (max-width: 760px) { .route-graph-full { inset: 6px; } .route-graph-full .route-graph-content, .route-page .route-graph-content { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(240px,1fr) minmax(100px,35%); } .route-graph-full .route-node-detail, .route-page .route-node-detail { border-left: 0; border-top: 1px solid #d9e3d8; } .route-page { padding: 10px; } }
 .popup-md { color: var(--ink); font-size: 13.5px; line-height: 1.8; overflow-wrap: anywhere; }
 .popup-md :is(p, ul, ol, h1, h2, h3, h4) { margin: 0 0 10px; }
 .popup-md :is(h1, h2, h3, h4) { font-size: 14.5px; }

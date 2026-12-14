@@ -1,0 +1,4810 @@
+{
+  "validation_kind": "live_agent_hydration_and_assembly_continuing_approved_structure",
+  "meta": {
+    "session_id": "sess_01M9M93QMTES3ZA5S27KPS5EPQ",
+    "task_id": "task_01M9M93QN63NVHK3DSXN8P462W",
+    "owner_run_id": "reviewloop_01M9M93QNCAE9THQV52Y22MAJ7",
+    "file_id": "jfile_01M9M93QT9777Q9AQ1T1DTGTXT",
+    "skill_version": "0.1.4",
+    "skill_hash": "919906dca1b6b2a58a845c3e34f6c6d6d9b79ce430dd9f35f26c75a48bba858a",
+    "source_snapshot_sha256": "ed830707430703428ad658f1ebc1353f4f74ab3a6381f2204bdaaa98a3092f78",
+    "baseline_sha256": "df507f736632deaeb91b6f9b5968fda0414d68b827ef58e2994bcb0deef2ff95",
+    "hydration_run_id": "run_01M9MFRR30862K8WS7ZR7X3B0V"
+  },
+  "continuations": [
+    {
+      "at": "2026-12-12T06:41:39.852829+00:00",
+      "id": "user-authorized-hydration-2026-12-12",
+      "to_input": {
+        "mode": "with_hydration",
+        "file_id": "jfile_01M9M93QT9777Q9AQ1T1DTGTXT",
+        "max_actions": 80,
+        "format_check_limit": 3
+      },
+      "from_input": {
+        "mode": "structure_only",
+        "file_id": "jfile_01M9M93QT9777Q9AQ1T1DTGTXT",
+        "max_actions": 80,
+        "format_check_limit": null
+      },
+      "from_phase": "structure",
+      "skill_hash": "919906dca1b6b2a58a845c3e34f6c6d6d9b79ce430dd9f35f26c75a48bba858a",
+      "from_status": "structure_completed",
+      "authorized_by": "explicit user request to execute stage two",
+      "actions_preserved": 19,
+      "file_sha256_before": "4668096be41df70e827435a81da6afffc0ccd22377317fe5309caf2098db64dd",
+      "file_version_before": 7,
+      "approved_route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347",
+      "format_checks_preserved": 0,
+      "structure_reviews_preserved": 1
+    }
+  ],
+  "outcome": {
+    "status": "completed",
+    "error": null,
+    "error_details": null
+  },
+  "business_status": "partial",
+  "file_receipt": {
+    "file_id": "jfile_01M9M93QT9777Q9AQ1T1DTGTXT",
+    "version_id": "jver_01M9MFRRA8F2GFM9RAY4JH9ZE9",
+    "version": 8,
+    "parent_version": 7,
+    "before_sha256": "4668096be41df70e827435a81da6afffc0ccd22377317fe5309caf2098db64dd",
+    "after_sha256": "1623efb25b2402bd8f73a940a4426b561b8554b12af6558056551b107966d5fb",
+    "blob_ref": "1623efb25b2402bd8f73a940a4426b561b8554b12af6558056551b107966d5fb",
+    "patch_blob_ref": "ae55c68f2585b0b37ac6d23d402568cea5ec873bdf04ec6d0cfcffe04c238dba",
+    "bytes": 16307,
+    "operation_count": 5,
+    "kind": "patch",
+    "writer_task_id": "task_01M9M93QN63NVHK3DSXN8P462W",
+    "run_id": "reviewloop_01M9M93QNCAE9THQV52Y22MAJ7",
+    "request_id": "route-run_01M9MFRR30862K8WS7ZR7X3B0V-19-initial-hydration",
+    "replayed": false,
+    "committed": true,
+    "changed": true,
+    "created_at": "2026-12-12T06:41:40.168376+00:00",
+    "logical_key": "route:reviewloop_01M9M93QNCWF2S6P5XFDRC8MGE",
+    "editable_paths": [
+      "/route",
+      "/hydration"
+    ],
+    "head_version_at_read": 8,
+    "part": "document",
+    "content_blob_ref": "1623efb25b2402bd8f73a940a4426b561b8554b12af6558056551b107966d5fb",
+    "pointer": "",
+    "value_omitted": true,
+    "type": "object",
+    "count": 5,
+    "entries": [
+      {
+        "key": "hydration",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "members": {},
+          "nodes": {
+            "n0": {
+              "evidence": [
+                "ev0"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "COc1ccc(-c2ccc(C=O)cc2)cc1<sep>"
+              },
+              "source_molecule": {
+                "catalog_ref": null,
+                "molecule_index": 4
+              },
+              "status": "resolved"
+            },
+            "n1": {
+              "evidence": [
+                "ev1"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_molecule": {
+                "catalog_ref": null,
+                "molecule_index": 1
+              },
+              "status": "resolved"
+            },
+            "n2": {
+              "evidence": [
+                "ev2"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "O=Cc1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "catalog_ref": null,
+                "molecule_index": 3
+              },
+              "status": "resolved"
+            },
+            "n3": {
+              "evidence": [
+                "ev3"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_molecule": {
+                "catalog_ref": null,
+                "molecule_index": 2
+              },
+              "status": "resolved"
+            },
+            "n4": {
+              "evidence": [
+                "ev4"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "catalog_ref": null,
+                "molecule_index": 0
+              },
+              "status": "resolved"
+            }
+          },
+          "unresolved": []
+        }
+      },
+      {
+        "key": "identity",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "schema_version": "route-draft-1",
+          "session_id": "sess_01M9M93QMTES3ZA5S27KPS5EPQ",
+          "task_id": "task_01M9M93QN63NVHK3DSXN8P462W"
+        }
+      },
+      {
+        "key": "molecule_catalog",
+        "type": "object",
+        "count": 9,
+        "value": {
+          "blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "error": null,
+          "height": 706,
+          "img_path": "merged_images/730b41ba980c4f740d3901df361fdcf277a67a5f2515ae8e903fac5074c233a8.jpg",
+          "index": 11,
+          "molecule_count": 5,
+          "molecules": [
+            {
+              "bbox": [
+                966.4823608398438,
+                311.9549865722656,
+                1128.841552734375,
+                526.8718872070312
+              ],
+              "confidence": 0.9298046231269836,
+              "crop_blob_ref": "23046cf6c82235e2e862e5a610834017f3990bcb2dc5017892ed7100ee37b758",
+              "error": null,
+              "esmi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 0,
+              "markush": false,
+              "smi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                447.6007080078125,
+                31.107484817504883,
+                590.0990600585938,
+                204.16818237304688
+              ],
+              "confidence": 0.9249866604804993,
+              "crop_blob_ref": "173b11bca4f671d115da7569b2db10b20eb9a69b696a9c07a45ec0e3b32bd4a5",
+              "error": null,
+              "esmi": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>",
+              "groups": "<r>0:XHCHYZ</r><r>1:CHX</r>",
+              "index": 1,
+              "markush": true,
+              "smi": "O=Cc1cccc(-c2ccccc2)c1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                674.3720703125,
+                325.8982849121094,
+                825.3827514648438,
+                514.3186645507812
+              ],
+              "confidence": 0.9192699790000916,
+              "crop_blob_ref": "a4e9ef1ed32b04403ca3b259ec34de74561faaa785c1af3e16ad9316713082ce",
+              "error": null,
+              "esmi": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "groups": "<a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "index": 2,
+              "markush": true,
+              "smi": "*c1ccc(-c2*cccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                681.9523315429688,
+                5.629679203033447,
+                830.6476440429688,
+                206.5986328125
+              ],
+              "confidence": 0.9174906611442566,
+              "crop_blob_ref": "e1d69dac1e4d239488e54977240d693195a0165d0840727f5dbeef748090923b",
+              "error": null,
+              "esmi": "O=Cc1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 3,
+              "markush": false,
+              "smi": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                277.8634948730469,
+                2.122899293899536,
+                351.0491638183594,
+                243.16680908203125
+              ],
+              "confidence": 0.8595483899116516,
+              "crop_blob_ref": "b1ddca30beec6a90a63c89b7861c75be0e922288654846ddfaa39332ffaf8515",
+              "error": null,
+              "esmi": "COc1ccc(-c2ccc(C=O)cc2)cc1<sep>",
+              "groups": "",
+              "index": 4,
+              "markush": false,
+              "smi": "COc1ccc(-c2ccc(C=O)cc2)cc1",
+              "sru": false,
+              "status": "recognized"
+            }
+          ],
+          "status": "processed",
+          "width": 1129
+        }
+      },
+      {
+        "key": "route",
+        "type": "object",
+        "count": 5,
+        "value_omitted": true
+      },
+      {
+        "key": "source",
+        "type": "object",
+        "count": 7,
+        "value": {
+          "annotated_image": {
+            "blob_ref": "da8dcb355e5e4107166b1e7efe1dcd49d0589399899af433e9ac1e30b59614fc",
+            "mime": "image/png"
+          },
+          "block_ref": "blk:2:0",
+          "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+          "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+          "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+          "parse_generation": 0,
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+        }
+      }
+    ],
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null
+  },
+  "source": {
+    "annotated_image": {
+      "blob_ref": "da8dcb355e5e4107166b1e7efe1dcd49d0589399899af433e9ac1e30b59614fc",
+      "mime": "image/png"
+    },
+    "block_ref": "blk:2:0",
+    "classification_id": "fcls_01M9HKHM63Z3JHPV3BP9JY9HG0",
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+    "parse_generation": 0,
+    "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+  },
+  "route": {
+    "catalog_roles": {
+      "0": {
+        "node_id": "n4",
+        "role": "route_node"
+      },
+      "1": {
+        "node_id": "n1",
+        "role": "route_node"
+      },
+      "2": {
+        "node_id": "n3",
+        "role": "route_node"
+      },
+      "3": {
+        "node_id": "n2",
+        "role": "route_node"
+      },
+      "4": {
+        "node_id": "n0",
+        "role": "route_node"
+      }
+    },
+    "evidence": {
+      "ev0": {
+        "bbox": [
+          277,
+          2,
+          351,
+          244
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": null
+      },
+      "ev1": {
+        "bbox": [
+          447,
+          31,
+          590,
+          204
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "1-10; X = O, S; Y, Z = H, F"
+      },
+      "ev10": {
+        "bbox": [
+          5,
+          397,
+          1408,
+          1030
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7",
+        "text": "Table 2，Compd 16–27、45–47 行及列 R、X、Y；46 行 X 为 3′-Cl，47 行 X 为 2-Cl。"
+      },
+      "ev2": {
+        "bbox": [
+          681,
+          5,
+          831,
+          207
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "3"
+      },
+      "ev3": {
+        "bbox": [
+          674,
+          325,
+          826,
+          515
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "16-27, 45-47; R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N"
+      },
+      "ev4": {
+        "bbox": [
+          966,
+          311,
+          1129,
+          527
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": "26 (UCM-1306)"
+      },
+      "ev5": {
+        "bbox": [
+          361,
+          105,
+          433,
+          131
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": null
+      },
+      "ev6": {
+        "bbox": [
+          596,
+          104,
+          667,
+          131
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": null
+      },
+      "ev7": {
+        "bbox": [
+          712,
+          248,
+          767,
+          287
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": null
+      },
+      "ev8": {
+        "bbox": [
+          874,
+          401,
+          946,
+          427
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+        "text": null
+      },
+      "ev9": {
+        "bbox": [
+          10,
+          345,
+          1406,
+          1055
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "b7d9e72641b55ad4856b49f689895f946df10fc8c34de2f1b10d09388afdb4fc",
+        "text": "Table 1，Compd 1–10 行及列 CHO position、XCHYZ position、X、Y, Z。"
+      }
+    },
+    "nodes": {
+      "n0": {
+        "description": "图中初始命中物。",
+        "evidence": [
+          "ev0"
+        ],
+        "kind": "concrete",
+        "molecule_index": 4,
+        "references": []
+      },
+      "n1": {
+        "description": "图中通式中间体系列。",
+        "evidence": [
+          "ev1"
+        ],
+        "groups": [
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "4′"
+            },
+            "reference": "1",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "4′",
+              "Y, Z": "H, F",
+              "compd": "1"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_1"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "3′"
+            },
+            "reference": "2",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "3′",
+              "Y, Z": "H, F",
+              "compd": "2"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_2"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            },
+            "reference": "3",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "2′",
+              "Y, Z": "H, F",
+              "compd": "3"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_3"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "3",
+              "XCHYZ": "2′"
+            },
+            "reference": "4",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "3",
+              "X": "O",
+              "XCHYZ position": "2′",
+              "Y, Z": "H, F",
+              "compd": "4"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_4"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "4′"
+            },
+            "reference": "5",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "4′",
+              "Y, Z": "F, F",
+              "compd": "5"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_5"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "3′"
+            },
+            "reference": "6",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "3′",
+              "Y, Z": "F, F",
+              "compd": "6"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_6"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            },
+            "reference": "7",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "O",
+              "XCHYZ position": "2′",
+              "Y, Z": "F, F",
+              "compd": "7"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_7"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "3",
+              "XCHYZ": "2′"
+            },
+            "reference": "8",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "3",
+              "X": "O",
+              "XCHYZ position": "2′",
+              "Y, Z": "F, F",
+              "compd": "8"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "O"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_8"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            },
+            "reference": "9",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "S",
+              "XCHYZ position": "2′",
+              "Y, Z": "H, F",
+              "compd": "9"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "S"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_9"
+          },
+          {
+            "evidence": [
+              "ev9"
+            ],
+            "positions": {
+              "CHO": "4",
+              "XCHYZ": "2′"
+            },
+            "reference": "10",
+            "scaffold": {
+              "molecule_index": 1
+            },
+            "source_row": {
+              "CHO position": "4",
+              "X": "S",
+              "XCHYZ position": "2′",
+              "Y, Z": "F, F",
+              "compd": "10"
+            },
+            "substituents": {
+              "X": {
+                "kind": "text",
+                "text": "S"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "F"
+              },
+              "Z": {
+                "kind": "text",
+                "text": "F"
+              }
+            },
+            "variant_id": "n1_member_10"
+          }
+        ],
+        "kind": "generic",
+        "molecule_index": 1,
+        "references": [
+          "1-10"
+        ],
+        "variable_definitions": {
+          "domains": {
+            "X": [
+              {
+                "kind": "text",
+                "text": "O"
+              },
+              {
+                "kind": "text",
+                "text": "S"
+              }
+            ],
+            "Y": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "F"
+              }
+            ],
+            "Z": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "F"
+              }
+            ]
+          },
+          "evidence": [
+            "ev1"
+          ],
+          "member_mapping_status": "resolved_from_supplementary_source",
+          "raw_text": "X = O, S; Y, Z = H, F"
+        }
+      },
+      "n2": {
+        "description": "图中标号3的中间体。",
+        "evidence": [
+          "ev2"
+        ],
+        "kind": "concrete",
+        "molecule_index": 3,
+        "references": [
+          "3"
+        ]
+      },
+      "n3": {
+        "description": "图中R、X、Y取代的通式系列。",
+        "evidence": [
+          "ev3"
+        ],
+        "groups": [
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "16",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COMe",
+              "X": "H",
+              "Y": "CH",
+              "compd": "16"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_16"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "17",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COOMe",
+              "X": "H",
+              "Y": "CH",
+              "compd": "17"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COOMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_17"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "18",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂NH₂",
+              "X": "H",
+              "Y": "CH",
+              "compd": "18"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂NH₂"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_18"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "19",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂NHMe",
+              "X": "H",
+              "Y": "CH",
+              "compd": "19"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂NHMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_19"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "20",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO₂Me",
+              "X": "H",
+              "Y": "CH",
+              "compd": "20"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO₂Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_20"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "21",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "COOH",
+              "X": "H",
+              "Y": "CH",
+              "compd": "21"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "COOH"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_21"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "22",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "CONH₂",
+              "X": "H",
+              "Y": "CH",
+              "compd": "22"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "CONH₂"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_22"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "23",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SOMe",
+              "X": "H",
+              "Y": "CH",
+              "compd": "23"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SOMe"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_23"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "24",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SOEt",
+              "X": "H",
+              "Y": "CH",
+              "compd": "24"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SOEt"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_24"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "25",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Et",
+              "X": "H",
+              "Y": "CH",
+              "compd": "25"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Et"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_25"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "26",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "CH",
+              "compd": "26"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_26"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "27",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NMe)Me",
+              "X": "H",
+              "Y": "CH",
+              "compd": "27"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NMe)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_27"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {},
+            "reference": "45",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "H",
+              "Y": "N",
+              "compd": "45"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "H"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "N"
+              }
+            },
+            "variant_id": "n3_member_45"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {
+              "X": "3′"
+            },
+            "reference": "46",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "3′-Cl",
+              "Y": "CH",
+              "compd": "46"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "Cl"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_46"
+          },
+          {
+            "evidence": [
+              "ev10"
+            ],
+            "positions": {
+              "X": "2"
+            },
+            "reference": "47",
+            "scaffold": {
+              "molecule_index": 2
+            },
+            "source_row": {
+              "R": "SO(NH)Me",
+              "X": "2-Cl",
+              "Y": "CH",
+              "compd": "47"
+            },
+            "substituents": {
+              "R": {
+                "kind": "text",
+                "text": "SO(NH)Me"
+              },
+              "X": {
+                "kind": "text",
+                "text": "Cl"
+              },
+              "Y": {
+                "kind": "text",
+                "text": "CH"
+              }
+            },
+            "variant_id": "n3_member_47"
+          }
+        ],
+        "kind": "generic",
+        "molecule_index": 2,
+        "references": [
+          "16-27, 45-47"
+        ],
+        "variable_definitions": {
+          "domains": {
+            "R": [
+              {
+                "kind": "text",
+                "text": "COMe"
+              },
+              {
+                "kind": "text",
+                "text": "COOMe"
+              },
+              {
+                "kind": "text",
+                "text": "COOH"
+              },
+              {
+                "kind": "text",
+                "text": "CONH2"
+              },
+              {
+                "kind": "text",
+                "text": "SO2NH2"
+              },
+              {
+                "kind": "text",
+                "text": "SO2NHMe"
+              },
+              {
+                "kind": "text",
+                "text": "SO2Me"
+              },
+              {
+                "kind": "text",
+                "text": "SOAlk"
+              },
+              {
+                "kind": "text",
+                "text": "SO(NH)Alk"
+              },
+              {
+                "kind": "text",
+                "text": "SO(NMe)Me"
+              }
+            ],
+            "X": [
+              {
+                "kind": "text",
+                "text": "H"
+              },
+              {
+                "kind": "text",
+                "text": "Cl"
+              }
+            ],
+            "Y": [
+              {
+                "kind": "text",
+                "text": "CH"
+              },
+              {
+                "kind": "text",
+                "text": "N"
+              }
+            ]
+          },
+          "evidence": [
+            "ev3"
+          ],
+          "member_mapping_status": "resolved_from_supplementary_source",
+          "raw_text": "R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N"
+        }
+      },
+      "n4": {
+        "description": "图中标号26（UCM-1306）的终产物。",
+        "evidence": [
+          "ev4"
+        ],
+        "kind": "concrete",
+        "molecule_index": 0,
+        "references": [
+          "26",
+          "UCM-1306"
+        ]
+      }
+    },
+    "steps": {
+      "s0": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 0,
+        "evidence": [
+          "ev5"
+        ],
+        "label": null,
+        "products": [
+          "n1"
+        ],
+        "reactants": [
+          "n0"
+        ],
+        "relation_kind": "unspecified"
+      },
+      "s1": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 1,
+        "evidence": [
+          "ev6"
+        ],
+        "label": null,
+        "products": [
+          "n2"
+        ],
+        "reactants": [
+          "n1"
+        ],
+        "relation_kind": "unspecified"
+      },
+      "s2": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 2,
+        "evidence": [
+          "ev7"
+        ],
+        "label": null,
+        "products": [
+          "n3"
+        ],
+        "reactants": [
+          "n2"
+        ],
+        "relation_kind": "unspecified"
+      },
+      "s3": {
+        "conditions": [],
+        "conditions_status": "not_reported",
+        "display_order": 3,
+        "evidence": [
+          "ev8"
+        ],
+        "label": null,
+        "products": [
+          "n4"
+        ],
+        "reactants": [
+          "n3"
+        ],
+        "relation_kind": "unspecified"
+      }
+    },
+    "unresolved": []
+  },
+  "hydration": {
+    "members": {},
+    "nodes": {
+      "n0": {
+        "evidence": [
+          "ev0"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "COc1ccc(-c2ccc(C=O)cc2)cc1<sep>"
+        },
+        "source_molecule": {
+          "catalog_ref": null,
+          "molecule_index": 4
+        },
+        "status": "resolved"
+      },
+      "n1": {
+        "evidence": [
+          "ev1"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+        },
+        "source_molecule": {
+          "catalog_ref": null,
+          "molecule_index": 1
+        },
+        "status": "resolved"
+      },
+      "n2": {
+        "evidence": [
+          "ev2"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "O=Cc1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "catalog_ref": null,
+          "molecule_index": 3
+        },
+        "status": "resolved"
+      },
+      "n3": {
+        "evidence": [
+          "ev3"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+        },
+        "source_molecule": {
+          "catalog_ref": null,
+          "molecule_index": 2
+        },
+        "status": "resolved"
+      },
+      "n4": {
+        "evidence": [
+          "ev4"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "catalog_ref": null,
+          "molecule_index": 0
+        },
+        "status": "resolved"
+      }
+    },
+    "unresolved": []
+  },
+  "actions": 20,
+  "structure_reviews": 1,
+  "format_checks": 1,
+  "reports": [
+    {
+      "kind": "structure_review",
+      "round": 1,
+      "usage": {
+        "image_count": 6,
+        "input_tokens": 19603,
+        "output_tokens": 567
+      },
+      "result": {
+        "issues": [],
+        "verdict": "pass",
+        "coverage": [
+          "目标图全部节点：初始命中物、化合物1–10通式、化合物3、中间体16–27与45–47通式、终产物26（UCM-1306）；核对图上结构、编号及节点指代。",
+          "目标图四条箭头及方向：初始命中物→1–10→3→16–27/45–47→26；核对步骤覆盖、顺序与当前未报告条件状态。",
+          "Table 1化合物1–10的成员映射，逐行核对CHO/XCHYZ位置、X及Y/Z与source_row；包括撇号位置。",
+          "Table 2化合物16–27及45–47的成员映射，逐行核对R、X、Y与source_row；包括46的3′-Cl和47的2-Cl位置差异。",
+          "核对目标图和补充表格中通式系列的编号范围与成员对应；补充表格仅用于成员映射，没有并入独立路线。"
+        ]
+      },
+      "file_sha256": "4668096be41df70e827435a81da6afffc0ccd22377317fe5309caf2098db64dd",
+      "file_version": 7,
+      "route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347",
+      "evidence_bindings": {
+        "ev0": "920398acedf75b8e5c7469466668b7d3bfa42fa278285ef7f9e9dc26b9b471c6",
+        "ev1": "c8fa50bf528566262ecc64fb7538ef531877ad8ec8d0c953e8eebdc1df1e5e99",
+        "ev2": "3f8982af610ce4bee6014e1923b029c8324ff8d73002a5fff73f4edc01035956",
+        "ev3": "30efa6b218c9c06dd515c15312020f348b50a14e66629c42249e6750d11d5f9f",
+        "ev4": "eb3df683729fc3854b28d9baabaeadef5607076574c4d17776220b9ea3fff148",
+        "ev5": "07d303e989491f6a8c476750304222bc03ef2496525b5ccccf1835541f89906b",
+        "ev6": "07c4c9ab13c812dac2ea944a5dfd431951a8dc14dae0b413eb8c4b4c4d4144d1",
+        "ev7": "fd5c9df7144ad8d9e19c196a51a12abe53aef0e33966b354449c8d9b62110e41",
+        "ev8": "ad4f6aebd458a4731809a47f64dd56ff4ecb71217806aa9e559329220d0aae49",
+        "ev9": "a9416cf4de918c20ae416de3d6299910301856415be0ccf889420a5289857c30",
+        "ev10": "9bb81c23f09eaf8fc2288f35d1d3e14f2868442e824196e39f75106da99f4f45"
+      }
+    },
+    {
+      "kind": "format_check",
+      "round": 1,
+      "errors": [],
+      "file_version": 8,
+      "content_reviewed": false
+    }
+  ],
+  "approved_route_unchanged": true,
+  "action_errors": [
+    {
+      "error": "operation 23 (add /route/unresolved/u0) failed",
+      "action_number": 1
+    },
+    {
+      "error": "Tool read_route_material 调用失败：MATERIAL_NOT_IN_TASK",
+      "action_number": 5
+    },
+    {
+      "error": "Tool read_route_material 调用失败：MATERIAL_NOT_IN_TASK",
+      "action_number": 9
+    },
+    {
+      "error": "operation 0 (add /route/nodes/n3/groups/-): JSON Pointer not found: /route/nodes/n3/groups",
+      "action_number": 16
+    }
+  ],
+  "history": [
+    {
+      "action": "patch",
+      "reason": "图2清楚显示五个路线节点及四条箭头。先按图中标注建立节点、步骤与图像区域证据；通式成员仅有范围和变量域，未给出逐成员映射，标记为待补证，不臆造组合。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/evidence/ev0",
+            "value": {
+              "bbox": [
+                277,
+                2,
+                351,
+                244
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev1",
+            "value": {
+              "bbox": [
+                447,
+                31,
+                590,
+                204
+              ],
+              "kind": "image_region",
+              "text": "1-10; X = O, S; Y, Z = H, F",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev2",
+            "value": {
+              "bbox": [
+                681,
+                5,
+                831,
+                207
+              ],
+              "kind": "image_region",
+              "text": "3",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev3",
+            "value": {
+              "bbox": [
+                674,
+                325,
+                826,
+                515
+              ],
+              "kind": "image_region",
+              "text": "16-27, 45-47; R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev4",
+            "value": {
+              "bbox": [
+                966,
+                311,
+                1129,
+                527
+              ],
+              "kind": "image_region",
+              "text": "26 (UCM-1306)",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev5",
+            "value": {
+              "bbox": [
+                361,
+                105,
+                433,
+                131
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev6",
+            "value": {
+              "bbox": [
+                596,
+                104,
+                667,
+                131
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev7",
+            "value": {
+              "bbox": [
+                712,
+                248,
+                767,
+                287
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev8",
+            "value": {
+              "bbox": [
+                874,
+                401,
+                946,
+                427
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n0",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev0"
+              ],
+              "references": [],
+              "description": "图中初始命中物。",
+              "molecule_index": 4
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1",
+            "value": {
+              "kind": "generic",
+              "evidence": [
+                "ev1"
+              ],
+              "references": [
+                "1-10"
+              ],
+              "description": "图中通式中间体系列。",
+              "molecule_index": 1,
+              "variable_definitions": {
+                "domains": {
+                  "X": [
+                    {
+                      "kind": "text",
+                      "text": "O"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "S"
+                    }
+                  ],
+                  "Y": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  ],
+                  "Z": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  ]
+                },
+                "evidence": [
+                  "ev1"
+                ],
+                "raw_text": "X = O, S; Y, Z = H, F",
+                "member_mapping_status": "unresolved"
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n2",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev2"
+              ],
+              "references": [
+                "3"
+              ],
+              "description": "图中标号3的中间体。",
+              "molecule_index": 3
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3",
+            "value": {
+              "kind": "generic",
+              "evidence": [
+                "ev3"
+              ],
+              "references": [
+                "16-27, 45-47"
+              ],
+              "description": "图中R、X、Y取代的通式系列。",
+              "molecule_index": 2,
+              "variable_definitions": {
+                "domains": {
+                  "R": [
+                    {
+                      "kind": "text",
+                      "text": "COMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "COOMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "COOH"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "CONH2"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2NH2"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2NHMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2Me"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SOAlk"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO(NH)Alk"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO(NMe)Me"
+                    }
+                  ],
+                  "X": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "Cl"
+                    }
+                  ],
+                  "Y": [
+                    {
+                      "kind": "text",
+                      "text": "CH"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "N"
+                    }
+                  ]
+                },
+                "evidence": [
+                  "ev3"
+                ],
+                "raw_text": "R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N",
+                "member_mapping_status": "unresolved"
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n4",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev4"
+              ],
+              "references": [
+                "26",
+                "UCM-1306"
+              ],
+              "description": "图中标号26（UCM-1306）的终产物。",
+              "molecule_index": 0
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s0",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev5"
+              ],
+              "products": [
+                "n1"
+              ],
+              "reactants": [
+                "n0"
+              ],
+              "conditions": [],
+              "display_order": 0,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s1",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev6"
+              ],
+              "products": [
+                "n2"
+              ],
+              "reactants": [
+                "n1"
+              ],
+              "conditions": [],
+              "display_order": 1,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s2",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev7"
+              ],
+              "products": [
+                "n3"
+              ],
+              "reactants": [
+                "n2"
+              ],
+              "conditions": [],
+              "display_order": 2,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s3",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev8"
+              ],
+              "products": [
+                "n4"
+              ],
+              "reactants": [
+                "n3"
+              ],
+              "conditions": [],
+              "display_order": 3,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/4",
+            "value": {
+              "role": "route_node",
+              "node_id": "n0"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/1",
+            "value": {
+              "role": "route_node",
+              "node_id": "n1"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/3",
+            "value": {
+              "role": "route_node",
+              "node_id": "n2"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/2",
+            "value": {
+              "role": "route_node",
+              "node_id": "n3"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/0",
+            "value": {
+              "role": "route_node",
+              "node_id": "n4"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/unresolved/u0",
+            "value": {
+              "code": "generic_member_mapping_missing",
+              "detail": "图给出1-10系列的变量域但未呈现各成员对应的结构组合；逐成员映射未确定。",
+              "status": "open",
+              "node_id": "n1",
+              "targets": [
+                "n1"
+              ],
+              "category": "mapping_missing",
+              "evidence": [
+                "ev1"
+              ]
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/unresolved/u1",
+            "value": {
+              "code": "generic_member_mapping_missing",
+              "detail": "图给出16-27、45-47系列的R/X/Y变量域但未呈现逐成员结构对应关系；不能推断变量排列组合。",
+              "status": "open",
+              "node_id": "n3",
+              "targets": [
+                "n3"
+              ],
+              "category": "mapping_missing",
+              "evidence": [
+                "ev3"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "上次补丁因向/route/unresolved/u0追加失败而未生效；当前route仍为空。此次先建立图中可直接核对的五个节点、四条箭头及对应证据，不重复触发失败的unresolved子项操作。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/evidence/ev0",
+            "value": {
+              "bbox": [
+                277,
+                2,
+                351,
+                244
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev1",
+            "value": {
+              "bbox": [
+                447,
+                31,
+                590,
+                204
+              ],
+              "kind": "image_region",
+              "text": "1-10; X = O, S; Y, Z = H, F",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev2",
+            "value": {
+              "bbox": [
+                681,
+                5,
+                831,
+                207
+              ],
+              "kind": "image_region",
+              "text": "3",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev3",
+            "value": {
+              "bbox": [
+                674,
+                325,
+                826,
+                515
+              ],
+              "kind": "image_region",
+              "text": "16-27, 45-47; R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev4",
+            "value": {
+              "bbox": [
+                966,
+                311,
+                1129,
+                527
+              ],
+              "kind": "image_region",
+              "text": "26 (UCM-1306)",
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev5",
+            "value": {
+              "bbox": [
+                361,
+                105,
+                433,
+                131
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev6",
+            "value": {
+              "bbox": [
+                596,
+                104,
+                667,
+                131
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev7",
+            "value": {
+              "bbox": [
+                712,
+                248,
+                767,
+                287
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev8",
+            "value": {
+              "bbox": [
+                874,
+                401,
+                946,
+                427
+              ],
+              "kind": "image_region",
+              "text": null,
+              "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n0",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev0"
+              ],
+              "references": [],
+              "description": "图中初始命中物。",
+              "molecule_index": 4
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1",
+            "value": {
+              "kind": "generic",
+              "evidence": [
+                "ev1"
+              ],
+              "references": [
+                "1-10"
+              ],
+              "description": "图中通式中间体系列。",
+              "molecule_index": 1,
+              "variable_definitions": {
+                "domains": {
+                  "X": [
+                    {
+                      "kind": "text",
+                      "text": "O"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "S"
+                    }
+                  ],
+                  "Y": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  ],
+                  "Z": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "F"
+                    }
+                  ]
+                },
+                "evidence": [
+                  "ev1"
+                ],
+                "raw_text": "X = O, S; Y, Z = H, F",
+                "member_mapping_status": "unresolved"
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n2",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev2"
+              ],
+              "references": [
+                "3"
+              ],
+              "description": "图中标号3的中间体。",
+              "molecule_index": 3
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3",
+            "value": {
+              "kind": "generic",
+              "evidence": [
+                "ev3"
+              ],
+              "references": [
+                "16-27, 45-47"
+              ],
+              "description": "图中R、X、Y取代的通式系列。",
+              "molecule_index": 2,
+              "variable_definitions": {
+                "domains": {
+                  "R": [
+                    {
+                      "kind": "text",
+                      "text": "COMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "COOMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "COOH"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "CONH2"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2NH2"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2NHMe"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO2Me"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SOAlk"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO(NH)Alk"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "SO(NMe)Me"
+                    }
+                  ],
+                  "X": [
+                    {
+                      "kind": "text",
+                      "text": "H"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "Cl"
+                    }
+                  ],
+                  "Y": [
+                    {
+                      "kind": "text",
+                      "text": "CH"
+                    },
+                    {
+                      "kind": "text",
+                      "text": "N"
+                    }
+                  ]
+                },
+                "evidence": [
+                  "ev3"
+                ],
+                "raw_text": "R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N",
+                "member_mapping_status": "unresolved"
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n4",
+            "value": {
+              "kind": "concrete",
+              "evidence": [
+                "ev4"
+              ],
+              "references": [
+                "26",
+                "UCM-1306"
+              ],
+              "description": "图中标号26（UCM-1306）的终产物。",
+              "molecule_index": 0
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s0",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev5"
+              ],
+              "products": [
+                "n1"
+              ],
+              "reactants": [
+                "n0"
+              ],
+              "conditions": [],
+              "display_order": 0,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s1",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev6"
+              ],
+              "products": [
+                "n2"
+              ],
+              "reactants": [
+                "n1"
+              ],
+              "conditions": [],
+              "display_order": 1,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s2",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev7"
+              ],
+              "products": [
+                "n3"
+              ],
+              "reactants": [
+                "n2"
+              ],
+              "conditions": [],
+              "display_order": 2,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/steps/s3",
+            "value": {
+              "label": null,
+              "evidence": [
+                "ev8"
+              ],
+              "products": [
+                "n4"
+              ],
+              "reactants": [
+                "n3"
+              ],
+              "conditions": [],
+              "display_order": 3,
+              "relation_kind": "unspecified",
+              "conditions_status": "not_reported"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/4",
+            "value": {
+              "role": "route_node",
+              "node_id": "n0"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/1",
+            "value": {
+              "role": "route_node",
+              "node_id": "n1"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/3",
+            "value": {
+              "role": "route_node",
+              "node_id": "n2"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/2",
+            "value": {
+              "role": "route_node",
+              "node_id": "n3"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/catalog_roles/0",
+            "value": {
+              "role": "route_node",
+              "node_id": "n4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "图中两个generic节点分别明确列出编号范围，但成员结构及变量到编号的对应关系尚未展开。先检索文献中这些化合物编号对应的表格或正文，以逐成员补全并避免推测组合。",
+      "arguments": {
+        "name": "search_document",
+        "arguments": {
+          "limit": 10,
+          "query": "Figure 2 compounds 1-10 16-27 45-47 UCM-1306 structures table"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "图中两个通式系列分别明确标注成员编号1–10和16–27、45–47，但当前草稿未展开任何成员。需依据原文图表逐成员核对结构、取代基及变量映射，避免从变量域推测组合。",
+      "arguments": {
+        "name": "explore_document",
+        "arguments": {
+          "task": {
+            "context": [
+              {
+                "basis": "prior_finding",
+                "statement": "目标图显示n1的成员编号范围为1–10，变量说明为X=O,S；Y、Z=H,F。",
+                "source_refs": [
+                  "图2目标图区域与证据ev1"
+                ]
+              },
+              {
+                "basis": "prior_finding",
+                "statement": "目标图显示n3的成员编号范围为16–27、45–47，变量说明为R、X、Y的列举取值。",
+                "source_refs": [
+                  "图2目标图区域与证据ev3"
+                ]
+              },
+              {
+                "basis": "prior_finding",
+                "statement": "现有正文检索片段提到n1系列的位置/取代基趋势以及n3系列部分化合物的R身份，但没有提供所有成员的完整结构映射。",
+                "source_refs": [
+                  "seg_24",
+                  "seg_32"
+                ]
+              }
+            ],
+            "subject": "补全图2中通式节点n1（1–10）和n3（16–27、45–47）的逐成员结构及变量对应",
+            "questions": [
+              "查找原文Figure 2及对应Table 1、Table 2/补充表，逐一确定化合物1–10及16–27、45–47的图示结构/取代基、骨架位置及对应变量；若图表无法确证，明确列出缺失项。",
+              "确认图中写作范围16–27、45–47与原文具体成员标号的对应，保留任何来源编号差异。"
+            ],
+            "completion_criteria": [
+              "提供每个有来源支持的成员独立记录及其原文编号、结构取代基/位置和变量映射依据。",
+              "不得仅由变量域排列组合推断成员；不能确定的具体映射须标为未解决并给出所查原始图表/正文位置。"
+            ]
+          },
+          "query": "Figure 2 compounds 1–10 and 16–27, 45–47 structures and table mappings",
+          "anchor_page": null,
+          "anchor_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "已有探索结果给出了两个通式系列的逐成员表格映射，但探索结果不是最终权威事实；需要读取其实际检索回执中的原始内容，才能按要求保存可追溯的正文证据并补全 generic 成员。",
+      "arguments": {
+        "name": "read_route_material",
+        "arguments": {
+          "file_id": "sess_01M9M93QMTES3ZA5S27KPS5EPQ",
+          "result_ref": "133d425896c13a73961824d7f89c1e72bd094f257b785057d9853363a1695669"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "现有探索摘要列出了表1、表2的逐成员映射，但不是可直接作为权威正文证据的原始来源；此前读取检索回执失败（MATERIAL_NOT_IN_TASK）。改为直接检索表格所在原文，以便核对原始单元格并据此补全generic成员。",
+      "arguments": {
+        "name": "search_document",
+        "arguments": {
+          "limit": 5,
+          "query": "Table 1 compounds 1–10 CHO position XCHYZ position Table 2 compounds 16–27 45–47 R X Y"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "两个 generic 节点的逐成员映射已由探索摘要定位到 Table 1、Table 2，但该摘要不是原始权威证据；此前检索回执读取失败。重新检索表格原文，以取得可核验的原始文本并建立成员证据。",
+      "arguments": {
+        "name": "search_document",
+        "arguments": {
+          "limit": 5,
+          "query": "Table 1 compounds 1-10 CHO position XCHYZ position Table 2 compounds 16-27 45-47 R X Y assignments"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "两个通式节点的成员映射已在探索摘要中定位，但尚未保存为逐成员记录及可追溯正文证据。需检索原始表格内容，以按原文单元格补全成员，不从变量域推测组合。",
+      "arguments": {
+        "name": "search_document",
+        "arguments": {
+          "limit": 5,
+          "query": "Table 1 compounds 1–10 CHO position XCHYZ position Table 2 compounds 16–27 45–47 R X Y"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "现有探索摘要给出了逐成员表格映射，但摘要不是可引用的原始证据；需要读取原始检索回执，核对表格文本后才能据此补全 generic 成员及证据。",
+      "arguments": {
+        "name": "read_route_material",
+        "arguments": {
+          "limit": 20,
+          "file_id": "task_01M9M93QN63NVHK3DSXN8P462W",
+          "result_ref": "ecedb0344e332e4cdf6b70d6248b87e35f65777c48e8c7b16d0cb4f356346353"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "逐成员映射必须依据表1、表2实际原文核验；先查看表1所在布局块并取得可引用的原始行文本，而不是依赖探索摘要。",
+      "arguments": {
+        "name": "inspect_layout_block",
+        "arguments": {
+          "limit": 5,
+          "block_ref": "blk:3:0"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "Table 1 的实际原图已核实1–10的逐成员映射，可据此补成员；16–27、45–47 仍只有探索摘要中的映射，需查看 Table 2 原始图表再补证，不能将探索摘要当作权威事实。",
+      "arguments": {
+        "name": "inspect_layout_block",
+        "arguments": {
+          "limit": 1,
+          "block_ref": "blk:5:1"
+        }
+      }
+    },
+    {
+      "action": "tool",
+      "reason": "已核实 Table 1 的原图行信息；为逐项补全 n3 的成员映射并记录可追溯的图像区域证据，需先读取 Table 2 原始图表。",
+      "arguments": {
+        "name": "inspect_layout_block",
+        "arguments": {
+          "limit": 1,
+          "block_ref": "blk:5:1",
+          "molecule_offset": 0
+        }
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "已依据 Table 1、Table 2 的实际表格图像核对逐行成员信息；先补入这两处原始图像区域证据，随后可用其支持逐成员记录。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/evidence/ev9",
+            "value": {
+              "bbox": [
+                10,
+                345,
+                1406,
+                1055
+              ],
+              "kind": "image_region",
+              "text": "Table 1，Compd 1–10 行及列 CHO position、XCHYZ position、X、Y, Z。",
+              "source_image_blob_ref": "b7d9e72641b55ad4856b49f689895f946df10fc8c34de2f1b10d09388afdb4fc"
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/evidence/ev10",
+            "value": {
+              "bbox": [
+                5,
+                397,
+                1408,
+                1030
+              ],
+              "kind": "image_region",
+              "text": "Table 2，Compd 16–27、45–47 行及列 R、X、Y；46 行 X 为 3′-Cl，47 行 X 为 2-Cl。",
+              "source_image_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7"
+            }
+          },
+          {
+            "op": "replace",
+            "path": "/route/nodes/n1/variable_definitions/member_mapping_status",
+            "value": "resolved_from_supplementary_source"
+          },
+          {
+            "op": "replace",
+            "path": "/route/nodes/n3/variable_definitions/member_mapping_status",
+            "value": "resolved_from_supplementary_source"
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "Table 1 原图已核实 1–10 各行的编号、CHO position、XCHYZ position、X 与 Y,Z；现按表格原文逐成员补入 n1，不由变量域推导组合。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups",
+            "value": []
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/-",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "4′"
+              },
+              "reference": "1",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "H, F",
+                "compd": "1",
+                "CHO position": "4",
+                "XCHYZ position": "4′"
+              },
+              "variant_id": "n1_member_1",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/-",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "3′"
+              },
+              "reference": "2",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "H, F",
+                "compd": "2",
+                "CHO position": "4",
+                "XCHYZ position": "3′"
+              },
+              "variant_id": "n1_member_2",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/-",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "3",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "H, F",
+                "compd": "3",
+                "CHO position": "4",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_3",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/-",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "3",
+                "XCHYZ": "2′"
+              },
+              "reference": "4",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "H, F",
+                "compd": "4",
+                "CHO position": "3",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_4",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/-",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "4′"
+              },
+              "reference": "5",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "F, F",
+                "compd": "5",
+                "CHO position": "4",
+                "XCHYZ position": "4′"
+              },
+              "variant_id": "n1_member_5",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "Table 1 原图已核实 n1 尚缺的化合物 6–10，按表格逐行补齐成员；成员6–10的证据沿用已保存的 Table 1 图像区域 ev9。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/5",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "3′"
+              },
+              "reference": "6",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "F, F",
+                "compd": "6",
+                "CHO position": "4",
+                "XCHYZ position": "3′"
+              },
+              "variant_id": "n1_member_6",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/6",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "7",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "F, F",
+                "compd": "7",
+                "CHO position": "4",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_7",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/7",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "3",
+                "XCHYZ": "2′"
+              },
+              "reference": "8",
+              "source_row": {
+                "X": "O",
+                "Y, Z": "F, F",
+                "compd": "8",
+                "CHO position": "3",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_8",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/8",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "9",
+              "source_row": {
+                "X": "S",
+                "Y, Z": "H, F",
+                "compd": "9",
+                "CHO position": "4",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_9",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "S"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n1/groups/9",
+            "value": {
+              "evidence": [
+                "ev9"
+              ],
+              "scaffold": {
+                "molecule_index": 1
+              },
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "10",
+              "source_row": {
+                "X": "S",
+                "Y, Z": "F, F",
+                "compd": "10",
+                "CHO position": "4",
+                "XCHYZ position": "2′"
+              },
+              "variant_id": "n1_member_10",
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "S"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "Table 2 原图 ev10 已核实 n3 尚缺的 15 个编号成员及 R、X、Y 原文。按各行逐项记录，不由变量域推导组合；46 行的“3′-Cl”拆为 X 位置 3′ 与基团 Cl，47 行的“2-Cl”拆为位置 2 与基团 Cl，并保留原单元格。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "16",
+              "source_row": {
+                "R": "COMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "16"
+              },
+              "variant_id": "n3_member_16",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "17",
+              "source_row": {
+                "R": "COOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "17"
+              },
+              "variant_id": "n3_member_17",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "18",
+              "source_row": {
+                "R": "SO₂NH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "18"
+              },
+              "variant_id": "n3_member_18",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "19",
+              "source_row": {
+                "R": "SO₂NHMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "19"
+              },
+              "variant_id": "n3_member_19",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NHMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "20",
+              "source_row": {
+                "R": "SO₂Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "20"
+              },
+              "variant_id": "n3_member_20",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "21",
+              "source_row": {
+                "R": "COOH",
+                "X": "H",
+                "Y": "CH",
+                "compd": "21"
+              },
+              "variant_id": "n3_member_21",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOH"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "22",
+              "source_row": {
+                "R": "CONH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "22"
+              },
+              "variant_id": "n3_member_22",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "CONH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "23",
+              "source_row": {
+                "R": "SOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "23"
+              },
+              "variant_id": "n3_member_23",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "24",
+              "source_row": {
+                "R": "SOEt",
+                "X": "H",
+                "Y": "CH",
+                "compd": "24"
+              },
+              "variant_id": "n3_member_24",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOEt"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "25",
+              "source_row": {
+                "R": "SO(NH)Et",
+                "X": "H",
+                "Y": "CH",
+                "compd": "25"
+              },
+              "variant_id": "n3_member_25",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Et"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "26",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "26"
+              },
+              "variant_id": "n3_member_26",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "27",
+              "source_row": {
+                "R": "SO(NMe)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "27"
+              },
+              "variant_id": "n3_member_27",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NMe)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "45",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "N",
+                "compd": "45"
+              },
+              "variant_id": "n3_member_45",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "N"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {
+                "X": "3′"
+              },
+              "reference": "46",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "3′-Cl",
+                "Y": "CH",
+                "compd": "46"
+              },
+              "variant_id": "n3_member_46",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {
+                "X": "2"
+              },
+              "reference": "47",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "2-Cl",
+                "Y": "CH",
+                "compd": "47"
+              },
+              "variant_id": "n3_member_47",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "上次添加 n3 成员失败，因为该节点尚无 groups 数组；先在现有节点上建立 groups，再追加已由 Table 2 原图核实的成员。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups",
+            "value": []
+          }
+        ]
+      }
+    },
+    {
+      "action": "patch",
+      "reason": "n3 的通式已明确列出 16–27、45–47，但 groups 仍为空。Table 2 原图证据 ev10 逐行给出了这 15 个成员的 R、X、Y 值；按表格原文逐项追加，不从变量域推导组合。46、47 的 X 单元格分别保留原文 3′-Cl、2-Cl，同时记录位置与基团。",
+      "arguments": {
+        "operations": [
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "16",
+              "source_row": {
+                "R": "COMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "16"
+              },
+              "variant_id": "n3_member_16",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "17",
+              "source_row": {
+                "R": "COOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "17"
+              },
+              "variant_id": "n3_member_17",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "18",
+              "source_row": {
+                "R": "SO₂NH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "18"
+              },
+              "variant_id": "n3_member_18",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "19",
+              "source_row": {
+                "R": "SO₂NHMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "19"
+              },
+              "variant_id": "n3_member_19",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NHMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "20",
+              "source_row": {
+                "R": "SO₂Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "20"
+              },
+              "variant_id": "n3_member_20",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "21",
+              "source_row": {
+                "R": "COOH",
+                "X": "H",
+                "Y": "CH",
+                "compd": "21"
+              },
+              "variant_id": "n3_member_21",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOH"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "22",
+              "source_row": {
+                "R": "CONH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "22"
+              },
+              "variant_id": "n3_member_22",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "CONH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "23",
+              "source_row": {
+                "R": "SOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "23"
+              },
+              "variant_id": "n3_member_23",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "24",
+              "source_row": {
+                "R": "SOEt",
+                "X": "H",
+                "Y": "CH",
+                "compd": "24"
+              },
+              "variant_id": "n3_member_24",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOEt"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "25",
+              "source_row": {
+                "R": "SO(NH)Et",
+                "X": "H",
+                "Y": "CH",
+                "compd": "25"
+              },
+              "variant_id": "n3_member_25",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Et"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "26",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "26"
+              },
+              "variant_id": "n3_member_26",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "27",
+              "source_row": {
+                "R": "SO(NMe)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "27"
+              },
+              "variant_id": "n3_member_27",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NMe)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {},
+              "reference": "45",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "N",
+                "compd": "45"
+              },
+              "variant_id": "n3_member_45",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "N"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {
+                "X": "3′"
+              },
+              "reference": "46",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "3′-Cl",
+                "Y": "CH",
+                "compd": "46"
+              },
+              "variant_id": "n3_member_46",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          },
+          {
+            "op": "add",
+            "path": "/route/nodes/n3/groups/-",
+            "value": {
+              "evidence": [
+                "ev10"
+              ],
+              "scaffold": {
+                "molecule_index": 2
+              },
+              "positions": {
+                "X": "2"
+              },
+              "reference": "47",
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "2-Cl",
+                "Y": "CH",
+                "compd": "47"
+              },
+              "variant_id": "n3_member_47",
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "action": "request_structure_review",
+      "reason": "已核对目标图中的四个节点及箭头顺序：初始命中物 → 1–10 通式系列 → 化合物 3 → 16–27、45–47 通式系列 → 化合物 26（UCM-1306）。图中未报告反应条件；两组通式成员均依据表格逐行记录，未由变量域推导组合，并保留了组统称及 X 单元格中的位置原文。",
+      "arguments": {}
+    },
+    {
+      "action": "request_format_check",
+      "reason": "四个路线节点均已从已识别分子目录回填原始结构；其中 n1、n3 保留为 Markush 通式节点，目录结构含变量位点，无法据现有表格信息直接构成可靠的逐成员结构，故未猜测或生成成员结构。路线审查通过且只读，现申请格式检查以核验当前 hydration 草稿。",
+      "arguments": {}
+    }
+  ],
+  "tool_materials": [
+    {
+      "data": {
+        "notice": "段落是检索结果而非结论；回答时用 block_id 作引用；segments[].images 是段落附近的图片路径，可用 lookup_figure 解析后 load_image 查看",
+        "segments": [
+          {
+            "score": 5.0,
+            "content": "Structural modifications introduced in the new synthesizedsulfoximine derivatives 45−47 produced an importantdepletion of \\mathbf { D } _ { 1 } \\mathbf { R } allosteric activity, as shown in the datafrom the potentiator-mode cAMP assay (Table 2). Therefore,compound 26 exhibiting the best allosteric activity (highefficacy and the greatest potency) was selected for furtherpharmacological characterization and study of ADMETproperties.",
+            "block_id": "seg_39",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 5.0,
+            "images": [
+              "merged_images/1495ea870aa7e432799eed63298cf677abc2e85de54441eac8ad6e67662e9d4c.jpg"
+            ],
+            "content": "In the present work, we contribute to the highly desiredsearch for selectively acting \\mathbf { D } _ { 1 } \\mathbf { R } allosteric modulators. Thescreening of an in-house chemical library using a potentiatior-mode cAMP assay in a cell line stably expressing the human\\mathbf { D } _ { 1 } \\mathbf { R } , followed by structural modification of identified hit 4 ^ { \\prime }-methoxy[ 1 , 1 ^ { \\prime }-biphenyl]-4-carbaldehyde, has led to newbiphenyl derivative 3 characterized in vitro as a \\mathbf { D } _ { 1 } \\mathbf { R } PAM(Figure 2). A subsequent medicinal chemistry programresulted in compound 26 (UCM-1306, Figure 2), a non-covalent PAM that increases the endogenous DA maximaleffect both in human and mouse\\mathrm { D } _ { 1 } receptors, does not inducereceptor desensitization, exhibits no agonist activity andsubtype selectivity, and when orally administered it potentiatesL-DOPA recovery of decreased locomotor activity in apreclinical model of PD. The compound enhances memoryin a novel object recognition test (NORT), supporting itsadditional use in complicated PD patients with cognitiveimpairment.",
+            "block_id": "seg_12",
+            "heading_path": [
+              "INTRODUCTION"
+            ]
+          },
+          {
+            "score": 5.0,
+            "content": "Nuclear magnetic resonance (NMR)spectra were recorded on a Bruker AVANCE III{ 7 0 0 } ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , 7 0 0\\mathrm { \\bar { M H z } };^ { 1 3 } { \\mathrm { C } } , 1 7 5 ~ \\mathrm { M H z } ,), Bruker AVANCE{ 5 0 0 } ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , 5 0 0 \\ \\mathrm { M H z } ;;^ { 1 3 } \\mathrm { C } , ~ 1 2 5 ~ \\mathrm { M H z } ,), or Bruker DPX 3 0 0 ~ \\mathrm { M H z } ( ^ { 1 } \\mathrm { H } , ~ 3 0 0 ~ \\mathrm { M H z } ;^ { 1 3 } { \\mathrm { C } } , 75MHz;^ { 1 9 } \\mathrm { F },3 0 0 \\mathrm { M H z } \\mathrm { , }) instruments at the Universidad Complutense deMadrid (UCM) NMR core facilities. Bruker DPX 300 MHzequipment was used unless otherwise stated. Chemical shifts ( \\delta )are expressed in parts per million relative to the residual solvent peakfor\\mathrm { ^ { 1 } H } and^ { 1 3 } \\mathrm { C } nucleus \\left( \\mathrm { C D C l } _ { 3 } \\right.:\\delta _ { \\mathrm { H } } = 7 . 2 6,\\delta _ { \\mathrm { C } } = 7 7 . 1 6; DMSO-\\cdot d _ { 6 }:\\delta _ { \\mathrm { H } }= 2 . 5 0,\\delta _ { \\mathrm { C } } = 3 9 . 5 2 ; acetone-\\cdot d _ { 6 }:\\delta _ { \\mathrm { H } } = 2 . 0 5,\\delta _ { \\mathrm { C } } = 2 9 . 8 4 ,; methanol-d _ { 4 }:\\delta _ { \\mathrm { H } }= 3 . 3 1,\\delta _ { \\mathrm { C } } = 4 9 . 0 0) and to internal (trifluoromethyl)benzene for the^ { 1 9 } \\mathrm { F } nucleus; coupling constants ( J ) are in hertz \\mathbf { \\Pi } ( \\operatorname { H z } ). The followingabbreviations are used to describe peak patterns when appropriate: s(singlet), d (doublet), t (triplet), q (quartet), qt (quintet), sext(sextet), m (multiplet), br (broad), and app (apparent). 2D NMRexperiments (H,H-COSY, HMQC, and HMBC) of representativecompounds were carried out to assign protons and carbons of the newstructures. Numbered chemical structures for NMR assignation offinal compounds 3, 8, 10, (R)- and (S)-23, (R)- and (S)-26 are shownin Figure S7.",
+            "block_id": "seg_72",
+            "heading_path": [
+              "EXPERIMENTAL SECTION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "images": [
+              "merged_images/a164ac9f8095a01ec49b56dcd5cfba9a7804ad74c7754e3b896726c2ff045836.jpg",
+              "merged_images/1169eaf0b668c663fa96588157d9803a9190981ee97634ffa6afa2a2a66b735f.jpg"
+            ],
+            "content": "16-27,45-47",
+            "block_id": "seg_35",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "images": [
+              "merged_images/41b661cacdc2188040dfbf039d1aab7a264d31831dc5c9b83146fe99744e5728.jpg"
+            ],
+            "content": "In view of the allosteric efficacy of compound 26, in vitroADMET properties were determined, and they are summar-ized in Table 3. In nephelometry assay, a solubility more than 3times higher than parent compound 3 (50 vs1 5 \\mu \\mathrm { M } ,, Table S1)was observed. Interaction with HSA proteins revealed 7 9 \\%binding with moderate dissociation constant \\left( K _ { \\mathrm { d } } = 1 . 5 6 \\times 1 0 ^ { - 4 } \\right.M), indicating a significant reduction compared to 3 ( > 9 9 \\%binding, Table S1). PAMPA showed a decent permeabilityvalue ( P ) of2 4 \\times 1 0 ^ { - 6 } ~ \\mathrm { c m } / s. Compound 26 displayed a lowhERG inhibition 2 1 \\% at 1 0 \\mu \\mathrm { M } ,). In mouse serum,9 3 \\% of thecompound remained after4 \\mathrm { h }, whereas5 0 \\% had been observedfor remaining compound 3 (Table S1). To assess first-passmetabolism, compound 26 was incubated in liver homogenatesaMaximum solubility measured by nephelometry. bBinding to humanserum albumin (HSA) determined at a concentration of 5 ~ \\mu \\mathrm { M }.cPermeability in the parallel artificial membrane permeability assay(PAMPA). dBlockade of the\\mathrm { K ^ { + } } channel current at a concentration of10 \\mu \\mathbf { M }. eRemaining compound quantified after 4 and ^ { 2 4 } \\mathrm { ~ h , }respectively.f _ { \\mathrm { P } }ercentage of inhibition of CYP450 activity measuredat a concentration of1 0 ~ \\mu \\mathrm { M } by fluorescence assays.",
+            "block_id": "seg_42",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "images": [
+              "merged_images/6ef6c9e1d00a11b71dd675deae52830acd3e53ed14eeb9de448c0d3c1cdac787.jpg"
+            ],
+            "content": "The assessment of the new synthesized compounds 16−27as\\mathbf { D } _ { 1 } \\mathbf { R } PAMs was carried out in the potentiator-mode cAMPassay (Table 2). Replacement of the aldehyde for othercarbonyl-containing moieties (ketone, ester, carboxylic acid,and amide in compounds 16, 17, 21, and 22, respectively),sulfonamide (18 and 19), or sulfonyl (20) was detrimental forthe activity. On the other hand, a sulfinyl or sulfoximine groupseemed tolerable. In the case of sulfinyl derivatives, a markeddrop in activity was observed from methyl to ethyl analogues(23, 6 0 \\% vs 24, 1 6 \\% at 1 0 ~ \\mu \\mathrm { M } ), while potentiation wasmaintained for sulfoximine derivatives (25,5 4 \\% vs 26,5 5 \\% at1 0 \\mu \\mathrm { M } ). Methylation of the nitrogen in the sulfoximine groupproduced a decrease in activity (27,3 0 \\% at 1 0 ~ \\mu \\mathrm { M } \\dot { }). In thisseries, sulfoximine analogue 26 was 2 orders of magnitudemore potent than parent compound 3 \\mathrm { ' E C } _ { 5 0 } = 6 0 ~ \\mathrm { n M } vs 12.7\\mu \\mathbf { M } , Table 2) and exhibited high potentiation of DAE _ { \\mathrm { m a x } } (5 5 \\%at 1 0 ~ \\mu \\mathrm { M } ,). Hence, we next considered the synthesis of new",
+            "block_id": "seg_32",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "content": "Docking Studies. Docking calculations were performed usingAutodock459 (using ga_num_evals= 2 5 1 2 0 0 0, ga_run= 1 0 0 and allthe other parameters set to their default values). The\\mathbf { D } _ { 1 } \\mathbf { R } active statehomology model was retrieved from a previously reported38 while theEM structure was retrieved from Protein Data Bank (PDB code7X2F).49,60 Both structures were prepared for docking using\\mathrm { p d b } 2 \\mathrm { p q r } ^ { 6 1 , 6 2 } with propka63,64 protonation option at\\mathrm { p H } ~ 7 . 4 and thepeoepb force field.65 (R)- and (S)-26 were modeled using RDKIT(Open-source cheminformatics) and their protonation state wereadjusted at \\mathrm { p H } ~ 7 . 4 by ChemAxon cxcalc module (command lineversion of ChemAxon’s Calculator Plugins, v16.10.24.0, 2016).Binding mode pictures were created using PyMOL v1.8 and PLIPv1.4.4.",
+            "block_id": "seg_101",
+            "heading_path": [
+              "EXPERIMENTAL SECTION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "content": "Potential PAM activities of synthesized compounds 1−10were tested in the potentiator-mode cAMP production assay,and the results of \\mathbf { D } _ { 1 } \\mathbf { R } activation are summarized in Table 1.The effect observed for the compounds at a fixedconcentration of 1 0 ~ \\mu \\mathrm { M } over DA concentration−responsecurves revealed a potentiation of the DAE _ { \\mathrm { m a x } } . Based on theobservation that the compounds did not modify DA\\mathrm { E C } _ { 5 0 } butthey increased DAE _ { \\mathrm { m a x } } , a concentration−response curve in thepresence of DA \\mathrm { E C } _ { 7 0 } concentration was built for thosecompounds that enhanced more than3 0 \\% the DAE _ { \\mathrm { m a x } } .. ThePAM efficacy was measured as the percentage of increase overDA \\mathrm { E C } _ { 7 0 } and the potency as the \\mathrm { E C } _ { 5 0 } observed in theconcentration−response curve. Compounds _ { 1 - 3 } and s { - } 7revealed that the 2 ^ { \\prime }-position is the most favorable for thealkoxy group (3 and 7, with DA potentiation of 82 and 45 \\% at1 0 \\ \\mu \\mathrm { M } , respectively). Hence, the position of the formyl groupwas explored in2 ^ { \\prime }-fluoroalkoxy analogues 4 and 8, revealing amarked drop of activity when the carbonyl is situated in the 3-position (DA potentiation of 23 and 12 \\% at 1 0 ~ \\mu \\mathrm { M } ,respectively). Compounds 3 and 7, bearing a formyl groupin the 4-position and a fluoroalkoxy moiety in the2 ^ { \\prime }-position,were also the best potentiators when tested in the presence ofan\\mathrm { E C } _ { 7 0 } concentration of DA (91 and 6 2 \\%, respectively, Table1). Replacement of oxygen for a sulfur atom in the alkoxymoiety did not improve the allosteric modulation in derivative10 4 4 \\% potentiation at1 0 \\mu \\mathrm { M } , Table 1), and a marked dropwas observed in analogue 9 (1 4 \\% potentiation at1 0 \\mu \\mathrm { M } _ { \\scriptscriptstyle , \\ d }, Table1).",
+            "block_id": "seg_24",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "content": "\\boldsymbol { \\mathsf { D } } _ { 1 } \\boldsymbol { \\mathsf { R } } PAM Optimization: from Compound 3 toCompound 26. A medicinal chemistry program, including2-fluoromethoxy analogues 16−27, was conducted for theoptimization of compound 3 (Figure 2). The synthesis oftarget compounds\\mathbf { 1 6 - 2 1 } was accomplished using a Suzuki−Miyaura coupling followed by monofluoroalkylation (Scheme2). Thus, the adequate bromobenzene derivative and thecorresponding arylboronic acid were coupled according to thepreviously described conditions, to obtain intermediates ^ { 2 8 - }32, which afforded final compounds\\mathbf { 1 6 - 2 0 } by a reaction withchlorofluoromethane. In the case of derivative 20, intermediate32 was oxidized to sulfone 33 before the fluoroalkylation step.Carboxylic acid 21 was readily accessible through basichydrolysis of methyl ester 17. Regarding amide 22, thecoupling reaction between (4-carbamoylphenyl)boronic acidand 2-bromophenol failed to give the expected biphenylderivative. In this case, 2-bromophenol was transformed intofluorinated derivative 34, which did provide final compound22 by Suzuki−Miyaura coupling. Sulfoxide analogues 23 and24 were prepared from 1-bromo-4-(methylsulfanyl)benzeneand 1-bromo-4-(ethylsulfanyl)benzene (Scheme 2), respec-tively. Thus, oxidation to arylsulfoxides 35 and 36 andsubsequent coupling with (2-hydroxyphenyl)boronic acidafforded intermediates 37 and 38, leading to the final targetcompounds by standard fluoroalkylation. NH-sulfoximines 25and 26 were prepared through two different strategies (Scheme3). Ethylsulfoximine derivative 25 was synthesized via classicalmethodology, starting with an imination reaction withhydrazoic acid of previously synthesized sulfoxide 36 to obtainthe corresponding sulfoximine 39. Next, coupling with (2-hydroxyphenyl)boronic acid under MW standard conditionsand reaction with chlorofluoromethane yielded desiredcompound 25.",
+            "block_id": "seg_28",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 4.0,
+            "content": "This work was supported by the Spanish Ministerio de Cienciae Innovación (MICINN, PID2019-106279RB-I00); RETICSRed de Trastornos Adictivos, Instituto de Salud Carlos III(ISCIII); MICINN and European Regional DevelopmentFunds-European Union (ERDF-EU, RD16/0017/0001);ISCIII and ERDF-EU (PI19/01577). The authors thank theI2D2 consortium for intensive R&D of Kærtor Foundation,Janssen/Johnson & Johnson Innovation and the GalicianInnovation Agency that supported part of the studies includedin this article. The authors also acknowledge technologicalsupport from Innopharma Drug Screening and Pharmacoge-nomics platform at the University of Santiago de Compostela.J.G.-C., S.A. and A.S.-M. are grateful to MICINN and UCMfor predoctoral fellowships.",
+            "block_id": "seg_110",
+            "heading_path": [
+              "Funding"
+            ]
+          }
+        ]
+      },
+      "tool": "search_document",
+      "result_ref": "133d425896c13a73961824d7f89c1e72bd094f257b785057d9853363a1695669"
+    },
+    {
+      "data": {
+        "gaps": [
+          "若“逐成员结构”要求系统化全结构名称或 SMILES，本轮核对的 Figure 2、Table 1 和 Table 2 未提供这些信息。"
+        ],
+        "query": "Figure 2 compounds 1–10 and 16–27, 45–47 structures and table mappings",
+        "findings": [
+          {
+            "ref": "blk:2:0",
+            "kind": "figure",
+            "quote": "Figure 2 shows n1 compounds 1–10 and n3 compounds 16–27, 45–47, with variable definitions for their structures.",
+            "page_idx": 2,
+            "relevance": "Figure 2 on page 3 shows the structural templates and labels the compound ranges. Existing machine-recognized structural references are available."
+          },
+          {
+            "ref": "blk:3:0",
+            "kind": "figure",
+            "quote": "Table 1 columns: compd, CHO position, XCHYZ position, X, Y,Z. Rows 1–10 specify each compound’s positions and variable values.",
+            "page_idx": 3,
+            "relevance": "Table 1 on page 4 provides individual mappings: 1 (4, 4′, O, H/F); 2 (4, 3′, O, H/F); 3 (4, 2′, O, H/F); 4 (3, 2′, O, H/F); 5 (4, 4′, O, F/F); 6 (4, 3′, O, F/F); 7 (4, 2′, O, F/F); 8 (3, 2′, O, F/F); 9 (4, 2′, S, H/F); 10 (4, 2′, S, F/F)."
+          },
+          {
+            "ref": "blk:5:1",
+            "kind": "figure",
+            "quote": "Table 2 lists compounds 16–27 and 45–47 with columns for compound number, R, X, and Y.",
+            "page_idx": 5,
+            "relevance": "Table 2 on page 6 gives the individual R/X/Y assignments: 16 COMe/H/CH; 17 COOMe/H/CH; 18 SO₂NH₂/H/CH; 19 SO₂NHMe/H/CH; 20 SO₂Me/H/CH; 21 COOH/H/CH; 22 CONH₂/H/CH; 23 SOMe/H/CH; 24 SOEt/H/CH; 25 SO(NH)Et/H/CH; 26 SO(NH)Me/H/CH; 27 SO(NMe)Me/H/CH; 45 SO(NH)Me/H/N; 46 SO(NH)Me/3′-Cl/CH; 47 SO(NH)Me/2-Cl/CH."
+          },
+          {
+            "ref": "blk:4:3",
+            "kind": "text",
+            "quote": "The assessment of compounds 16–27 as D₁R PAMs was carried out in the potentiator-mode cAMP assay (Table 2).",
+            "page_idx": 4,
+            "relevance": "正文提及 16–27 系列；Figure 2 与 Table 2 明确列出额外的 45–47 成员。"
+          }
+        ],
+        "conclusion": "Figure 2 和 Table 2 均将 n3 范围标为 16–27、45–47；本次查阅未发现成员编号差异。Table 1 对 1–10 的逐项映射为：1 (CHO=4, XCHYZ=4′, X=O, Y/Z=H/F); 2 (4, 3′, O, H/F); 3 (4, 2′, O, H/F); 4 (3, 2′, O, H/F); 5 (4, 4′, O, F/F); 6 (4, 3′, O, F/F); 7 (4, 2′, O, F/F); 8 (3, 2′, O, F/F); 9 (4, 2′, S, H/F); 10 (4, 2′, S, F/F)。Table 2 对 16–27、45–47 的逐项 R/X/Y 映射列于 finding 中。映射依据是表格逐行，而非由变量取值组合推断。表格提供结构变量与位置，不提供每个成员的系统化全结构名称或 SMILES。",
+        "confidence": "high"
+      },
+      "tool": "explore_document",
+      "result_ref": "e7a38a292cf63004103e46562c64f29327e5fb6120df155a965569c2eebb4ebd"
+    },
+    {
+      "data": {
+        "notice": "段落是检索结果而非结论；回答时用 block_id 作引用；segments[].images 是段落附近的图片路径，可用 lookup_figure 解析后 load_image 查看",
+        "segments": [
+          {
+            "score": 8.0,
+            "content": "Potential PAM activities of synthesized compounds 1−10were tested in the potentiator-mode cAMP production assay,and the results of \\mathbf { D } _ { 1 } \\mathbf { R } activation are summarized in Table 1.The effect observed for the compounds at a fixedconcentration of 1 0 ~ \\mu \\mathrm { M } over DA concentration−responsecurves revealed a potentiation of the DAE _ { \\mathrm { m a x } } . Based on theobservation that the compounds did not modify DA\\mathrm { E C } _ { 5 0 } butthey increased DAE _ { \\mathrm { m a x } } , a concentration−response curve in thepresence of DA \\mathrm { E C } _ { 7 0 } concentration was built for thosecompounds that enhanced more than3 0 \\% the DAE _ { \\mathrm { m a x } } .. ThePAM efficacy was measured as the percentage of increase overDA \\mathrm { E C } _ { 7 0 } and the potency as the \\mathrm { E C } _ { 5 0 } observed in theconcentration−response curve. Compounds _ { 1 - 3 } and s { - } 7revealed that the 2 ^ { \\prime }-position is the most favorable for thealkoxy group (3 and 7, with DA potentiation of 82 and 45 \\% at1 0 \\ \\mu \\mathrm { M } , respectively). Hence, the position of the formyl groupwas explored in2 ^ { \\prime }-fluoroalkoxy analogues 4 and 8, revealing amarked drop of activity when the carbonyl is situated in the 3-position (DA potentiation of 23 and 12 \\% at 1 0 ~ \\mu \\mathrm { M } ,respectively). Compounds 3 and 7, bearing a formyl groupin the 4-position and a fluoroalkoxy moiety in the2 ^ { \\prime }-position,were also the best potentiators when tested in the presence ofan\\mathrm { E C } _ { 7 0 } concentration of DA (91 and 6 2 \\%, respectively, Table1). Replacement of oxygen for a sulfur atom in the alkoxymoiety did not improve the allosteric modulation in derivative10 4 4 \\% potentiation at1 0 \\mu \\mathrm { M } , Table 1), and a marked dropwas observed in analogue 9 (1 4 \\% potentiation at1 0 \\mu \\mathrm { M } _ { \\scriptscriptstyle , \\ d }, Table1).",
+            "block_id": "seg_24",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 7.0,
+            "content": "For all final compounds, purity was determined by high-performance liquid chromatography (HPLC) coupled to massspectrometry (MS) using an Agilent 1200LC-MSD VL instrument,and satisfactory chromatograms confirmed a purity of at least9 5 \\% forall tested compounds. LC separation was achieved with a ZorbaxEclipse XDB-C18 column ( 5 ~ \\mu \\mathrm { { m } , 4 . 6 ~ m m \\times 1 5 0 ~ m m ) } or a ZorbaxSB-C3 column ( 5 \\mu \\mathrm { m } , 2 . 1 \\mathrm { m m } \\times 5 0 \\mathrm { m m } )), both together with a guardcolumn ( 5 ~ \\mu \\mathrm { { m } , ~ 4 . 6 ~ \\mathrm { m m } ~ \\times ~ 1 2 . 5 ~ \\mathrm { m m } ) }. The gradient mobile phasesconsisted of A (95:5 water/acetonitrile) and B (5:95 water/acetonitrile) with0 . 1 \\% ammonium hydroxide and0 . 1 \\% formic acidas the solvent modifiers, and the gradients are indicated in Table S3.MS analysis was performed with an ESI source. The capillary voltagewas set to3 . 0 \\ \\mathrm { k V } and the fragmentor voltage was set at7 2 { \\mathrm { ~ e V } } .. Thedrying gas temperature was3 5 0 ^ { \\circ } \\mathrm { C } _ { \\mathrm { ; } }, the drying gas flow was1 0 \\mathrm { L } / \\mathrm { m i n } ,and the nebulizer pressure was 20 psi. Spectra were acquired inpositive or negative ionization modes from 100 to 1 2 0 0 ~ m / z and inthe UV-mode at four different wavelengths (210, 230, 254, and 280\\mathbf { n m } _ { . } ^ { \\dagger }).",
+            "block_id": "seg_73",
+            "heading_path": [
+              "EXPERIMENTAL SECTION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/41b661cacdc2188040dfbf039d1aab7a264d31831dc5c9b83146fe99744e5728.jpg"
+            ],
+            "content": "In view of the allosteric efficacy of compound 26, in vitroADMET properties were determined, and they are summar-ized in Table 3. In nephelometry assay, a solubility more than 3times higher than parent compound 3 (50 vs1 5 \\mu \\mathrm { M } ,, Table S1)was observed. Interaction with HSA proteins revealed 7 9 \\%binding with moderate dissociation constant \\left( K _ { \\mathrm { d } } = 1 . 5 6 \\times 1 0 ^ { - 4 } \\right.M), indicating a significant reduction compared to 3 ( > 9 9 \\%binding, Table S1). PAMPA showed a decent permeabilityvalue ( P ) of2 4 \\times 1 0 ^ { - 6 } ~ \\mathrm { c m } / s. Compound 26 displayed a lowhERG inhibition 2 1 \\% at 1 0 \\mu \\mathrm { M } ,). In mouse serum,9 3 \\% of thecompound remained after4 \\mathrm { h }, whereas5 0 \\% had been observedfor remaining compound 3 (Table S1). To assess first-passmetabolism, compound 26 was incubated in liver homogenatesaMaximum solubility measured by nephelometry. bBinding to humanserum albumin (HSA) determined at a concentration of 5 ~ \\mu \\mathrm { M }.cPermeability in the parallel artificial membrane permeability assay(PAMPA). dBlockade of the\\mathrm { K ^ { + } } channel current at a concentration of10 \\mu \\mathbf { M }. eRemaining compound quantified after 4 and ^ { 2 4 } \\mathrm { ~ h , }respectively.f _ { \\mathrm { P } }ercentage of inhibition of CYP450 activity measuredat a concentration of1 0 ~ \\mu \\mathrm { M } by fluorescence assays.",
+            "block_id": "seg_42",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "content": "Structural modifications introduced in the new synthesizedsulfoximine derivatives 45−47 produced an importantdepletion of \\mathbf { D } _ { 1 } \\mathbf { R } allosteric activity, as shown in the datafrom the potentiator-mode cAMP assay (Table 2). Therefore,compound 26 exhibiting the best allosteric activity (highefficacy and the greatest potency) was selected for furtherpharmacological characterization and study of ADMETproperties.",
+            "block_id": "seg_39",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/6ef6c9e1d00a11b71dd675deae52830acd3e53ed14eeb9de448c0d3c1cdac787.jpg"
+            ],
+            "content": "The assessment of the new synthesized compounds 16−27as\\mathbf { D } _ { 1 } \\mathbf { R } PAMs was carried out in the potentiator-mode cAMPassay (Table 2). Replacement of the aldehyde for othercarbonyl-containing moieties (ketone, ester, carboxylic acid,and amide in compounds 16, 17, 21, and 22, respectively),sulfonamide (18 and 19), or sulfonyl (20) was detrimental forthe activity. On the other hand, a sulfinyl or sulfoximine groupseemed tolerable. In the case of sulfinyl derivatives, a markeddrop in activity was observed from methyl to ethyl analogues(23, 6 0 \\% vs 24, 1 6 \\% at 1 0 ~ \\mu \\mathrm { M } ), while potentiation wasmaintained for sulfoximine derivatives (25,5 4 \\% vs 26,5 5 \\% at1 0 \\mu \\mathrm { M } ). Methylation of the nitrogen in the sulfoximine groupproduced a decrease in activity (27,3 0 \\% at 1 0 ~ \\mu \\mathrm { M } \\dot { }). In thisseries, sulfoximine analogue 26 was 2 orders of magnitudemore potent than parent compound 3 \\mathrm { ' E C } _ { 5 0 } = 6 0 ~ \\mathrm { n M } vs 12.7\\mu \\mathbf { M } , Table 2) and exhibited high potentiation of DAE _ { \\mathrm { m a x } } (5 5 \\%at 1 0 ~ \\mu \\mathrm { M } ,). Hence, we next considered the synthesis of new",
+            "block_id": "seg_32",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          }
+        ]
+      },
+      "tool": "search_document",
+      "result_ref": "ecedb0344e332e4cdf6b70d6248b87e35f65777c48e8c7b16d0cb4f356346353"
+    },
+    {
+      "data": {
+        "notice": "段落是检索结果而非结论；回答时用 block_id 作引用；segments[].images 是段落附近的图片路径，可用 lookup_figure 解析后 load_image 查看",
+        "segments": [
+          {
+            "score": 8.0,
+            "content": "Potential PAM activities of synthesized compounds 1−10were tested in the potentiator-mode cAMP production assay,and the results of \\mathbf { D } _ { 1 } \\mathbf { R } activation are summarized in Table 1.The effect observed for the compounds at a fixedconcentration of 1 0 ~ \\mu \\mathrm { M } over DA concentration−responsecurves revealed a potentiation of the DAE _ { \\mathrm { m a x } } . Based on theobservation that the compounds did not modify DA\\mathrm { E C } _ { 5 0 } butthey increased DAE _ { \\mathrm { m a x } } , a concentration−response curve in thepresence of DA \\mathrm { E C } _ { 7 0 } concentration was built for thosecompounds that enhanced more than3 0 \\% the DAE _ { \\mathrm { m a x } } .. ThePAM efficacy was measured as the percentage of increase overDA \\mathrm { E C } _ { 7 0 } and the potency as the \\mathrm { E C } _ { 5 0 } observed in theconcentration−response curve. Compounds _ { 1 - 3 } and s { - } 7revealed that the 2 ^ { \\prime }-position is the most favorable for thealkoxy group (3 and 7, with DA potentiation of 82 and 45 \\% at1 0 \\ \\mu \\mathrm { M } , respectively). Hence, the position of the formyl groupwas explored in2 ^ { \\prime }-fluoroalkoxy analogues 4 and 8, revealing amarked drop of activity when the carbonyl is situated in the 3-position (DA potentiation of 23 and 12 \\% at 1 0 ~ \\mu \\mathrm { M } ,respectively). Compounds 3 and 7, bearing a formyl groupin the 4-position and a fluoroalkoxy moiety in the2 ^ { \\prime }-position,were also the best potentiators when tested in the presence ofan\\mathrm { E C } _ { 7 0 } concentration of DA (91 and 6 2 \\%, respectively, Table1). Replacement of oxygen for a sulfur atom in the alkoxymoiety did not improve the allosteric modulation in derivative10 4 4 \\% potentiation at1 0 \\mu \\mathrm { M } , Table 1), and a marked dropwas observed in analogue 9 (1 4 \\% potentiation at1 0 \\mu \\mathrm { M } _ { \\scriptscriptstyle , \\ d }, Table1).",
+            "block_id": "seg_24",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 7.0,
+            "content": "For all final compounds, purity was determined by high-performance liquid chromatography (HPLC) coupled to massspectrometry (MS) using an Agilent 1200LC-MSD VL instrument,and satisfactory chromatograms confirmed a purity of at least9 5 \\% forall tested compounds. LC separation was achieved with a ZorbaxEclipse XDB-C18 column ( 5 ~ \\mu \\mathrm { { m } , 4 . 6 ~ m m \\times 1 5 0 ~ m m ) } or a ZorbaxSB-C3 column ( 5 \\mu \\mathrm { m } , 2 . 1 \\mathrm { m m } \\times 5 0 \\mathrm { m m } )), both together with a guardcolumn ( 5 ~ \\mu \\mathrm { { m } , ~ 4 . 6 ~ \\mathrm { m m } ~ \\times ~ 1 2 . 5 ~ \\mathrm { m m } ) }. The gradient mobile phasesconsisted of A (95:5 water/acetonitrile) and B (5:95 water/acetonitrile) with0 . 1 \\% ammonium hydroxide and0 . 1 \\% formic acidas the solvent modifiers, and the gradients are indicated in Table S3.MS analysis was performed with an ESI source. The capillary voltagewas set to3 . 0 \\ \\mathrm { k V } and the fragmentor voltage was set at7 2 { \\mathrm { ~ e V } } .. Thedrying gas temperature was3 5 0 ^ { \\circ } \\mathrm { C } _ { \\mathrm { ; } }, the drying gas flow was1 0 \\mathrm { L } / \\mathrm { m i n } ,and the nebulizer pressure was 20 psi. Spectra were acquired inpositive or negative ionization modes from 100 to 1 2 0 0 ~ m / z and inthe UV-mode at four different wavelengths (210, 230, 254, and 280\\mathbf { n m } _ { . } ^ { \\dagger }).",
+            "block_id": "seg_73",
+            "heading_path": [
+              "EXPERIMENTAL SECTION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/41b661cacdc2188040dfbf039d1aab7a264d31831dc5c9b83146fe99744e5728.jpg"
+            ],
+            "content": "In view of the allosteric efficacy of compound 26, in vitroADMET properties were determined, and they are summar-ized in Table 3. In nephelometry assay, a solubility more than 3times higher than parent compound 3 (50 vs1 5 \\mu \\mathrm { M } ,, Table S1)was observed. Interaction with HSA proteins revealed 7 9 \\%binding with moderate dissociation constant \\left( K _ { \\mathrm { d } } = 1 . 5 6 \\times 1 0 ^ { - 4 } \\right.M), indicating a significant reduction compared to 3 ( > 9 9 \\%binding, Table S1). PAMPA showed a decent permeabilityvalue ( P ) of2 4 \\times 1 0 ^ { - 6 } ~ \\mathrm { c m } / s. Compound 26 displayed a lowhERG inhibition 2 1 \\% at 1 0 \\mu \\mathrm { M } ,). In mouse serum,9 3 \\% of thecompound remained after4 \\mathrm { h }, whereas5 0 \\% had been observedfor remaining compound 3 (Table S1). To assess first-passmetabolism, compound 26 was incubated in liver homogenatesaMaximum solubility measured by nephelometry. bBinding to humanserum albumin (HSA) determined at a concentration of 5 ~ \\mu \\mathrm { M }.cPermeability in the parallel artificial membrane permeability assay(PAMPA). dBlockade of the\\mathrm { K ^ { + } } channel current at a concentration of10 \\mu \\mathbf { M }. eRemaining compound quantified after 4 and ^ { 2 4 } \\mathrm { ~ h , }respectively.f _ { \\mathrm { P } }ercentage of inhibition of CYP450 activity measuredat a concentration of1 0 ~ \\mu \\mathrm { M } by fluorescence assays.",
+            "block_id": "seg_42",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "content": "Structural modifications introduced in the new synthesizedsulfoximine derivatives 45−47 produced an importantdepletion of \\mathbf { D } _ { 1 } \\mathbf { R } allosteric activity, as shown in the datafrom the potentiator-mode cAMP assay (Table 2). Therefore,compound 26 exhibiting the best allosteric activity (highefficacy and the greatest potency) was selected for furtherpharmacological characterization and study of ADMETproperties.",
+            "block_id": "seg_39",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/6ef6c9e1d00a11b71dd675deae52830acd3e53ed14eeb9de448c0d3c1cdac787.jpg"
+            ],
+            "content": "The assessment of the new synthesized compounds 16−27as\\mathbf { D } _ { 1 } \\mathbf { R } PAMs was carried out in the potentiator-mode cAMPassay (Table 2). Replacement of the aldehyde for othercarbonyl-containing moieties (ketone, ester, carboxylic acid,and amide in compounds 16, 17, 21, and 22, respectively),sulfonamide (18 and 19), or sulfonyl (20) was detrimental forthe activity. On the other hand, a sulfinyl or sulfoximine groupseemed tolerable. In the case of sulfinyl derivatives, a markeddrop in activity was observed from methyl to ethyl analogues(23, 6 0 \\% vs 24, 1 6 \\% at 1 0 ~ \\mu \\mathrm { M } ), while potentiation wasmaintained for sulfoximine derivatives (25,5 4 \\% vs 26,5 5 \\% at1 0 \\mu \\mathrm { M } ). Methylation of the nitrogen in the sulfoximine groupproduced a decrease in activity (27,3 0 \\% at 1 0 ~ \\mu \\mathrm { M } \\dot { }). In thisseries, sulfoximine analogue 26 was 2 orders of magnitudemore potent than parent compound 3 \\mathrm { ' E C } _ { 5 0 } = 6 0 ~ \\mathrm { n M } vs 12.7\\mu \\mathbf { M } , Table 2) and exhibited high potentiation of DAE _ { \\mathrm { m a x } } (5 5 \\%at 1 0 ~ \\mu \\mathrm { M } ,). Hence, we next considered the synthesis of new",
+            "block_id": "seg_32",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          }
+        ]
+      },
+      "tool": "search_document",
+      "result_ref": "ecedb0344e332e4cdf6b70d6248b87e35f65777c48e8c7b16d0cb4f356346353"
+    },
+    {
+      "data": {
+        "notice": "段落是检索结果而非结论；回答时用 block_id 作引用；segments[].images 是段落附近的图片路径，可用 lookup_figure 解析后 load_image 查看",
+        "segments": [
+          {
+            "score": 8.0,
+            "content": "Potential PAM activities of synthesized compounds 1−10were tested in the potentiator-mode cAMP production assay,and the results of \\mathbf { D } _ { 1 } \\mathbf { R } activation are summarized in Table 1.The effect observed for the compounds at a fixedconcentration of 1 0 ~ \\mu \\mathrm { M } over DA concentration−responsecurves revealed a potentiation of the DAE _ { \\mathrm { m a x } } . Based on theobservation that the compounds did not modify DA\\mathrm { E C } _ { 5 0 } butthey increased DAE _ { \\mathrm { m a x } } , a concentration−response curve in thepresence of DA \\mathrm { E C } _ { 7 0 } concentration was built for thosecompounds that enhanced more than3 0 \\% the DAE _ { \\mathrm { m a x } } .. ThePAM efficacy was measured as the percentage of increase overDA \\mathrm { E C } _ { 7 0 } and the potency as the \\mathrm { E C } _ { 5 0 } observed in theconcentration−response curve. Compounds _ { 1 - 3 } and s { - } 7revealed that the 2 ^ { \\prime }-position is the most favorable for thealkoxy group (3 and 7, with DA potentiation of 82 and 45 \\% at1 0 \\ \\mu \\mathrm { M } , respectively). Hence, the position of the formyl groupwas explored in2 ^ { \\prime }-fluoroalkoxy analogues 4 and 8, revealing amarked drop of activity when the carbonyl is situated in the 3-position (DA potentiation of 23 and 12 \\% at 1 0 ~ \\mu \\mathrm { M } ,respectively). Compounds 3 and 7, bearing a formyl groupin the 4-position and a fluoroalkoxy moiety in the2 ^ { \\prime }-position,were also the best potentiators when tested in the presence ofan\\mathrm { E C } _ { 7 0 } concentration of DA (91 and 6 2 \\%, respectively, Table1). Replacement of oxygen for a sulfur atom in the alkoxymoiety did not improve the allosteric modulation in derivative10 4 4 \\% potentiation at1 0 \\mu \\mathrm { M } , Table 1), and a marked dropwas observed in analogue 9 (1 4 \\% potentiation at1 0 \\mu \\mathrm { M } _ { \\scriptscriptstyle , \\ d }, Table1).",
+            "block_id": "seg_24",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 7.0,
+            "content": "For all final compounds, purity was determined by high-performance liquid chromatography (HPLC) coupled to massspectrometry (MS) using an Agilent 1200LC-MSD VL instrument,and satisfactory chromatograms confirmed a purity of at least9 5 \\% forall tested compounds. LC separation was achieved with a ZorbaxEclipse XDB-C18 column ( 5 ~ \\mu \\mathrm { { m } , 4 . 6 ~ m m \\times 1 5 0 ~ m m ) } or a ZorbaxSB-C3 column ( 5 \\mu \\mathrm { m } , 2 . 1 \\mathrm { m m } \\times 5 0 \\mathrm { m m } )), both together with a guardcolumn ( 5 ~ \\mu \\mathrm { { m } , ~ 4 . 6 ~ \\mathrm { m m } ~ \\times ~ 1 2 . 5 ~ \\mathrm { m m } ) }. The gradient mobile phasesconsisted of A (95:5 water/acetonitrile) and B (5:95 water/acetonitrile) with0 . 1 \\% ammonium hydroxide and0 . 1 \\% formic acidas the solvent modifiers, and the gradients are indicated in Table S3.MS analysis was performed with an ESI source. The capillary voltagewas set to3 . 0 \\ \\mathrm { k V } and the fragmentor voltage was set at7 2 { \\mathrm { ~ e V } } .. Thedrying gas temperature was3 5 0 ^ { \\circ } \\mathrm { C } _ { \\mathrm { ; } }, the drying gas flow was1 0 \\mathrm { L } / \\mathrm { m i n } ,and the nebulizer pressure was 20 psi. Spectra were acquired inpositive or negative ionization modes from 100 to 1 2 0 0 ~ m / z and inthe UV-mode at four different wavelengths (210, 230, 254, and 280\\mathbf { n m } _ { . } ^ { \\dagger }).",
+            "block_id": "seg_73",
+            "heading_path": [
+              "EXPERIMENTAL SECTION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/41b661cacdc2188040dfbf039d1aab7a264d31831dc5c9b83146fe99744e5728.jpg"
+            ],
+            "content": "In view of the allosteric efficacy of compound 26, in vitroADMET properties were determined, and they are summar-ized in Table 3. In nephelometry assay, a solubility more than 3times higher than parent compound 3 (50 vs1 5 \\mu \\mathrm { M } ,, Table S1)was observed. Interaction with HSA proteins revealed 7 9 \\%binding with moderate dissociation constant \\left( K _ { \\mathrm { d } } = 1 . 5 6 \\times 1 0 ^ { - 4 } \\right.M), indicating a significant reduction compared to 3 ( > 9 9 \\%binding, Table S1). PAMPA showed a decent permeabilityvalue ( P ) of2 4 \\times 1 0 ^ { - 6 } ~ \\mathrm { c m } / s. Compound 26 displayed a lowhERG inhibition 2 1 \\% at 1 0 \\mu \\mathrm { M } ,). In mouse serum,9 3 \\% of thecompound remained after4 \\mathrm { h }, whereas5 0 \\% had been observedfor remaining compound 3 (Table S1). To assess first-passmetabolism, compound 26 was incubated in liver homogenatesaMaximum solubility measured by nephelometry. bBinding to humanserum albumin (HSA) determined at a concentration of 5 ~ \\mu \\mathrm { M }.cPermeability in the parallel artificial membrane permeability assay(PAMPA). dBlockade of the\\mathrm { K ^ { + } } channel current at a concentration of10 \\mu \\mathbf { M }. eRemaining compound quantified after 4 and ^ { 2 4 } \\mathrm { ~ h , }respectively.f _ { \\mathrm { P } }ercentage of inhibition of CYP450 activity measuredat a concentration of1 0 ~ \\mu \\mathrm { M } by fluorescence assays.",
+            "block_id": "seg_42",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "content": "Structural modifications introduced in the new synthesizedsulfoximine derivatives 45−47 produced an importantdepletion of \\mathbf { D } _ { 1 } \\mathbf { R } allosteric activity, as shown in the datafrom the potentiator-mode cAMP assay (Table 2). Therefore,compound 26 exhibiting the best allosteric activity (highefficacy and the greatest potency) was selected for furtherpharmacological characterization and study of ADMETproperties.",
+            "block_id": "seg_39",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          },
+          {
+            "score": 6.0,
+            "images": [
+              "merged_images/6ef6c9e1d00a11b71dd675deae52830acd3e53ed14eeb9de448c0d3c1cdac787.jpg"
+            ],
+            "content": "The assessment of the new synthesized compounds 16−27as\\mathbf { D } _ { 1 } \\mathbf { R } PAMs was carried out in the potentiator-mode cAMPassay (Table 2). Replacement of the aldehyde for othercarbonyl-containing moieties (ketone, ester, carboxylic acid,and amide in compounds 16, 17, 21, and 22, respectively),sulfonamide (18 and 19), or sulfonyl (20) was detrimental forthe activity. On the other hand, a sulfinyl or sulfoximine groupseemed tolerable. In the case of sulfinyl derivatives, a markeddrop in activity was observed from methyl to ethyl analogues(23, 6 0 \\% vs 24, 1 6 \\% at 1 0 ~ \\mu \\mathrm { M } ), while potentiation wasmaintained for sulfoximine derivatives (25,5 4 \\% vs 26,5 5 \\% at1 0 \\mu \\mathrm { M } ). Methylation of the nitrogen in the sulfoximine groupproduced a decrease in activity (27,3 0 \\% at 1 0 ~ \\mu \\mathrm { M } \\dot { }). In thisseries, sulfoximine analogue 26 was 2 orders of magnitudemore potent than parent compound 3 \\mathrm { ' E C } _ { 5 0 } = 6 0 ~ \\mathrm { n M } vs 12.7\\mu \\mathbf { M } , Table 2) and exhibited high potentiation of DAE _ { \\mathrm { m a x } } (5 5 \\%at 1 0 ~ \\mu \\mathrm { M } ,). Hence, we next considered the synthesis of new",
+            "block_id": "seg_32",
+            "heading_path": [
+              "RESULTS AND DISCUSSION"
+            ]
+          }
+        ]
+      },
+      "tool": "search_document",
+      "result_ref": "ecedb0344e332e4cdf6b70d6248b87e35f65777c48e8c7b16d0cb4f356346353"
+    },
+    {
+      "data": {
+        "bbox": [
+          48,
+          58,
+          554,
+          337
+        ],
+        "text": "Table 1. Effect of Compounds 1−10 in DA-induced cAMP Production in Human\\bf { D } _ { 1 } R Endogenously Expressed in aNeuroblastoma Cell Line 1-10 1-10",
+        "type": "image_body",
+        "image": {
+          "mime": "image/png",
+          "blob_ref": "148546f8038d196d4cdd077771926631fce797a2520f766b729807c74aa81ef0"
+        },
+        "notice": "返回图像已加入下一轮上下文，应根据图像核对，不必重复load_image；有分子结果时图中框号与 molecules[].annotation_label 完全一致，直接使用保存的分子index（0、1、2），不加区域前缀。图上包含该块全部检测框，结构参考分页；未识别/失败框也保留，状态颜色：红=recognized，橙=detect_only，灰=failed。已有识别结构可直接用于回答，注明机器识别来源；不要求重复识别。缺失或用户要求重做时使用原图source_blob_ref补充处理。has_more 时用 next_offset 继续读取。",
+        "blob_ref": "148546f8038d196d4cdd077771926631fce797a2520f766b729807c74aa81ef0",
+        "img_path": "merged_images/71195100a3d48519e890476605e04c4ddec7d47e63b1aa3c87f0fa63c7efb290.jpg",
+        "page_idx": 3,
+        "block_ref": "blk:3:0",
+        "molecular": {
+          "error": null,
+          "total": 1,
+          "status": "processed",
+          "has_more": false,
+          "molecules": [
+            {
+              "smi": "O=Cc1cccc(-c2ccccc2)c1",
+              "bbox": [
+                615.9296264648438,
+                72.62821960449219,
+                801.5769653320312,
+                294.7330322265625
+              ],
+              "esmi": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:CHX-Y</r><r>1:CHX</r>",
+              "error": null,
+              "groups": "<r>0:CHX-Y</r><r>1:CHX</r>",
+              "status": "recognized",
+              "markush": true,
+              "block_number": 0,
+              "source_index": 0,
+              "annotation_label": "0",
+              "truncated_fields": []
+            }
+          ],
+          "next_offset": null,
+          "block_number": 0,
+          "document_status": "done",
+          "annotation_count": 1,
+          "annotation_status": "annotated"
+        },
+        "page_number": 4,
+        "block_number": 0,
+        "image_source": "molecular_annotated",
+        "context_image": true,
+        "text_truncated": false,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_blob_ref": "b7d9e72641b55ad4856b49f689895f946df10fc8c34de2f1b10d09388afdb4fc",
+        "display_location": "第 4 页 · 区域 0",
+        "molecule_annotations": true
+      },
+      "tool": "inspect_layout_block",
+      "result_ref": "8a8340406bdb61f68245e4e365f4023f4fb678fcc0e94d6983e1ad5a12f0b48b"
+    },
+    {
+      "data": {
+        "bbox": [
+          49,
+          369,
+          557,
+          733
+        ],
+        "text": "aEffect over the DA concentration−response curve at a fixed concentration of compound{ \\bf \\Omega } = 1 0 \\mu { \\bf M }. bEfficacy (measured as\\% of maximum increaseover DA\\mathrm { E C } _ { 7 0 } ,) in the concentration−response curves of the compounds over DA\\mathrm { E C } _ { 7 0 }. cPotency (measured as\\mathbf { E C } _ { 5 0 . }) of the compounds at DA\\mathrm { E C } _ { 7 0 } concentration; values are the mean\\pm SEM of three independent experiments with duplicate determinations; nd\\mathbf { \\Sigma } = \\mathbf { \\Sigma } not determined. 16-27,45-47 16-27,45-47",
+        "type": "image_body",
+        "image": {
+          "mime": "image/png",
+          "blob_ref": "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8"
+        },
+        "notice": "返回图像已加入下一轮上下文，应根据图像核对，不必重复load_image；有分子结果时图中框号与 molecules[].annotation_label 完全一致，直接使用保存的分子index（0、1、2），不加区域前缀。图上包含该块全部检测框，结构参考分页；未识别/失败框也保留，状态颜色：红=recognized，橙=detect_only，灰=failed。已有识别结构可直接用于回答，注明机器识别来源；不要求重复识别。缺失或用户要求重做时使用原图source_blob_ref补充处理。has_more 时用 next_offset 继续读取。",
+        "blob_ref": "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8",
+        "img_path": "merged_images/a164ac9f8095a01ec49b56dcd5cfba9a7804ad74c7754e3b896726c2ff045836.jpg",
+        "page_idx": 5,
+        "block_ref": "blk:5:1",
+        "molecular": {
+          "error": null,
+          "total": 1,
+          "status": "processed",
+          "has_more": false,
+          "molecules": [
+            {
+              "smi": "*c1ccc(-c2*cccc2OCF)cc1",
+              "bbox": [
+                599.6080322265625,
+                71.98387908935547,
+                810.5234375,
+                338.12701416015625
+              ],
+              "esmi": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "error": null,
+              "groups": "<a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "status": "recognized",
+              "markush": true,
+              "block_number": 1,
+              "source_index": 0,
+              "annotation_label": "0",
+              "truncated_fields": []
+            }
+          ],
+          "next_offset": null,
+          "block_number": 1,
+          "document_status": "done",
+          "annotation_count": 1,
+          "annotation_status": "annotated"
+        },
+        "page_number": 6,
+        "block_number": 1,
+        "image_source": "molecular_annotated",
+        "context_image": true,
+        "text_truncated": false,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7",
+        "display_location": "第 6 页 · 区域 1",
+        "molecule_annotations": true
+      },
+      "tool": "inspect_layout_block",
+      "result_ref": "03daf0e9d81b93d1124988d4e4774668418ca9e7567ee9b5f37ba80adfe3b8d0"
+    },
+    {
+      "data": {
+        "bbox": [
+          49,
+          369,
+          557,
+          733
+        ],
+        "text": "aEffect over the DA concentration−response curve at a fixed concentration of compound{ \\bf \\Omega } = 1 0 \\mu { \\bf M }. bEfficacy (measured as\\% of maximum increaseover DA\\mathrm { E C } _ { 7 0 } ,) in the concentration−response curves of the compounds over DA\\mathrm { E C } _ { 7 0 }. cPotency (measured as\\mathbf { E C } _ { 5 0 . }) of the compounds at DA\\mathrm { E C } _ { 7 0 } concentration; values are the mean\\pm SEM of three independent experiments with duplicate determinations; nd\\mathbf { \\Sigma } = \\mathbf { \\Sigma } not determined. 16-27,45-47 16-27,45-47",
+        "type": "image_body",
+        "image": {
+          "mime": "image/png",
+          "blob_ref": "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8"
+        },
+        "notice": "返回图像已加入下一轮上下文，应根据图像核对，不必重复load_image；有分子结果时图中框号与 molecules[].annotation_label 完全一致，直接使用保存的分子index（0、1、2），不加区域前缀。图上包含该块全部检测框，结构参考分页；未识别/失败框也保留，状态颜色：红=recognized，橙=detect_only，灰=failed。已有识别结构可直接用于回答，注明机器识别来源；不要求重复识别。缺失或用户要求重做时使用原图source_blob_ref补充处理。has_more 时用 next_offset 继续读取。",
+        "blob_ref": "acec3e2ca60d3f9f1fdcb6df753636993a5e26a0df65d642bdff12b27c9fe3d8",
+        "img_path": "merged_images/a164ac9f8095a01ec49b56dcd5cfba9a7804ad74c7754e3b896726c2ff045836.jpg",
+        "page_idx": 5,
+        "block_ref": "blk:5:1",
+        "molecular": {
+          "error": null,
+          "total": 1,
+          "status": "processed",
+          "has_more": false,
+          "molecules": [
+            {
+              "smi": "*c1ccc(-c2*cccc2OCF)cc1",
+              "bbox": [
+                599.6080322265625,
+                71.98387908935547,
+                810.5234375,
+                338.12701416015625
+              ],
+              "esmi": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "error": null,
+              "groups": "<a>0:R</a><a>6:Y</a><r>0:X</r>",
+              "status": "recognized",
+              "markush": true,
+              "block_number": 1,
+              "source_index": 0,
+              "annotation_label": "0",
+              "truncated_fields": []
+            }
+          ],
+          "next_offset": null,
+          "block_number": 1,
+          "document_status": "done",
+          "annotation_count": 1,
+          "annotation_status": "annotated"
+        },
+        "page_number": 6,
+        "block_number": 1,
+        "image_source": "molecular_annotated",
+        "context_image": true,
+        "text_truncated": false,
+        "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+        "source_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7",
+        "display_location": "第 6 页 · 区域 1",
+        "molecule_annotations": true
+      },
+      "tool": "inspect_layout_block",
+      "result_ref": "03daf0e9d81b93d1124988d4e4774668418ca9e7567ee9b5f37ba80adfe3b8d0"
+    }
+  ],
+  "feedback": {
+    "kind": "format_check",
+    "round": 1,
+    "errors": [],
+    "file_version": 8,
+    "content_reviewed": false
+  },
+  "notes": [
+    "由用户明确授权第二阶段后续跑，保留原session/task/file、结构批准与累计次数；通过受保护控制工具记录模式迁移，没有直接改数据库。",
+    "模型使用既有冻结Skill和实际原图/目录/工具；未注入既往人工位点计划或预期产物。",
+    "第二阶段检查只校验字段格式与完整性，不是化学内容审查。"
+  ]
+}

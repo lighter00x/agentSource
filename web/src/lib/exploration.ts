@@ -27,7 +27,7 @@ export interface ParsedArgs {
 const BLOB_REF_RE = /^(?:sha256:)?[0-9a-f]{64}$/;
 
 export function toolLabel(name: string): string {
-  return ({ render_pages: "查看论文页面", inspect_layout_block: "读取区域及分子信息", load_image: "查看图像", search_layout: "定位页面区域", list_figures: "列出图表", lookup_figure: "查找图表原图", search_document: "检索论文正文", explore_document: "委派子 Agent 探索", submit_answer: "提交答案" } as Record<string, string>)[name] ?? name;
+  return ({ lookup_route_result: "查找图表解析", inspect_route_result: "读取图表解析", show_route_graph: "展示流程节点图", render_pages: "查看论文页面", inspect_layout_block: "读取区域及分子信息", load_image: "查看图像", search_layout: "定位页面区域", list_figures: "列出图表", lookup_figure: "查找图表原图", search_document: "检索论文正文", explore_document: "委派子 Agent 探索", submit_answer: "提交答案" } as Record<string, string>)[name] ?? name;
 }
 
 export function parseToolArgs(argsSummary: string): ParsedArgs {

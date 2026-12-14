@@ -18,7 +18,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from drugpaper.agent.interfaces import StreamCallback
 from drugpaper.agent.runner import AgentDefinition
@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 RunnerProvider = Callable[[], "Awaitable[AgentRunner]"]
 
 # 完整任务契约参与缓存键；背景或缺口变化时必须重新探索。
-_EXPLORE_CACHE: dict[tuple[str, str, str], ExploreFindings] = {}
+_EXPLORE_CACHE: dict[tuple[str, str, str | None, str, str], ExploreFindings] = {}
 _EXPLORE_CACHE_MAX = 8
 # 每 run 的探索序号（同 run 内 thread_id 唯一；dict 读改写无 await 间隙，事件循环内安全）。
 _EXPLORE_SEQ: dict[str, int] = {}
@@ -81,12 +81,25 @@ class ExploreDocumentInput(BaseModel):
 
 
 class ExploreFinding(BaseModel):
-    kind: Literal["text", "figure", "page", "molecule"]
-    # seg_* | blk:{page}:{i} | page:{n} | blob_ref；引用必须在探索工具结果中真实出现
+    kind: Literal["text", "figure", "page", "molecule", "route"]
+    # seg_* | blk:{page}:{i} | page:{n} | blob_ref | artifact_id；须真实读取来源
     ref: str
     page_idx: int | None = None
     quote: str | None = Field(default=None, max_length=240)
     relevance: str = Field(max_length=400)
+    source_object_id: str | None = Field(default=None, max_length=64)
+    source_pointer: str | None = Field(default=None, max_length=2048)
+    source_payload_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+
+    @model_validator(mode="after")
+    def require_route_provenance(self) -> ExploreFinding:
+        if self.kind == "route" and (
+            self.source_object_id != self.ref
+            or self.source_pointer is None
+            or self.source_payload_sha256 is None
+        ):
+            raise ValueError("route finding requires artifact ref, JSON Pointer and payload hash")
+        return self
 
 
 class ExploreFindings(BaseModel):
@@ -104,12 +117,21 @@ def explorer_definition() -> AgentDefinition:
     return AgentDefinition(
         name="explorer",
         description=(
-            "论文信息自主探索：接收信息需求 query，在文档原文中检索、看图、跑分子工具，返回结构化 findings。"
+            "论文信息自主探索：按需读取已有图表解析，检索原文、看图及补充分子信息，返回带来源的结构化 findings。"
         ),
         system_prompt=(
             "用户可能只说分子框几；主Agent交接的选图锚点和背景负责定位，不能要求用户输入内部blk。"
             "框0与该选图内保存的分子index=0对应，使用保存的bbox和结构参考核对。"
-            "你负责在论文原文中探索信息。收到 query 后：先用 search_layout 定位相关页与块；"
+            "你负责结合已有图表解析与论文原文探索信息。已知选图/图表位置时，先lookup_route_result查询已有流程结果；"
+            "只有目录卡不能用于结论，ready后必须inspect_route_result读取相关节点、steps、groups和条件的实际值。"
+            "按JSON Pointer逐层读取，value_omitted表示未读到完整内容，has_more时按next_offset翻页。"
+            "结论来自解析JSON时，findings使用kind=route、ref=真实artifact_id，并原样保存工具返回的"
+            "source_object_id、source_pointer、source_payload_sha256；引用具体值路径，不能只引用目录卡。"
+            "流程节点ID与图内分子index独立，跨图index须结合来源；结构只读取已保存SMILES，不自行生成。"
+            "结果保留chemical_content_reviewed的实际状态，不把格式通过或机器解析说成化学事实已独立审查。"
+            "已有结果足够时直接回答，不重复解析；缺失、过期、待复核或与原文矛盾时，记录缺口，"
+            "再用search_layout、inspect_layout_block和看图逐项补证，保留两类来源，不覆盖或修改原解析。"
+            "没有图表位置时先用search_layout/list_figures定位，再查该图已有结果；其他原文需求用search_layout定位相关页与块；"
             "文本检索效果不佳（命中稀少、零散或不相关）时渐进视觉下钻——先 render_pages"
             "(style=grid) 渲染锚点页或命中页的临近页拼图概览参考，从概览中发现需要细读的页后"
             "用 render_pages(style=single) 渲染该页细读，每次渲染后立即 load_image 查看渲染页。"
@@ -147,6 +169,8 @@ def explorer_definition() -> AgentDefinition:
             "list_figures",
             "render_pages",
             "inspect_layout_block",
+            "lookup_route_result",
+            "inspect_route_result",
             "crop_image_regions",
         ],
         # 分子检索工具是条件注册的（远程服务未配置时不在注册表）——列为可选：
@@ -264,7 +288,15 @@ def explore_document_tool(db: Database, runner_provider: RunnerProvider) -> Tool
     async def explore_document(ctx: ToolContext, args: ExploreDocumentInput) -> ToolResult:
         if not ctx.scope_id:
             return ToolResult(ok=False, error="当前会话未绑定文档，无法探索")
-        key = (ctx.run_id, ctx.scope_id, args.model_dump_json())
+        if ctx.session_id is not None:
+            # Runner requires a dedicated task with every collaboration session.
+            # Reusing the parent's task would submit findings as its final result;
+            # dropping the session would let readers bypass its access boundary.
+            return ToolResult(
+                ok=False,
+                error="SESSION_EXPLORATION_UNSUPPORTED: 尚未实现协作会话内的独立探索子任务，不能丢弃会话限制运行；普通文档问答不受影响",
+            )
+        key = (ctx.run_id, ctx.user_id, ctx.session_id, ctx.scope_id, args.model_dump_json())
         cached = _EXPLORE_CACHE.get(key)
         if cached is not None:
             return ToolResult(

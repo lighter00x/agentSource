@@ -1,0 +1,113 @@
+{
+  "date": "2026-12-14",
+  "source": {
+    "version": "0.3.1",
+    "hash": "14de7b49dd7f22529bb41d24067a8395bea2099bf80e5c41401a48c449a0c30d",
+    "auto_activate": false,
+    "output_schema": "2.1"
+  },
+  "live_readonly_check": {
+    "source_version": "0.3.1",
+    "source_hash": "14de7b49dd7f22529bb41d24067a8395bea2099bf80e5c41401a48c449a0c30d",
+    "auto_activate": false,
+    "shared_active": [
+      {
+        "name": "single_route_extract",
+        "version": "0.2.7",
+        "hash": "dd7da1949782d76c114be6ffb03240c3b6152ffd70a0ac1dd6bc10ca6c3e4f5d",
+        "scope": "system"
+      }
+    ],
+    "candidate": [
+      {
+        "version": "0.3.1",
+        "status": "staged",
+        "test_report": {
+          "ok": true,
+          "cases": [
+            {
+              "ok": true,
+              "name": "blocked"
+            },
+            {
+              "ok": true,
+              "name": "blocked_multi"
+            },
+            {
+              "ok": true,
+              "name": "fallback-too-early"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "browser": {
+    "temporary_frontend": "http://127.0.0.1:5190",
+    "api": "isolated read-only fixture",
+    "review_banner": true,
+    "node_note": true,
+    "member_note": true,
+    "member_switch_isolation": true,
+    "no_direct_evidence_notice": true,
+    "runtime_errors": 0
+  },
+  "real_external_model_calls": 0,
+  "shared_service_restarts": 0,
+  "shared_business_data_writes": 0,
+  "runtime_scope": "test SQLite, deterministic model responses, actual local chemistry worker; temporary read-only UI server",
+  "verification": {
+    "backend_pytest": {
+      "passed": 552,
+      "skipped": 4,
+      "skip_reason": "TEST_DATABASE_URL未设置"
+    },
+    "ruff_format": "passed",
+    "ruff_check": "passed",
+    "mypy": "134 source files passed",
+    "frontend": [
+      "build passed",
+      "test:layout passed",
+      "test:route passed"
+    ],
+    "legacy_20_contract_unchanged": true,
+    "report_read_cannot_bypass_note": true,
+    "related_tests_in_full_suite": 11
+  },
+  "development_candidate_030": {
+    "source_version": "0.3.0",
+    "source_hash": "e5f817ace53593dbb433a6f2ce7be8c38b9f4585ed0c773506c36ee911181a50",
+    "auto_activate": false,
+    "shared_active": [
+      {
+        "name": "single_route_extract",
+        "version": "0.2.7",
+        "hash": "dd7da1949782d76c114be6ffb03240c3b6152ffd70a0ac1dd6bc10ca6c3e4f5d",
+        "scope": "system"
+      }
+    ],
+    "candidate": [
+      {
+        "version": "0.3.0",
+        "status": "staged",
+        "test_report": {
+          "ok": true,
+          "cases": [
+            {
+              "ok": true,
+              "name": "blocked"
+            },
+            {
+              "ok": true,
+              "name": "blocked_multi"
+            },
+            {
+              "ok": true,
+              "name": "fallback-too-early"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

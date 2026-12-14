@@ -1,0 +1,15 @@
+{
+  "action": "begin_assembly_fallback",
+  "reason": "Deterministic replay must reject inference before approved hydration",
+  "arguments": {
+    "targets": [
+      {
+        "section": "members",
+        "target_id": "not-created"
+      }
+    ],
+    "supplement_refs": [
+      "not-loaded"
+    ]
+  }
+}

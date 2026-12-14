@@ -68,8 +68,12 @@ class TaskRouter:
         ]
 
     def public_config(self, task: str) -> dict[str, Any]:
-        """Cache identity includes every enabled model, never credentials."""
-        return {"candidates": [spec.model_dump(exclude={"api_key"}) for spec in self.candidates(task)]}
+        """Semantic cache identity excludes credentials and transport-only affinity policy."""
+        return {
+            "candidates": [
+                spec.model_dump(exclude={"api_key", "request_affinity"}) for spec in self.candidates(task)
+            ]
+        }
 
     def stage_of(self, task: str) -> str:
         if task not in self.models.tasks:

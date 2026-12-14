@@ -1,0 +1,40 @@
+name: single_route_extract
+version: 0.3.1
+auto_activate: false
+kind: python
+entry: scripts/main.py:run
+input_schema: schemas/input.json
+output_schema: schemas/output.json
+produces:
+  artifact_type: single_route_extraction
+tools:
+  - read_json
+  - patch_json
+  - route_execution_state
+  - inspect_figure_classification
+  - search_document
+  - search_layout
+  - list_figures
+  - inspect_layout_block
+  - render_pages
+  - load_image
+  - explore_document
+  - assemble_route_molecules
+  - prepare_route_image
+  - read_route_material
+  - prepare_molecule_graph
+model_tasks:
+  extract: route_extract
+  review: route_review
+budgets:
+  max_model_calls: 160
+  max_wall_time_s: 3600
+  max_tokens: 8192
+cache:
+  enabled: false
+disclosure:
+  audiences: [agent]
+  invocation: tool_call
+  toolkit: documents
+  triggers:
+    keywords: [single_route_extract, 合成路线, 流程图解析, 单路线, 多路线, 图表详细解析]

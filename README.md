@@ -15,8 +15,14 @@ uv run drugpaper run "请先调用 echo 工具，然后回答：闭环是否可�
 ```
 
 默认Agent包括`assistant`（渐进式Skill披露）、`collaborator`（会话协作）、`viewer`（看图）、`doc_qa`（文档问答）及`json_editor`（工作JSON）；宿主另注入`explorer`（探索）和`figure_classifier`（合并图表分类）。
-单路线合成图的流程提取、独立审查、JSON Patch 修订与分子回填目前处于[设计阶段](docs/design/single-route-skill.md)，尚无对应 Skill 或前端解析按钮。
-独立分子拼接能力已实现为 `molecule_assemble` 2.0 Skill：首次启动前执行 `uv sync --extra molecule-assembly`，支持带证据的结构操作计划、位置映射、复合基团/模板片段、环内原子替换和有界枚举；不自动接入图表解析或JSON回填。见[使用指南](docs/molecule-assembly-guide.md)。
+单路线解析在回填前以带来源的分子index占位，结构审查通过后由宿主按冻结目录读取已存SMILES/eSMILES；模型不生成或手抄已有结构，通式完整成员只取真实拼接结果。前端解析按钮尚未实现。
+独立分子拼接能力已实现为 `molecule_assemble` 2.0 Skill：首次启动前执行 `uv sync --extra molecule-assembly`，支持带证据的结构操作计划、位置映射、复合基团/模板片段、环内原子替换和有界枚举；可经单路线解析的宿主工具调用，上传时不会自动详细解析。见[使用指南](docs/molecule-assembly-guide.md)。
+
+单路线图解析已接入 `route_extractor` Agent 与 `single_route_extract` Skill：自主补证/局部修订、证据与当前值绑定的结构审查、逐项答复和重复送审拦截、原子映射辅助、独立格式检查与真实worker结果自动回填。最终JSON在节点内部回填SMILES，通式展开成员直接包含complete_smiles，内部工作索引保留用于恢复与追溯。使用前执行数据库迁移；默认不自动详细解析。入口、Schema及恢复边界见[解析指南](docs/route-extraction-guide.md)。
+
+图表详情已支持最终解析JSON驱动的流程节点图：自由拖拽、平移/缩放、展开查看，悬浮显示分子信息并选择通式成员。箭头方向及条件按结果JSON展示，布局仅保存在当前浏览器，不修改解析结果。只读接口不会启动解析；前端解析启动按钮和统一处理进度仍待接入。
+
+Agent可用`show_route_graph(artifact_id)`取得固定产物的`/graphs/routes/{artifact_id}`链接；普通助手、文档助手与route_extractor由宿主开放该能力。独立页面与图表详情共用最终JSON渲染器，支持明确标记的历史版本，不生成网页代码或按论文图号特判。见[可视化能力设计](docs/design/route-visualization.md)。
 会话 API（`/api/v1/conversations`）支持多轮对话（thread_id=会话 ID 的 checkpoint 累积）、SSE 流式发送（`Accept: text/event-stream`）、取消与级联删除；任务 API（`/api/v1/workspaces`）
 支持普通会话上传 PDF 升级为一任务多会话。
 
@@ -438,3 +444,18 @@ Agent 用 `inspect_layout_block` 选择区域，取得带分子 bbox 和框号�
 ```
 
 默认不自动分类；FIGURE_CLASSIFICATION_AUTO=true可在解析成功后自动提交。图片和图注送往已配置模型端点。支持独立作业、取消、历史保留与重启接续；点击前端图表详情可查看已保存类型、需复核状态和分类依据；暂无分类重跑/人工修改管理界面，后续类别驱动的提取Skill尚未实现。详见[使用说明](docs/figure-classification-guide.md)。
+
+探索Agent可通过 `lookup_route_result` / `inspect_route_result` 按图表位置发现并按JSON Pointer分页读取已保存的单路线最终解析（节点、步骤、条件、成员及回填结构），不足再查全文；来源ID、路径、hash随findings返回。见[探索设计](docs/design/explorer-subagent.md)与[解析指南](docs/route-extraction-guide.md)。
+
+流程图提取Skill 0.2.2支持单张图中的单路线或多路线（含独立子图/分支），保留真实分类与既有审查/回填协议。见[调用指南](docs/route-extraction-guide.md)。
+
+流程解析0.2.4增加目标文件前置绑定与跨轮审查一致性约束，历史快照不覆盖。GPT模型按上下文携带稳定的会话头/缓存键并记录真实缓存指标，其他模型默认不发送，支持显式关闭。见[请求亲和说明](docs/design/model-request-affinity.md)。
+
+
+单图单路线/多路线共用提取、审查和逐节点回填流程。图表弹窗支持按最新工作头显示index结构预览、审查及中断状态；最终Artifact展示链路保持严格校验。回填材料过大时按节点投影并通过JSON Pointer按需读取，完整权威JSON保持不变。
+
+
+2026-12-13：single_route_extract 0.2.7统一结构/完成阶段的not_required成员策略；已编号系列仍须完整展开。相同动作/参数/错误连续三次明确停止。molecule_assemble 2.0.1增加满足单端口价态的通用卤代甲基缩合式规则，支持既有O/S前缀组合。第三页区域1已真实完成11节点及15编号成员回填，V26最终Artifact completed，格式检查通过，尚无第二阶段独立化学审查。[真实运行与最终JSON](docs/validation/scheme1-backfill-completed-2026-12-13.md)。
+
+
+流程图知识兜底已接入源码single_route_extract 0.3.1 / Schema2.1：常规流程完成且真实失败后补证仍不能确定时，控制器才授权VLM方案；实际工具执行后，备注与结果原子保存，并保持needs_review。新包默认不自动激活，宿主更新代码依赖后显式激活；当前共享服务与旧冻结0.2.7未被本次替换。[实施与启用边界](docs/validation/route-vlm-fallback-2026-12-14.md)。

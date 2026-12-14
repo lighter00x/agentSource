@@ -315,9 +315,11 @@ class Services:
         if self._runner is None:
             if not self._started:
                 await self.start()
-            from drugpaper.agent.runner import AgentRunner
+            from drugpaper.agent.runner import DEFAULT_AGENTS, AgentRunner
             from drugpaper.documents.explorer import explorer_definition
             from drugpaper.documents.figure_classification import classifier_definition
+            from drugpaper.documents.route_extraction.tools import extractor_definition
+            from drugpaper.documents.route_extraction.visualization import with_route_graph
 
             bundle = await self.skills()
             # explorer 子 agent 定义由宿主层（documents）注入合并：框架层不 import 业务
@@ -328,7 +330,13 @@ class Services:
                 tracer=self._tracer,
                 checkpointer=self._checkpointer,
                 model=self.model_override,
-                agents={"explorer": explorer_definition(), "figure_classifier": classifier_definition()},
+                agents={
+                    "assistant": with_route_graph(DEFAULT_AGENTS["assistant"]),
+                    "doc_qa": with_route_graph(DEFAULT_AGENTS["doc_qa"], scoped=True),
+                    "explorer": explorer_definition(),
+                    "figure_classifier": classifier_definition(),
+                    "route_extractor": extractor_definition(),
+                },
             )
         return self._runner
 

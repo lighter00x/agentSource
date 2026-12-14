@@ -1,0 +1,53 @@
+{
+  "tools_and_api": {
+    "show_route_graph": {
+      "ok": true,
+      "data": {
+        "artifact_id": "art_01M9QTWR0TWCPAQJYRB25BQ4YZ",
+        "url": "/graphs/routes/art_01M9QTWR0TWCPAQJYRB25BQ4YZ",
+        "renderer": "route_graph_v1",
+        "schema_version": "2.0",
+        "payload_sha256": "ff41792b5f594692b767b8cb34061485d6919f4eeb18c538f5e0c9baa0f9ffff",
+        "source": {
+          "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+          "block_ref": "blk:2:1",
+          "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+          "source_image_blob_ref": "8f98b86374c0b721d3e73a9b53982f65d3189d99335ac6dd89c6ccbe7ebf7f2d",
+          "parse_generation": 0
+        },
+        "working_file": {
+          "version": 26,
+          "sha256": "2481b84bea2a714c7d3d3a25695f36db8ac09a6843add80cc38aee8cb38ca5f5"
+        },
+        "historical": false,
+        "node_count": 11,
+        "step_count": 5,
+        "member_count": 15
+      },
+      "error": null,
+      "refs": [
+        "art_01M9QTWR0TWCPAQJYRB25BQ4YZ"
+      ],
+      "truncated": false
+    },
+    "document_popup_api_status": "ready",
+    "nodes": 11,
+    "steps": 5,
+    "members": 15,
+    "all_numbered_members_have_worker_smiles": true,
+    "working_version": 26,
+    "chemical_content_reviewed": false
+  },
+  "browser": {
+    "frontend": "http://127.0.0.1:5174",
+    "artifact_id": "art_01M9QTWR0TWCPAQJYRB25BQ4YZ",
+    "standalone_and_page3_region1_ready": true,
+    "nodes": 11,
+    "steps": 5,
+    "members": 15,
+    "member8_complete_worker_smiles_visible": true,
+    "working_version": 26,
+    "final_json_unchanged": true,
+    "runtime_errors": 0
+  }
+}

@@ -1,0 +1,1440 @@
+{
+  "kind": "live_skill_runtime_inline_smiles_delivery",
+  "skill_version": "0.2.0",
+  "skill_hash": "64c55beabddf3b9b059affa4e46b0dfd317cb3d48dfd82c23dac60ce10e7f452",
+  "run_id": "run_01M9MSQ1R7F0YBV01EKRBWZV89",
+  "artifact_id": "art_01M9MSQ24VRYCES65AZC52K0B6",
+  "artifact_schema_version": "2.0",
+  "business_status": "completed",
+  "resolved_members": 25,
+  "matched_controls": 25,
+  "real_worker_candidates_verified": 25,
+  "model_calls": 0,
+  "working_file_unchanged": true,
+  "working_file_version": 15,
+  "approved_route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347",
+  "actions": 95,
+  "structure_reviews": 1,
+  "format_checks": 3,
+  "migration": {
+    "at": "2026-12-12T09:35:29.928632+00:00",
+    "reason": "User requested inline node SMILES and per-member complete_smiles; deterministic output conversion only, preserving completed work and review counters.",
+    "to_skill_id": "single_route_extract@0.2.0#64c55beabddf",
+    "from_skill_id": "single_route_extract@0.1.10#1639b4d8f600",
+    "preserved_counts": {
+      "actions": 95,
+      "format_checks": 3,
+      "structure_reviews": 1
+    },
+    "approved_route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347"
+  },
+  "payload": {
+    "schema_version": "2.0",
+    "representation": "inline_smiles",
+    "route": {
+      "catalog_roles": {
+        "0": {
+          "node_id": "n4",
+          "role": "route_node"
+        },
+        "1": {
+          "node_id": "n1",
+          "role": "route_node"
+        },
+        "2": {
+          "node_id": "n3",
+          "role": "route_node"
+        },
+        "3": {
+          "node_id": "n2",
+          "role": "route_node"
+        },
+        "4": {
+          "node_id": "n0",
+          "role": "route_node"
+        }
+      },
+      "evidence": {
+        "ev0": {
+          "bbox": [
+            277,
+            2,
+            351,
+            244
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": null
+        },
+        "ev1": {
+          "bbox": [
+            447,
+            31,
+            590,
+            204
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": "1-10; X = O, S; Y, Z = H, F"
+        },
+        "ev10": {
+          "bbox": [
+            5,
+            397,
+            1408,
+            1030
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "58023451fc736d82c84378ae683aa4d9d947652403c8a3553593c4459c66f1b7",
+          "text": "Table 2，Compd 16–27、45–47 行及列 R、X、Y；46 行 X 为 3′-Cl，47 行 X 为 2-Cl。"
+        },
+        "ev2": {
+          "bbox": [
+            681,
+            5,
+            831,
+            207
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": "3"
+        },
+        "ev3": {
+          "bbox": [
+            674,
+            325,
+            826,
+            515
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": "16-27, 45-47; R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N"
+        },
+        "ev4": {
+          "bbox": [
+            966,
+            311,
+            1129,
+            527
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": "26 (UCM-1306)"
+        },
+        "ev5": {
+          "bbox": [
+            361,
+            105,
+            433,
+            131
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": null
+        },
+        "ev6": {
+          "bbox": [
+            596,
+            104,
+            667,
+            131
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": null
+        },
+        "ev7": {
+          "bbox": [
+            712,
+            248,
+            767,
+            287
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": null
+        },
+        "ev8": {
+          "bbox": [
+            874,
+            401,
+            946,
+            427
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "e132c248b8fa372415f8c441c94521b01c7d07ae92fda6e6a6cde32eaa3f1b9e",
+          "text": null
+        },
+        "ev9": {
+          "bbox": [
+            10,
+            345,
+            1406,
+            1055
+          ],
+          "kind": "image_region",
+          "source_image_blob_ref": "b7d9e72641b55ad4856b49f689895f946df10fc8c34de2f1b10d09388afdb4fc",
+          "text": "Table 1，Compd 1–10 行及列 CHO position、XCHYZ position、X、Y, Z。"
+        }
+      },
+      "nodes": {
+        "n0": {
+          "description": "图中初始命中物。",
+          "evidence": [
+            "ev0"
+          ],
+          "kind": "concrete",
+          "references": [],
+          "smiles": "COc1ccc(-c2ccc(C=O)cc2)cc1"
+        },
+        "n1": {
+          "description": "图中通式中间体系列。",
+          "evidence": [
+            "ev1"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "4′"
+              },
+              "reference": "1",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "4′",
+                "Y, Z": "H, F",
+                "compd": "1"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_1",
+              "complete_smiles": "O=Cc1ccc(-c2ccc(OCF)cc2)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "3′"
+              },
+              "reference": "2",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "3′",
+                "Y, Z": "H, F",
+                "compd": "2"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_2",
+              "complete_smiles": "O=Cc1ccc(-c2cccc(OCF)c2)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "3",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "2′",
+                "Y, Z": "H, F",
+                "compd": "3"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_3",
+              "complete_smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "3",
+                "XCHYZ": "2′"
+              },
+              "reference": "4",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "3",
+                "X": "O",
+                "XCHYZ position": "2′",
+                "Y, Z": "H, F",
+                "compd": "4"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_4",
+              "complete_smiles": "O=Cc1cccc(-c2ccccc2OCF)c1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "4′"
+              },
+              "reference": "5",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "4′",
+                "Y, Z": "F, F",
+                "compd": "5"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_5",
+              "complete_smiles": "O=Cc1ccc(-c2ccc(OC(F)F)cc2)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "3′"
+              },
+              "reference": "6",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "3′",
+                "Y, Z": "F, F",
+                "compd": "6"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_6",
+              "complete_smiles": "O=Cc1ccc(-c2cccc(OC(F)F)c2)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "7",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "O",
+                "XCHYZ position": "2′",
+                "Y, Z": "F, F",
+                "compd": "7"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_7",
+              "complete_smiles": "O=Cc1ccc(-c2ccccc2OC(F)F)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "3",
+                "XCHYZ": "2′"
+              },
+              "reference": "8",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "3",
+                "X": "O",
+                "XCHYZ position": "2′",
+                "Y, Z": "F, F",
+                "compd": "8"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "O"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_8",
+              "complete_smiles": "O=Cc1cccc(-c2ccccc2OC(F)F)c1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "9",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "S",
+                "XCHYZ position": "2′",
+                "Y, Z": "H, F",
+                "compd": "9"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "S"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_9",
+              "complete_smiles": "O=Cc1ccc(-c2ccccc2SCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev9"
+              ],
+              "positions": {
+                "CHO": "4",
+                "XCHYZ": "2′"
+              },
+              "reference": "10",
+              "scaffold": {
+                "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+                "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+              },
+              "source_row": {
+                "CHO position": "4",
+                "X": "S",
+                "XCHYZ position": "2′",
+                "Y, Z": "F, F",
+                "compd": "10"
+              },
+              "substituents": {
+                "X": {
+                  "kind": "text",
+                  "text": "S"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "F"
+                },
+                "Z": {
+                  "kind": "text",
+                  "text": "F"
+                }
+              },
+              "variant_id": "n1_member_10",
+              "complete_smiles": "O=Cc1ccc(-c2ccccc2SC(F)F)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "0ba4856688170361ca1df9823b111a3b7f7cd16f733a1731924b09b70f757182",
+              "assembly_diagnostics": []
+            }
+          ],
+          "kind": "generic",
+          "references": [
+            "1-10"
+          ],
+          "variable_definitions": {
+            "domains": {
+              "X": [
+                {
+                  "kind": "text",
+                  "text": "O"
+                },
+                {
+                  "kind": "text",
+                  "text": "S"
+                }
+              ],
+              "Y": [
+                {
+                  "kind": "text",
+                  "text": "H"
+                },
+                {
+                  "kind": "text",
+                  "text": "F"
+                }
+              ],
+              "Z": [
+                {
+                  "kind": "text",
+                  "text": "H"
+                },
+                {
+                  "kind": "text",
+                  "text": "F"
+                }
+              ]
+            },
+            "evidence": [
+              "ev1"
+            ],
+            "member_mapping_status": "resolved_from_supplementary_source",
+            "raw_text": "X = O, S; Y, Z = H, F"
+          },
+          "smiles": "O=Cc1cccc(-c2ccccc2)c1",
+          "esmiles": "O=Cc1cccc(-c2ccccc2)c1<sep><r>0:XHCHYZ</r><r>1:CHX</r>"
+        },
+        "n2": {
+          "description": "图中标号3的中间体。",
+          "evidence": [
+            "ev2"
+          ],
+          "kind": "concrete",
+          "references": [
+            "3"
+          ],
+          "smiles": "O=Cc1ccc(-c2ccccc2OCF)cc1"
+        },
+        "n3": {
+          "description": "图中R、X、Y取代的通式系列。",
+          "evidence": [
+            "ev3"
+          ],
+          "groups": [
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "16",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "COMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "16"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_16",
+              "complete_smiles": "CC(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "17",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "COOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "17"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_17",
+              "complete_smiles": "COC(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "18",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO₂NH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "18"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_18",
+              "complete_smiles": "NS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "19",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO₂NHMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "19"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂NHMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_19",
+              "complete_smiles": "CNS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "20",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO₂Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "20"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO₂Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_20",
+              "complete_smiles": "CS(=O)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "21",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "COOH",
+                "X": "H",
+                "Y": "CH",
+                "compd": "21"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "COOH"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_21",
+              "complete_smiles": "O=C(O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "22",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "CONH₂",
+                "X": "H",
+                "Y": "CH",
+                "compd": "22"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "CONH₂"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_22",
+              "complete_smiles": "NC(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "23",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SOMe",
+                "X": "H",
+                "Y": "CH",
+                "compd": "23"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOMe"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_23",
+              "complete_smiles": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "24",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SOEt",
+                "X": "H",
+                "Y": "CH",
+                "compd": "24"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SOEt"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_24",
+              "complete_smiles": "CCS(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "25",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NH)Et",
+                "X": "H",
+                "Y": "CH",
+                "compd": "25"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Et"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_25",
+              "complete_smiles": "CCS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "14ece1a7f6c9ebc205a6875c302f82f82420565cd7317758ea0704b35874f706",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "26",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "26"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_26",
+              "complete_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "8c16c45306063b5bd0e6746012dab4f5d0915e3cd77275f82867657971904703",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "27",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NMe)Me",
+                "X": "H",
+                "Y": "CH",
+                "compd": "27"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NMe)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_27",
+              "complete_smiles": "CN=S(C)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "8c16c45306063b5bd0e6746012dab4f5d0915e3cd77275f82867657971904703",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {},
+              "reference": "45",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "H",
+                "Y": "N",
+                "compd": "45"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "H"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "N"
+                }
+              },
+              "variant_id": "n3_member_45",
+              "complete_smiles": "CS(=N)(=O)c1ccc(-c2ncccc2OCF)cc1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "8c16c45306063b5bd0e6746012dab4f5d0915e3cd77275f82867657971904703",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {
+                "X": "3′"
+              },
+              "reference": "46",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "3′-Cl",
+                "Y": "CH",
+                "compd": "46"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_46",
+              "complete_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1Cl",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "8c16c45306063b5bd0e6746012dab4f5d0915e3cd77275f82867657971904703",
+              "assembly_diagnostics": []
+            },
+            {
+              "evidence": [
+                "ev10"
+              ],
+              "positions": {
+                "X": "2"
+              },
+              "reference": "47",
+              "scaffold": {
+                "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+                "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+              },
+              "source_row": {
+                "R": "SO(NH)Me",
+                "X": "2-Cl",
+                "Y": "CH",
+                "compd": "47"
+              },
+              "substituents": {
+                "R": {
+                  "kind": "text",
+                  "text": "SO(NH)Me"
+                },
+                "X": {
+                  "kind": "text",
+                  "text": "Cl"
+                },
+                "Y": {
+                  "kind": "text",
+                  "text": "CH"
+                }
+              },
+              "variant_id": "n3_member_47",
+              "complete_smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)c(Cl)c1",
+              "assembly_status": "resolved",
+              "assembly_result_ref": "8c16c45306063b5bd0e6746012dab4f5d0915e3cd77275f82867657971904703",
+              "assembly_diagnostics": []
+            }
+          ],
+          "kind": "generic",
+          "references": [
+            "16-27, 45-47"
+          ],
+          "variable_definitions": {
+            "domains": {
+              "R": [
+                {
+                  "kind": "text",
+                  "text": "COMe"
+                },
+                {
+                  "kind": "text",
+                  "text": "COOMe"
+                },
+                {
+                  "kind": "text",
+                  "text": "COOH"
+                },
+                {
+                  "kind": "text",
+                  "text": "CONH2"
+                },
+                {
+                  "kind": "text",
+                  "text": "SO2NH2"
+                },
+                {
+                  "kind": "text",
+                  "text": "SO2NHMe"
+                },
+                {
+                  "kind": "text",
+                  "text": "SO2Me"
+                },
+                {
+                  "kind": "text",
+                  "text": "SOAlk"
+                },
+                {
+                  "kind": "text",
+                  "text": "SO(NH)Alk"
+                },
+                {
+                  "kind": "text",
+                  "text": "SO(NMe)Me"
+                }
+              ],
+              "X": [
+                {
+                  "kind": "text",
+                  "text": "H"
+                },
+                {
+                  "kind": "text",
+                  "text": "Cl"
+                }
+              ],
+              "Y": [
+                {
+                  "kind": "text",
+                  "text": "CH"
+                },
+                {
+                  "kind": "text",
+                  "text": "N"
+                }
+              ]
+            },
+            "evidence": [
+              "ev3"
+            ],
+            "member_mapping_status": "resolved_from_supplementary_source",
+            "raw_text": "R = COMe, COOMe, COOH, CONH2, SO2NH2, SO2NHMe, SO2Me, SOAlk, SO(NH)Alk, SO(NMe)Me; X = H, Cl; Y = CH, N"
+          },
+          "smiles": "*c1ccc(-c2*cccc2OCF)cc1",
+          "esmiles": "*c1ccc(-c2*cccc2OCF)cc1<sep><a>0:R</a><a>6:Y</a><r>0:X</r>"
+        },
+        "n4": {
+          "description": "图中标号26（UCM-1306）的终产物。",
+          "evidence": [
+            "ev4"
+          ],
+          "kind": "concrete",
+          "references": [
+            "26",
+            "UCM-1306"
+          ],
+          "smiles": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1"
+        }
+      },
+      "steps": {
+        "s0": {
+          "conditions": [],
+          "conditions_status": "not_reported",
+          "display_order": 0,
+          "evidence": [
+            "ev5"
+          ],
+          "label": null,
+          "products": [
+            "n1"
+          ],
+          "reactants": [
+            "n0"
+          ],
+          "relation_kind": "unspecified"
+        },
+        "s1": {
+          "conditions": [],
+          "conditions_status": "not_reported",
+          "display_order": 1,
+          "evidence": [
+            "ev6"
+          ],
+          "label": null,
+          "products": [
+            "n2"
+          ],
+          "reactants": [
+            "n1"
+          ],
+          "relation_kind": "unspecified"
+        },
+        "s2": {
+          "conditions": [],
+          "conditions_status": "not_reported",
+          "display_order": 2,
+          "evidence": [
+            "ev7"
+          ],
+          "label": null,
+          "products": [
+            "n3"
+          ],
+          "reactants": [
+            "n2"
+          ],
+          "relation_kind": "unspecified"
+        },
+        "s3": {
+          "conditions": [],
+          "conditions_status": "not_reported",
+          "display_order": 3,
+          "evidence": [
+            "ev8"
+          ],
+          "label": null,
+          "products": [
+            "n4"
+          ],
+          "reactants": [
+            "n3"
+          ],
+          "relation_kind": "unspecified"
+        }
+      },
+      "unresolved": []
+    },
+    "status": "completed",
+    "file_id": "jfile_01M9M93QT9777Q9AQ1T1DTGTXT",
+    "file_version": 15,
+    "file_sha256": "4671c425a608b5b586544627cf738fabcc024e1c691d9e150853977be1e7ed29",
+    "structure_reviews": 1,
+    "format_checks": 3,
+    "format_check_limit": 3,
+    "approved_route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347",
+    "reports": [
+      {
+        "kind": "structure_review",
+        "round": 1,
+        "usage": {
+          "image_count": 6,
+          "input_tokens": 19603,
+          "output_tokens": 567
+        },
+        "result": {
+          "issues": [],
+          "verdict": "pass",
+          "coverage": [
+            "目标图全部节点：初始命中物、化合物1–10通式、化合物3、中间体16–27与45–47通式、终产物26（UCM-1306）；核对图上结构、编号及节点指代。",
+            "目标图四条箭头及方向：初始命中物→1–10→3→16–27/45–47→26；核对步骤覆盖、顺序与当前未报告条件状态。",
+            "Table 1化合物1–10的成员映射，逐行核对CHO/XCHYZ位置、X及Y/Z与source_row；包括撇号位置。",
+            "Table 2化合物16–27及45–47的成员映射，逐行核对R、X、Y与source_row；包括46的3′-Cl和47的2-Cl位置差异。",
+            "核对目标图和补充表格中通式系列的编号范围与成员对应；补充表格仅用于成员映射，没有并入独立路线。"
+          ]
+        },
+        "file_sha256": "4668096be41df70e827435a81da6afffc0ccd22377317fe5309caf2098db64dd",
+        "file_version": 7,
+        "route_digest": "fa56346ecc743878bc1a240b823f88d8f8b81c4970bdc1c9b400ce9404884347",
+        "evidence_bindings": {
+          "ev0": "920398acedf75b8e5c7469466668b7d3bfa42fa278285ef7f9e9dc26b9b471c6",
+          "ev1": "c8fa50bf528566262ecc64fb7538ef531877ad8ec8d0c953e8eebdc1df1e5e99",
+          "ev2": "3f8982af610ce4bee6014e1923b029c8324ff8d73002a5fff73f4edc01035956",
+          "ev3": "30efa6b218c9c06dd515c15312020f348b50a14e66629c42249e6750d11d5f9f",
+          "ev4": "eb3df683729fc3854b28d9baabaeadef5607076574c4d17776220b9ea3fff148",
+          "ev5": "07d303e989491f6a8c476750304222bc03ef2496525b5ccccf1835541f89906b",
+          "ev6": "07c4c9ab13c812dac2ea944a5dfd431951a8dc14dae0b413eb8c4b4c4d4144d1",
+          "ev7": "fd5c9df7144ad8d9e19c196a51a12abe53aef0e33966b354449c8d9b62110e41",
+          "ev8": "ad4f6aebd458a4731809a47f64dd56ff4ecb71217806aa9e559329220d0aae49",
+          "ev9": "a9416cf4de918c20ae416de3d6299910301856415be0ccf889420a5289857c30",
+          "ev10": "9bb81c23f09eaf8fc2288f35d1d3e14f2868442e824196e39f75106da99f4f45"
+        }
+      },
+      {
+        "kind": "format_check",
+        "round": 1,
+        "errors": [],
+        "file_version": 8,
+        "content_reviewed": false
+      },
+      {
+        "kind": "format_check",
+        "round": 2,
+        "errors": [],
+        "file_version": 15,
+        "content_reviewed": false
+      },
+      {
+        "kind": "format_check",
+        "round": 3,
+        "errors": [],
+        "file_version": 15,
+        "content_reviewed": false
+      }
+    ],
+    "feedback": {
+      "kind": "format_check",
+      "round": 3,
+      "errors": [],
+      "file_version": 15,
+      "content_reviewed": false
+    },
+    "chemical_content_reviewed": false
+  }
+}

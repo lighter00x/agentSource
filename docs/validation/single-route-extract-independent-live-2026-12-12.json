@@ -1,0 +1,790 @@
+{
+  "validation_kind": "independent_live_single_route_two_stage_run",
+  "meta": {
+    "session_id": "sess_01M9K3T4P4CYA0K81ZJMV175RE",
+    "task_id": "task_01M9K3T4PK58A2GVKXHMCZNRYZ",
+    "owner_run_id": "routetest_01M9K3T4PSA84ECR4WR09145Q2",
+    "file_id": "jfile_01M9K3T4WVWDRAHVX9ZAHQ46Y5",
+    "skill_hash": "06a9eaa61d83956bcef586a4136fb0ffb8d82ae1f8c3b7edf6bd34a5af228bf6"
+  },
+  "file_receipt": {
+    "file_id": "jfile_01M9K3T4WVWDRAHVX9ZAHQ46Y5",
+    "version_id": "jver_01M9K3ZPSC9Y9X6SX6VD1TCH9G",
+    "version": 7,
+    "parent_version": 6,
+    "before_sha256": "cce64a5808f64f6c9264fc17d4697464da044d33177a2f23187dbab6ba99de45",
+    "after_sha256": "a967814535247f179025c6a8715a26a5a7e3648464ab00f6e9c7185d608fa555",
+    "blob_ref": "a967814535247f179025c6a8715a26a5a7e3648464ab00f6e9c7185d608fa555",
+    "patch_blob_ref": "ae0878985f7036ff901ed685931af16bbfb478941b2d7d089ad5930815c2a40f",
+    "bytes": 7994,
+    "operation_count": 6,
+    "kind": "patch",
+    "writer_task_id": "task_01M9K3T4PK58A2GVKXHMCZNRYZ",
+    "run_id": "routetest_01M9K3T4PSA84ECR4WR09145Q2",
+    "request_id": "route-run_01M9K3T4XWHY05N02GWWQ0DD2R-10-initial-hydration",
+    "replayed": false,
+    "committed": true,
+    "changed": true,
+    "created_at": "2026-12-11T17:56:30.636387+00:00",
+    "logical_key": "route:live_01M9K3T4PSXV8QSW2T54G1ZBJS",
+    "editable_paths": [
+      "/route",
+      "/hydration"
+    ],
+    "head_version_at_read": 7,
+    "part": "document",
+    "content_blob_ref": "a967814535247f179025c6a8715a26a5a7e3648464ab00f6e9c7185d608fa555",
+    "pointer": "",
+    "value_omitted": true,
+    "type": "object",
+    "count": 5,
+    "entries": [
+      {
+        "key": "hydration",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "members": {},
+          "nodes": {
+            "n0": {
+              "evidence": [
+                "e0"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CSc1ccc(-c2ccccc2O)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 3
+              },
+              "status": "resolved"
+            },
+            "n1": {
+              "evidence": [
+                "e1"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CSc1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 2
+              },
+              "status": "resolved"
+            },
+            "n2": {
+              "evidence": [
+                "e2"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 0
+              },
+              "status": "resolved"
+            },
+            "n3": {
+              "evidence": [
+                "e3"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 1
+              },
+              "status": "resolved"
+            },
+            "n4": {
+              "evidence": [
+                "e2"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 0
+              },
+              "status": "resolved"
+            },
+            "n5": {
+              "evidence": [
+                "e3"
+              ],
+              "raw_structure": {
+                "format": "esmiles",
+                "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+              },
+              "source_molecule": {
+                "molecule_index": 1
+              },
+              "status": "resolved"
+            }
+          },
+          "unresolved": []
+        }
+      },
+      {
+        "key": "identity",
+        "type": "object",
+        "count": 3,
+        "value": {
+          "schema_version": "route-draft-1",
+          "session_id": "sess_01M9K3T4P4CYA0K81ZJMV175RE",
+          "task_id": "task_01M9K3T4PK58A2GVKXHMCZNRYZ"
+        }
+      },
+      {
+        "key": "molecule_catalog",
+        "type": "object",
+        "count": 9,
+        "value": {
+          "blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+          "error": null,
+          "height": 433,
+          "img_path": "merged_images/9993cc309cd4edccf79a10adc11c69a3f487f87dd083f4c55ed0bed83c403ba7.jpg",
+          "index": 12,
+          "molecule_count": 4,
+          "molecules": [
+            {
+              "bbox": [
+                715.4337158203125,
+                49.88116455078125,
+                883.8958740234375,
+                268.7857360839844
+              ],
+              "confidence": 0.9269555807113647,
+              "crop_blob_ref": "556ec456bbf5da56ee289dd1fe202f67f34753ad18e09e1d7fbe2d7442d64350",
+              "error": null,
+              "esmi": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 0,
+              "markush": false,
+              "smi": "CS(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                957.7761840820312,
+                41.13786697387695,
+                1131.343505859375,
+                275.2711181640625
+              ],
+              "confidence": 0.9191306829452515,
+              "crop_blob_ref": "bb34eef06161557929250e1b857227b1a71f421efdc23c7df35a4e7734648663",
+              "error": null,
+              "esmi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 1,
+              "markush": false,
+              "smi": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                471.1010437011719,
+                53.13389587402344,
+                641.6525268554688,
+                269.7149963378906
+              ],
+              "confidence": 0.9171635508537292,
+              "crop_blob_ref": "f6245b85be7337d3c3acc5137e73f71e6293a204e0abac73e65e32c590ee6c42",
+              "error": null,
+              "esmi": "CSc1ccc(-c2ccccc2OCF)cc1<sep>",
+              "groups": "",
+              "index": 2,
+              "markush": false,
+              "smi": "CSc1ccc(-c2ccccc2OCF)cc1",
+              "sru": false,
+              "status": "recognized"
+            },
+            {
+              "bbox": [
+                273.3512268066406,
+                53.463783264160156,
+                406.8125305175781,
+                268.4819641113281
+              ],
+              "confidence": 0.908822774887085,
+              "crop_blob_ref": "dd2ddfbc320df0193419e89d7a5d70ed4fdd45d097af22ec88e01896027f72ae",
+              "error": null,
+              "esmi": "CSc1ccc(-c2ccccc2O)cc1<sep>",
+              "groups": "",
+              "index": 3,
+              "markush": false,
+              "smi": "CSc1ccc(-c2ccccc2O)cc1",
+              "sru": false,
+              "status": "recognized"
+            }
+          ],
+          "status": "processed",
+          "width": 1404
+        }
+      },
+      {
+        "key": "route",
+        "type": "object",
+        "count": 5,
+        "value_omitted": true
+      },
+      {
+        "key": "source",
+        "type": "object",
+        "count": 7,
+        "value": {
+          "annotated_image": {
+            "blob_ref": "4e0c7cbd081ef84cf915e7cf058e26fbaf06b9108574bf7e0000c4cadc271eeb",
+            "mime": "image/png"
+          },
+          "block_ref": "blk:8:0",
+          "classification_id": "fcls_01M9HKJNHJS0TV6FFXZBDHK1JQ",
+          "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+          "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+          "parse_generation": 0,
+          "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030"
+        }
+      }
+    ],
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null
+  },
+  "source": {
+    "annotated_image": {
+      "blob_ref": "4e0c7cbd081ef84cf915e7cf058e26fbaf06b9108574bf7e0000c4cadc271eeb",
+      "mime": "image/png"
+    },
+    "block_ref": "blk:8:0",
+    "classification_id": "fcls_01M9HKJNHJS0TV6FFXZBDHK1JQ",
+    "document_id": "doc_01M8M2TGJ1X4X646XFBZ7QKQPA",
+    "layout_blob_ref": "c14832299fee99782dabace3273546fb804b9b844c33917d8cb53052955622c3",
+    "parse_generation": 0,
+    "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030"
+  },
+  "route": {
+    "catalog_roles": {
+      "0": {
+        "evidence": [
+          "e2"
+        ],
+        "node_id": "n2",
+        "role": "route_node"
+      },
+      "1": {
+        "evidence": [
+          "e3"
+        ],
+        "node_id": "n3",
+        "role": "route_node"
+      },
+      "2": {
+        "evidence": [
+          "e1"
+        ],
+        "node_id": "n1",
+        "role": "route_node"
+      },
+      "3": {
+        "evidence": [
+          "e0"
+        ],
+        "node_id": "n0",
+        "role": "route_node"
+      }
+    },
+    "evidence": {
+      "e0": {
+        "bbox": [
+          273,
+          53,
+          407,
+          269
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "32"
+      },
+      "e1": {
+        "bbox": [
+          471,
+          53,
+          642,
+          270
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "56"
+      },
+      "e2": {
+        "bbox": [
+          715,
+          49,
+          884,
+          269
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "(R)-23; (S)-23"
+      },
+      "e3": {
+        "bbox": [
+          958,
+          41,
+          1132,
+          276
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "(R)-26; (S)-26"
+      },
+      "e4": {
+        "bbox": [
+          407,
+          150,
+          471,
+          185
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "a"
+      },
+      "e5": {
+        "bbox": [
+          644,
+          150,
+          716,
+          185
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "b"
+      },
+      "e6": {
+        "bbox": [
+          883,
+          150,
+          958,
+          185
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "c"
+      },
+      "e7": {
+        "bbox": [
+          0,
+          318,
+          1404,
+          433
+        ],
+        "kind": "image_region",
+        "source_image_blob_ref": "7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030",
+        "text": "(a) ClCH₂F (2.0 M in DMF), Cs₂CO₃, DMF, −78 °C to rt, overnight, 84%; (b) H₂O₂ (30%), (S)- or (R)-2-((E)-{[1-(hydroxymethyl)-2,2-dimethylpropyl]imino}methyl)-4,6-diiodophenol, [VO(acac)₂], CHCl₃, 0 °C, 20 h, 59–64%, er > 97:3; (c) ammonium carbamate, PhI(OAc)₂, MeOH, rt, 30–60 min (open flask), 61–67%, er > 97:3."
+      }
+    },
+    "nodes": {
+      "n0": {
+        "description": "图中标注的起始化合物 32。",
+        "evidence": [
+          "e0"
+        ],
+        "kind": "concrete",
+        "molecule_index": 3,
+        "references": [
+          "32"
+        ]
+      },
+      "n1": {
+        "description": "步骤 a 的产物，图中标注为 56。",
+        "evidence": [
+          "e1"
+        ],
+        "kind": "concrete",
+        "molecule_index": 2,
+        "references": [
+          "56"
+        ]
+      },
+      "n2": {
+        "description": "图中标注为 (R)-23 的成员；与 (S)-23 共用图示结构。",
+        "evidence": [
+          "e2"
+        ],
+        "kind": "concrete",
+        "molecule_index": 0,
+        "references": [
+          "(R)-23"
+        ]
+      },
+      "n3": {
+        "description": "图中标注为 (R)-26 的成员；与 (S)-26 共用图示结构。",
+        "evidence": [
+          "e3"
+        ],
+        "kind": "concrete",
+        "molecule_index": 1,
+        "references": [
+          "(R)-26"
+        ]
+      },
+      "n4": {
+        "description": "图中标注为 (S)-23 的成员；与 (R)-23 共用图示结构。",
+        "evidence": [
+          "e2"
+        ],
+        "kind": "concrete",
+        "molecule_index": 0,
+        "references": [
+          "(S)-23"
+        ]
+      },
+      "n5": {
+        "description": "图中标注为 (S)-26 的成员；与 (R)-26 共用图示结构。",
+        "evidence": [
+          "e3"
+        ],
+        "kind": "concrete",
+        "molecule_index": 1,
+        "references": [
+          "(S)-26"
+        ]
+      }
+    },
+    "steps": {
+      "s0": {
+        "conditions": [
+          {
+            "evidence": [
+              "e7"
+            ],
+            "label": "a",
+            "text": "ClCH₂F (2.0 M in DMF), Cs₂CO₃, DMF, −78 °C to rt, overnight, 84%."
+          }
+        ],
+        "conditions_status": "reported",
+        "direction": "forward",
+        "display_order": 0,
+        "evidence": [
+          "e4",
+          "e7"
+        ],
+        "label": "a",
+        "products": [
+          "n1"
+        ],
+        "reactants": [
+          "n0"
+        ],
+        "relation_kind": "reaction"
+      },
+      "s1": {
+        "conditions": [
+          {
+            "evidence": [
+              "e7"
+            ],
+            "label": "b",
+            "text": "H₂O₂ (30%), (S)- or (R)-2-((E)-{[1-(hydroxymethyl)-2,2-dimethylpropyl]imino}methyl)-4,6-diiodophenol, [VO(acac)₂], CHCl₃, 0 °C, 20 h, 59–64%, er > 97:3."
+          }
+        ],
+        "conditions_status": "reported",
+        "direction": "forward",
+        "display_order": 1,
+        "evidence": [
+          "e5",
+          "e7"
+        ],
+        "label": "b",
+        "products": [
+          "n2"
+        ],
+        "reactants": [
+          "n1"
+        ],
+        "relation_kind": "reaction"
+      },
+      "s2": {
+        "conditions": [
+          {
+            "evidence": [
+              "e7"
+            ],
+            "label": "c",
+            "text": "ammonium carbamate, PhI(OAc)₂, MeOH, rt, 30–60 min (open flask), 61–67%, er > 97:3."
+          }
+        ],
+        "conditions_status": "reported",
+        "direction": "forward",
+        "display_order": 2,
+        "evidence": [
+          "e6",
+          "e7"
+        ],
+        "label": "c",
+        "products": [
+          "n3"
+        ],
+        "reactants": [
+          "n2"
+        ],
+        "relation_kind": "reaction"
+      },
+      "s3": {
+        "conditions": [
+          {
+            "evidence": [
+              "e7"
+            ],
+            "label": "c",
+            "text": "ammonium carbamate, PhI(OAc)₂, MeOH, rt, 30–60 min (open flask), 61–67%, er > 97:3."
+          }
+        ],
+        "conditions_status": "reported",
+        "direction": "forward",
+        "display_order": 2,
+        "evidence": [
+          "e6",
+          "e7"
+        ],
+        "label": "c",
+        "products": [
+          "n5"
+        ],
+        "reactants": [
+          "n4"
+        ],
+        "relation_kind": "reaction"
+      },
+      "s4": {
+        "conditions": [
+          {
+            "evidence": [
+              "e7"
+            ],
+            "label": "b",
+            "text": "H₂O₂ (30%), (S)- or (R)-2-((E)-{[1-(hydroxymethyl)-2,2-dimethylpropyl]imino}methyl)-4,6-diiodophenol, [VO(acac)₂], CHCl₃, 0 °C, 20 h, 59–64%, er > 97:3."
+          }
+        ],
+        "conditions_status": "reported",
+        "direction": "forward",
+        "display_order": 1,
+        "evidence": [
+          "e5",
+          "e7"
+        ],
+        "label": "b",
+        "products": [
+          "n4"
+        ],
+        "reactants": [
+          "n1"
+        ],
+        "relation_kind": "reaction"
+      }
+    },
+    "unresolved": []
+  },
+  "hydration": {
+    "members": {},
+    "nodes": {
+      "n0": {
+        "evidence": [
+          "e0"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CSc1ccc(-c2ccccc2O)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 3
+        },
+        "status": "resolved"
+      },
+      "n1": {
+        "evidence": [
+          "e1"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CSc1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 2
+        },
+        "status": "resolved"
+      },
+      "n2": {
+        "evidence": [
+          "e2"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 0
+        },
+        "status": "resolved"
+      },
+      "n3": {
+        "evidence": [
+          "e3"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 1
+        },
+        "status": "resolved"
+      },
+      "n4": {
+        "evidence": [
+          "e2"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CS(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 0
+        },
+        "status": "resolved"
+      },
+      "n5": {
+        "evidence": [
+          "e3"
+        ],
+        "raw_structure": {
+          "format": "esmiles",
+          "value": "CS(=N)(=O)c1ccc(-c2ccccc2OCF)cc1<sep>"
+        },
+        "source_molecule": {
+          "molecule_index": 1
+        },
+        "status": "resolved"
+      }
+    },
+    "unresolved": []
+  },
+  "business_status": "completed",
+  "structure_reviews": 3,
+  "format_checks": 1,
+  "reports": [
+    {
+      "kind": "structure_review",
+      "round": 1,
+      "usage": {
+        "image_count": 2,
+        "input_tokens": 4884,
+        "output_tokens": 370
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "The structure is shared for each displayed enantiomer pair, but the catalog has only one molecule_index per node (and one structure record per pair). It does not preserve the two distinct labeled members (R)-23 and (S)-23, nor the distinct (R)-26 and (S)-26 members. Represent the paired enantiomers as separate members or otherwise explicitly preserve both labels and their correspondence; do not treat the labels as one compound.",
+            "pointer": "/route/nodes/n2",
+            "evidence": [
+              "source_image_blob_ref 7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030: Scheme 5 labels both (R)-23 and (S)-23 under the third structure and both (R)-26 and (S)-26 under the fourth structure",
+              "molecule_catalog: indices 0 and 1 each contain one structure; route nodes n2 and n3 each have a single molecule_index"
+            ],
+            "issue_id": "member-mapping-enantiomer-sets"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "全图路线箭头：32 → 56 → (R)-23/(S)-23 → (R)-26/(S)-26；步骤 a、b、c 的方向与编号",
+          "四个结构与目录索引映射：32/index 3、56/index 2、23 对映体结构/index 0、26 对映体结构/index 1",
+          "步骤 a–c 原文条件、试剂、温度、时间、收率及 er；图中所列催化剂/试剂角色",
+          "图题及 23、26 对映体标签的成员对应"
+        ]
+      },
+      "file_sha256": "02494e37f680bc28e296a45f471fa2b69fe9962a72e2de28343996b7a82b3e49",
+      "file_version": 2,
+      "route_digest": "f54c8b36a25d5da2c4eac591c20f8c07104d84a40fe8fc78ad0ece22fa4963cc"
+    },
+    {
+      "kind": "structure_review",
+      "round": 2,
+      "usage": {
+        "image_count": 2,
+        "input_tokens": 5124,
+        "output_tokens": 663
+      },
+      "result": {
+        "issues": [
+          {
+            "reason": "步骤 b 的氧化在不同手性催化剂下分别给出 (R)-23 与 (S)-23，图注明确写作“(S)- or (R)-”且标题为对映体合成；当前把两者合并成同一反应的两个共同产物，未表达这是催化剂选择导致的替代产物/平行结果。应将两条催化剂分支所对应的产物关系准确表示，而非暗示一次反应同时产生两者。",
+            "pointer": "/route/steps/s1/products",
+            "evidence": [
+              "source_image_blob_ref 7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030：箭头 b 由 56 指向结构下标注的 (R)-23、(S)-23",
+              "同一图注 b 条件：(S)- or (R)-手性配体；59–64%, er > 97:3"
+            ],
+            "issue_id": "stereoisomer-pair-b"
+          },
+          {
+            "reason": "步骤 c 当前只从 n2=(R)-23 表示箭头到 n3=(R)-26；图中 c 箭头前的 23 结构同时标注 (R)-23 和 (S)-23，右侧产物结构也同时标注 (R)-26 和 (S)-26。虽另有 s3 表示 S 支路，但 s2 的产品仅含 R，且证据仍指向该共同结构箭头，需使每个对映体对应关系清楚：R-23→R-26、S-23→S-26，而不能把图中双成员标签当作单一端点。",
+            "pointer": "/route/steps/s2",
+            "evidence": [
+              "source_image_blob_ref 7261c6e34b6534d4785f013bb0571052760000b9c2779b1bac0f0bd355fc2030：箭头 c 左右结构分别标注 (R)-23/(S)-23 与 (R)-26/(S)-26",
+              "annotated_image blob_ref 4e0c7cbd081ef84cf915e7cf058e26fbaf06b9108574bf7e0000c4cadc271eeb：c 箭头及两侧成员标签"
+            ],
+            "issue_id": "c-edge-missing-enantiomer-branch"
+          }
+        ],
+        "verdict": "revise",
+        "coverage": [
+          "全图 Scheme 5：32 —a→ 56 —b→ (R)-23/(S)-23 —c→ (R)-26/(S)-26",
+          "箭头 a、b、c 的方向、步骤标签及图下注明的试剂、溶剂、温度、时间、收率和 er",
+          "分子目录 index 0–3 与结构及标签 32、56、23、26 的对应",
+          "23 与 26 两组对映体成员及 b 步手性配体选择关系"
+        ]
+      },
+      "file_sha256": "ff0251a78249725fa1be1b4a7f732e7342dadbb65e7e7d58ac55df82ba5f0c3b",
+      "file_version": 4,
+      "route_digest": "b17e7dd42ebc14371b52d8f965dc166c6ddf07161fbee4c081339154fb8d1452"
+    },
+    {
+      "kind": "structure_review",
+      "round": 3,
+      "usage": {
+        "image_count": 2,
+        "input_tokens": 5291,
+        "output_tokens": 181
+      },
+      "result": {
+        "issues": [],
+        "verdict": "pass",
+        "coverage": [
+          "核对 Scheme 5 全图四个化合物节点及 a、b、c 三个箭头的方向和连续连接：32→56→23→26。",
+          "核对各节点编号与结构目录映射：32=index 3，56=index 2，(R)/(S)-23=index 0，(R)/(S)-26=index 1。",
+          "核对23、26各自图示结构对应的两种对映体成员，以及 b 步所述 (S)-或(R)-手性配体条件；c步分别覆盖两种26成员。",
+          "核对(a)、(b)、(c)条件及收率、er原文；未发现催化剂被误列为端点或成员组合遗漏。"
+        ]
+      },
+      "file_sha256": "cce64a5808f64f6c9264fc17d4697464da044d33177a2f23187dbab6ba99de45",
+      "file_version": 6,
+      "route_digest": "36b3028b50f0f5248fae0ba30c975956297ff4161352da25570dc41a48701e80"
+    },
+    {
+      "kind": "format_check",
+      "round": 1,
+      "errors": [],
+      "file_version": 7,
+      "content_reviewed": false
+    }
+  ],
+  "raw_node_structures_match_frozen_catalog": true,
+  "notes": [
+    "独立图表第9页区域0，无预填节点/步骤答案。",
+    "第一阶段自主修订与三次正式内容审查后通过，第二阶段确定性回填并在一次格式检查后完成。",
+    "仅格式校验，不声称化学内容经过独立审查。"
+  ]
+}

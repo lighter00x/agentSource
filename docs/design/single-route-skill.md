@@ -1,10 +1,16 @@
 # 单路线合成图解析 Skill 设计
 
+> 2026-12-14 实施：[最后兜底与分子备注](route-extraction-workflow-and-vlm-fallback.md)已接入0.3.1 / Schema2.1，字段以[Schema文档](route-schema-and-review.md)为准。常规流程优先，知识推理默认待复核；新包不自动激活，旧冻结0.2.7保留。
+
+> 已实现的Agent展示能力见[可视化工具与版本绑定](route-visualization.md)：解析产物保存后调用show_route_graph(artifact_id)，前端按最终JSON确定性渲染，不按Figure编号适配。
+
+> 实施更新（2026-12-12）：已接入手动解析Agent/Skill首版，实际字段、入口和限制以[使用指南](../route-extraction-guide.md)为准。本文仍包含后续规划，不表示全部已落地。
+
 > 上传处理与调用总方案见[文献任务、串行生命周期与进度设计](document-processing-progress.md)：分类属于基础处理，详细解析默认关闭，首期串行执行，前端按实际步骤展示进度条。本文负责单图 Skill 内部契约。
 > 2026-12-12 补充：[自主解析、补证及双阶段检查协议与 Schema 候选](route-schema-and-review.md)。字段统一以Figure 2草稿的节点内groups数组、substituents和positions为基准，字段表在该文唯一维护；本文不再保留平行variants方案。Schema仍待逐项确认。
 
-> 日期：2026-12-11。状态：需求已确认，设计待评审，尚未实现。
-> 完整提取Skill、提取入口、审查闭环和前端解析按钮尚未实现；独立molecule_assemble 2.0已实现，接入图表回填仍待开发。
+> 基础设计日期：2026-12-11。首版已接入；本文件同时保留后续实施计划，当前可用范围以使用指南为准。
+> 单图提取入口、两阶段Skill、证据绑定审查与逐项答复已接入；前端解析按钮、上传自动派发与通用位点准备编译器仍待开发。独立molecule_assemble 2.0通过确定性worker适配器接入回填。
 > 相关实现：[代码地图](../code-map.md)、[分类指南](../figure-classification-guide.md)、[JSON 工作文件](../json-files-guide.md)、[Skill 协议](../../drugpaper/skills/protocol.py)。
 > 字段调整提案：[结构准备契约](molecular-structure-preparation.md)：区分位点角色、带类型的成员值、编号规则、连接端口及缺口原因；第一阶段不填SMILES，第二阶段再编译现有拼接Skill的操作计划。该准备层尚未实现，本文较早字段方案需随最终Schema确认同步。
 > Schema 讨论样例：[后台 Figure 2 的结构化草稿](../validation/figure2-structured-draft-2026-12-11.json)。直接看图整理，未执行 Skill/独立审查。最新样例按用户反馈将十个成员放入 `n1.groups`、十五个成员放入 `n2.groups`，分别以同论文 Table 1/2 补齐取代基及连接位置；`variable_definitions` 仅作候选说明。该样例作为统一字段基准，通用扩展与必填项仍待确认，未冻结正式Schema。
@@ -34,12 +40,12 @@
 | Python Skill、模型任务白名单、冻结快照、回放 | 已实现 | 一个 Python Skill 执行两阶段及有界循环 |
 | read_json / patch_json / 历史 | 已实现 | 保留每次候选修改及完整快照 |
 | 会话/task/Schema 冻结与结果提交 | 已实现 | 宿主明确创建提取任务并分配 writer |
-| 分类到 Skill 的路由、提取材料冻结 | 未实现 | 文档业务层增加适配器及前置检查 |
-| 独立审查与原解析上下文反馈 | 未实现 | 包内两个隔离角色，明确三轮上限 |
+| 分类到 Skill 的路由、提取材料冻结 | 手动单路线准备已实现，自动派发未实现 | 文档业务层增加适配器及前置检查 |
+| 独立审查与原解析上下文反馈 | 首版已实现 | 包内两个隔离角色，明确三轮上限 |
 | 分子回填与通式拼接 | 独立molecule_assemble 2.0已实现；图表回填未实现 | 根据证据生成操作计划后调用，图表到Skill的接线仍待落地 |
-| 提取运行中恢复、自动执行、前端解析按钮 | 未实现 | 本文定义边界，分阶段落地 |
+| 提取运行中恢复、自动执行、前端解析按钮 | 同父run有限恢复已接入；自动执行/前端未实现 | 本文定义边界，分阶段落地 |
 
-业务适配器建议放在 `drugpaper/documents/route_extraction/`，Skill 包建议为 `skills/single_route_extract/`。Runtime、JSON Patch、compose 和协作层不加入化学字段或类别分支。
+业务适配器已放在 `drugpaper/documents/route_extraction/`，Skill 包为 `skills/single_route_extract/`。Runtime、JSON Patch、compose 和协作层不加入化学字段或类别分支。
 
 采用 `kind=python`，不使用目前执行器不支持的 `kind=graph`，不递归调用其他 Skill。三方审查指与解析者分离的审查角色：独立系统提示、独立消息上下文、独立模型任务，可配置不同模型/提供商；不要求来自第三家公司。
 
@@ -252,7 +258,7 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 ## 9. Skill 包与适配器职责
 
-建议包包含 manifest、SKILL.md、输入/输出与 Route/Review Schema、Python 入口、提取/审查/修订提示词，以及确定性回放用例。Artifact 类型暂定 `single_route_extraction`，每次 Skill 执行提交一个 Artifact；其 payload 是完整有界业务回执，引用工作文件和不可变审查记录，不复制所有大图和版本历史。
+包包含 manifest、SKILL.md、输入/输出与 Route/Review Schema、Python 入口、提取/审查/修订提示词，以及确定性回放用例。Artifact 类型为 `single_route_extraction`，每次 Skill 执行提交一个 Artifact；其 payload 是完整有界业务回执，引用工作文件和不可变审查记录，不复制所有大图和版本历史。0.2.0的Artifact Schema 2.0已直接携带route：第一阶段保留索引，第二阶段在节点内回填smiles、在展开成员内写complete_smiles及拼接状态/报告引用。内部工作route和hydration保留用于Patch、审查与恢复；交付格式转换不改批准结构，也不消耗正式检查次数，详见[输出字段](route-schema-and-review.md#55-已实现的最终节点内交付skill-020--artifact-schema-20)。
 
 - 模型任务：`route_extract`（初始提取、工具决策、补证与修订）、`route_review`（独立审查），全部在 manifest.model_tasks 声明。此前8次调用的估算不再适用；首期总预算必须覆盖主动检索/读图循环，并分别限制解析模型调用、工具次数、读取页/图数量、证据大小与总时长，具体值通过全文补证样例验收确定。审查仍最多3轮，不能靠增加解析预算绕过。网关内部重试需单独追踪，不冒充额外审查轮次。
 - 时间/token/图像大小/步骤/节点/变体/证据数量均设显式上限；正式值通过样例验收调优，不能因截断导致步骤静默丢失。
@@ -305,4 +311,27 @@ Python Skill 维护解析者消息上下文，通过声明的 `route_extract` �
 
 待 Skill 覆盖充分后，按[上传处理与进度总方案](document-processing-progress.md)接入自动/手动入口：详细解析默认关闭，但基础分子处理及图表分类仍执行。开启时基础环节收尾后按源版本幂等派发详细解析，首期逐图串行，探索/审查也依次执行；关闭时不创建自动详细解析执行。前端图表详情可增加“解析”按钮，两种入口复用同一宿主提取任务。前端按计划中的实际步骤展示进度条，开启详细解析才追加Skill步骤，不固定步骤数量；持久化进度并推送，支持刷新/断线恢复。多图并发与分层并发额度留待后续，不将现有分类worker并发描述为已经改造。
 
-可视化由节点、步骤及端点生成：每个 step 作为可连接多个反应物与产物的关系，渲染时可用步骤中间节点保留超边语义，避免多反应物×多产物连线误读成多次独立反应。坐标与拖拽结果单独存展示数据，不改变权威流程关系。首期只交付可重建的 JSON，不实现前端图编辑器。
+可视化由节点、步骤及端点生成：每个 step 作为可连接多个反应物与产物的关系，渲染时使用步骤连接点保留超边语义，避免多反应物×多产物连线误读成多次独立反应。2026-12-13已接入最终JSON驱动的只读节点图，支持拖拽、平移缩放及悬浮/成员详情；展示坐标按产物版本保存在浏览器，不改变权威流程关系。事实编辑器、解析启动按钮及统一进度仍未实现，详见[实际入口](../route-extraction-guide.md#最终json的前端节点图)。
+
+## 0.2.2 多路线入口（2026-12-13）
+
+准备工具和Skill来源校验均接受Synthetic_Scheme_Single/Synthetic_Scheme_Multi，保留原始分类。一个目标图可有多个独立子图、分支及共享节点；解析者和审查者需覆盖全部路线，不臆造跨路线连接，b or c等条件选项忠于原文。沿用通用nodes/steps Schema、索引占位、三次结构审查、宿主回填和最终可视化。为兼容保留原Skill/Artifact名称，版本冻结为0.2.2，历史0.2.1不修改。自动分类派发与批处理仍未实现。
+
+## 0.2.4 通用调用及审查修复
+
+准备工具返回绑定正确的skill_call模板，target_ref和inputs.file_id必须同一工作文件ID；可信Skill入口在业务读取与模型调用前检查。通用SkillTool保留必填参数/Artifact供值的Schema选择并前置校验。不能把图表blk作为文件型Skill目标。
+
+新版ConsistentReview/ReviewRequirement与旧Review契约并存，历史冻结包不被强制改用新回执格式。新版issue包含expected_value及expected_exists；宿主拒绝无变化意见、父子Pointer层面的反向要求和pass静默放弃旧要求。独立审查收到prior_review_requirements而非解析者聊天。合法推翻通过retractions显式引用旧轮次/issue、说明原因并提供新原始证据。无效回执不扣三轮正式计数，仍受实际模型/动作/时间预算约束；corrected必须满足预期值，disputed保留原证据补充流程。
+
+这是通用JSON Pointer/精确值/来源账本校验，没有Scheme或Figure名称规则；不保证语义判断完全正确。GPT限定的传输亲和与缓存指标见model-request-affinity.md。
+
+
+## 单图多路线与按需回填（0.2.5）
+
+单路线、多路线共用同一状态机：冻结来源→提取全图节点/步骤→全文补证及局部JSON Patch→独立结构审查（累计最多三轮有效审查）→按目录/index读取已存结构→逐节点、逐成员拼接与回填→格式检查→提交最终Artifact。多个独立分支共享一次全图审查，不要求图连通，也不分别丢弃或串接路线。
+
+回填应维护覆盖所有节点、成员的工作队列，不能只处理第一条路线或首个通式。大材料自动按当前节点投影，保留所有节点ID和步骤端点以及node_work_queue；omitted_pointers表示暂未注入，不表示原始字段缺失。通过read_json(file_id, pointer, offset, limit)读取工作文件的权威片段；历史工具目录卡必须通过read_route_material(file_id, result_ref, pointer, offset, limit)取原结果后再引用，目录卡本身不是证据。当前节点完成后继续处理队列中其余节点，不因投影而省略其他路线。投影不修改文件、审批摘要或历史结果，仍超限明确失败。
+
+前端可读取工作结构预览并显示阶段、批准状态、中断与文件版本；预览仅使用index占位，无最终SMILES或伪造Artifact。最终交付仍通过既有校验和Artifact保存链路，show_route_graph只接受真实最终artifact_id。
+
+图表弹窗的route-result按当前用户/可选会话读取最新Controller绑定工作文件，校验V1冻结来源、头版本/hash、文档layout/原图/代次与session/task身份。若同文件同头存在有效最终Artifact，优先展示最终结果；否则返回working+indexed preview+progress，明确是否已审查与回填中断。无控制记录的历史结果沿用Artifact读取；不回退旧成功结果掩盖新工作。非法结构/过期来源拒绝绘图，跨用户/会话不泄漏。独立Artifact链接仍只读固定最终产物。

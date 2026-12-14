@@ -3,9 +3,9 @@
 > 更新日期：2026-12-11。本文档按目录逐文件解释功能、关键符号与依赖方向，并给出核心调用链。
 > 使用说明：[Agent 工作流程与能力说明书](agent-workflow-guide.md)。
 > 配套阅读：`AGENTS.md`（开发约束）、`docs/design/conversation-and-doc-qa.md`（会话与文档问答设计）、`README.md`（快速开始）。
-> 已实现：[合并图表 VLM 分类](figure-classification-guide.md)（Tool/API/CLI、持久化作业与分类复用）；类别驱动的提取Skill尚未实现。
-> 设计待评审：[单路线合成图解析 Skill](design/single-route-skill.md)（流程提取、主动检索全文与跨图补证、独立审查、JSON Patch 渐进补全与分子回填）；尚未实现，不代表已有调用入口。
-> 已实现独立[分子拼接 Skill](molecule-assembly-guide.md)：`skills/molecule_assemble/` 2.0，可选固定MolParser依赖、带证据的结构适配/位置映射/片段连接/环内原子替换及候选诊断；尚未接入图表解析/回填流程。
+> 已实现：[合并图表 VLM 分类](figure-classification-guide.md)（Tool/API/CLI、持久化作业与分类复用）；已提供手动单路线提取Skill，类别驱动的自动派发尚未实现。
+> 首版已接入：[单路线解析指南](route-extraction-guide.md)（自主提取/补证、独立审查、JSON Patch与回填）；细节及后续规划见[设计](design/single-route-skill.md)。
+> 已实现独立[分子拼接 Skill](molecule-assembly-guide.md)：`skills/molecule_assemble/` 2.0，可选固定MolParser依赖、带证据的结构适配/位置映射/片段连接/环内原子替换及候选诊断；已由单路线宿主工具复用worker接入回填，上传自动派发未实现。
 > 已实现：`docs/design/explorer-subagent.md`（子 Agent 自主探索 — 后端，实施细案见 `explorer-subagent-implementation.md`）、`docs/design/molecular-pipeline-backend.md`。已实现：`web/docs/EXPLORER-PLAN.md`（探索过程展示 — 前端，消费 `explore.*` SSE 与 children 端点）。
 
 ## 0. 一图看懂
@@ -210,7 +210,7 @@
 | `capability_index` / `capability_disclosures` | 能力索引与披露记录 |
 | `agent_sessions` / `agent_tasks` / `session_objects` / `session_events` / `session_cursors` | 协作层五表（多智能体） |
 
-迁移链：`0001_framework`（11 表 + `lg` schema）→ `0002_documents`（documents）→ `0003_conversations`（workspaces/conversations/messages + documents 加索引状态列）→ `0004_molecular`（documents 加分子流水线五列）→ `0005_text_contexts`（messages文本附件）→ `0006_json_files`（JSON逻辑文件及历史两表）→ `0007_figure_classification`（分类作业/区域/结果三表及文档代次）。
+迁移链：`0001_framework`（11 表 + `lg` schema）→ `0002_documents`（documents）→ `0003_conversations`（workspaces/conversations/messages + documents 加索引状态列）→ `0004_molecular`（documents 加分子流水线五列）→ `0005_text_contexts`（messages文本附件）→ `0006_json_files`（JSON逻辑文件及历史两表）→ `0007_figure_classification`（分类作业/区域/结果三表及文档代次）→ `0008_route_extraction`（单图控制状态）。
 
 `db.py`：`Database.session(user_id)`（PG 上 `set_config('app.current_user_id')` 为 RLS 预留；SQLite 开 FK PRAGMA）；`migrate.py`：编程式 Alembic（`upgrade/downgrade`）。
 
@@ -392,7 +392,7 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 - `tools.py`：classify_figure/list_figure_classifications/inspect_figure_classification，经Registry；宿主figure_classifier可分类，doc_qa/explorer只读。
 - `api/figure_classifications.py`：启动、目录、详情、作业状态、恢复与取消；CLI为classify-figures。
 - `services.py` / `api/app.py`：懒装配与持久化worker生命周期，可选解析成功后自动提交；默认关闭自动分类。
-- `persistence/models.py` / `0007_figure_classification`：figure_classification_jobs/items/results三表、documents.parse_generation/classification_revision；同文档跨会话复用，严格用户/文档隔离。当前共20张应用表。
+- `persistence/models.py` / `0007_figure_classification`：figure_classification_jobs/items/results三表、documents.parse_generation/classification_revision；同文档跨会话复用，严格用户/文档隔离。当前共21张应用表（含0008新增route_extractions）。
 - `tests/unit/test_figure_classification.py` / `tests/integration/test_figure_classification.py`：Tool/API/AgentRunner、Schema/源选择、缓存/失败/事务/过期、迁移与PG双进程回归。
 
 原图继续保存在BlobStore，分类JSON存SQL；工作JSON与分子结果不混用。前端BlockPopup通过FigureClassification组件展示类型/复核状态/依据，API按block_ref及详情job_id/block_ref读取当前区域结果；暂无分类重跑管理界面、类别到Skill的自动映射或提取Skill。
@@ -408,10 +408,65 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 | `drugpaper/documents/figure_classification/service.py::listing/inspect` | 区域查询取该区域最新作业，包含单块分类；详情结合job_id/block_ref核对当前性，并返回current_sources，避免旧全量或旧位置覆盖新结果 |
 | `config/models.yaml` / `drugpaper/config/settings.py` | 独立figure_classification模型任务；自动触发默认关闭，可配置并发、超时及宿主revision |
 
-本轮链路：`有效顶层合并图表 → 完整成图+图注 → VLM严格JSON → 不可变分类结果 → 区域目录/详情 → 前端弹窗`。业务分类位于documents层，通用Runtime不增加类别分支；doc_qa/explorer只读，后续类别提取Skill与自动映射尚未实现。
+本轮链路：`有效顶层合并图表 → 完整成图+图注 → VLM严格JSON → 不可变分类结果 → 区域目录/详情 → 前端弹窗`。业务分类位于documents层，通用Runtime不增加类别分支；doc_qa/explorer只读，单路线手动提取Skill已接入；其他类别提取与自动派发尚未实现。
 
 真实样例第3页区域0已由Other修正为Single。最终提示词独立复测3次均为Single；整批17张其他16张主类未变，当前Single 2、Multi 4、SAR 2、已知结构1、对接1、结构性质图1、Other 6。图形摘要1项需复核；新作业17/17复用，旧历史保留。
 
 提示词修正阶段完整pytest为388 passed、3 skipped，静态/类型检查通过；分类实现及前端接入阶段另有独立临时PG集成5 passed。本次代码地图整理未重复运行代码测试或真实模型。
 
 报告入口：[分类使用说明](figure-classification-guide.md)、[当前纠错复测及JSON快照](validation/figure-classification-route-correction-2026-12-11.md)、[前端弹窗验收](validation/figure-classification-popup-2026-12-11.md)。同一论文复测不等于独立盲测准确率。
+
+## 单路线提取首版（2026-12-12）
+
+共享服务仍使用旧冻结 `single_route_extract 0.2.7`；源码新包为0.3.1（默认staged），拼接工具为 `molecule_assemble 2.0.1`，同时支持单图单路线/多路线。[全流程及前阶段改进汇总](design/route-extraction-workflow-and-vlm-fallback.md)区分已实现链路、新兜底实现及启用边界；下文保留各阶段模块映射。
+
+- `documents/route_extraction/contracts.py`：通用route/hydration、取代基/骨架位点拆分门槛、绑定当前值与证据的审查问题及逐项答复契约。
+- `documents/route_extraction/presentation.py`：最终节点内SMILES回填、嵌套跨图分子链接转换和groups成员complete_smiles输出；保留通式注释与失败诊断，不修改已批准工作结构。
+- `documents/route_extraction/results.py` / `views.py` / `api/route_results.py`：只读最终Artifact或最新绑定工作文件的index结构预览，核对用户/会话文件、工作版本及图表来源；`GET /documents/{id}/route-result?block_ref=...`返回明确状态与已保存JSON，不重算流程或启动模型。
+- `documents/route_extraction/visualization.py`：show_route_graph仅接收artifact_id，返回固定产物URL、版本/hash及摘要，refs为真实产物；Services为assistant/doc_qa注入权限和指导，route_extractor显式开放，不修改Runtime默认能力。
+- `GET /route-graphs/{artifact_id}` / 前端`/graphs/routes/:artifactId`：精确读取产物，核对保存版本并标注历史；独立页和图表详情共用渲染，不回退其他图。设计见[可视化协议](design/route-visualization.md)。
+- `documents/route_extraction/graph.py`：作用域校验的冻结节点取源、稳定原子映射/环锚点图事实和派生图；无论文编号推断。
+- `documents/route_extraction/tools.py`：来源冻结准备、任务内图像/分子快照、按需识别、按节点取源/成员定义、确定性拼接worker适配、控制状态CAS及route_extractor定义。
+- `skills/single_route_extract/`：Python自主循环、显式审查/格式检查、逐项处理审查意见、同内容重复送审拦截、阶段隔离、真实图像输入、JSON Patch与检查点。
+- 分子阶段约束：Agent与single_route_extract 0.2.1明确回填前以带目录来源的index占位；回填由宿主按冻结目录读取已存结构，完整成员采用真实拼接结果，禁止模型生成或手抄已有SMILES。
+- `persistence/models.py::RouteExtractionRow` / `0008_route_extraction`：独立控制状态，不向模型开放批准记录写入。
+- `config/models.yaml`：route_extract/route_review视觉任务；bootstrap注册工具，Services注入Agent。
+- `tests/unit/test_route_extraction.py` / `tests/integration/test_route_extraction.py`：自主循环、独立计数、材料准备、真实worker、幂等中断恢复及PostgreSQL CAS。
+- `tests/unit/test_route_results.py`：最终JSON读取、最新非成功不回退旧结果、版本/来源过期、用户/区域隔离、损坏/缺失与重解析错误；前端 `RouteVisualization/RouteGraph`读取该接口展示可拖拽节点图，事实仅来自最终route。
+
+迁移链新增0008；原20张应用表基础上增加route_extractions。详见[使用指南](route-extraction-guide.md)。上传自动详细解析、前端进度与通用并发调度仍未实现。
+
+### VLM 最后兜底与分子备注（0.3.1 已实现）
+
+| 现有模块 | 已接入能力 |
+| --- | --- |
+| `documents/route_extraction/fallback.py` | 独立2.1契约及控制策略；正常阶段无pending、真实同源失败报告、排除调用计划错误、失败后实际补证、严格目标及候选校验。旧contracts.Action/Hydrated保持不变。 |
+| `skills/single_route_extract/scripts/main.py` / `prompts/assembly.md` | begin_assembly_fallback / infer_assembly 两动作，受信控制器保存授权；模型不得直接Patch备注、授权目标或以普通拼接绕过兜底。 |
+| 同一控制器的恢复链路 | 推理计划/报告先入控制状态，再原子Patch采用结果及备注；重放读取真实报告，结构修订使旧授权失效。 |
+| `presentation_v21.py` | 将hydration节点/成员备注投影到最终分子字段，不修改批准route；2.1保留三字段备注，2.0适配不变。 |
+| `results.py` / `views.py` / `api/route_results.py` | 兼容2.0/2.1，校验后允许needs_review推理结果只读展示，拒绝将带推理备注产物标为completed；show_route_graph仍仅接受真正ready产物。 |
+| `tests/unit/test_route_fallback.py` / `test_route_inference_results.py` | 真实worker、确定性模型、门槛拒绝、备注原子保存、中断幂等恢复、2.1读取及禁止冒充完成。 |
+
+新源码包0.3.1的auto_activate=false，注册回放通过后为staged；宿主重载代码依赖后通过SkillRegistry.activate(version_id)显式启用。未重启共享服务、未更换旧激活版本、未新增通用跨run接管或独立化学复核。见[流程与字段](design/route-extraction-workflow-and-vlm-fallback.md)、[实施记录](validation/route-vlm-fallback-2026-12-14.md)。业务逻辑未进入通用Runtime。
+
+### 探索 Agent 读取已有流程解析
+
+- `documents/route_extraction/reading.py`：lookup_route_result按当前图发现目录，inspect_route_result按artifact_id与JSON Pointer分页读取；复用results的版本/来源/权限校验和json_files的有界片段，不调用模型或写入数据。
+- `documents/explorer.py`：优先读取已有结果、缺口再查全文的指导；route finding保留source_object_id/source_pointer/source_payload_sha256，主Agent回填及回看可追溯。
+- `skills/bootstrap.py`注册工具；宿主为doc_qa补充流程问题交接指引；`tests/unit/test_route_results.py`包含工具权限、参数、分页、异常及真实嵌套Runtime假模型读取测试。
+
+- 流程提取0.2.2：tools.py准备入口与Skill/scripts/main.py来源校验接受单路线/多路线分类；parser/review提示覆盖全部独立子图。新增多路线确定性回放、分类拒绝与不连通子图测试，沿用最终JSON可视化。
+
+### 调用绑定、审查账本与模型请求亲和
+
+- capabilities/toolset.py：通用Skill输入必填/Artifact供值Schema披露和执行前校验；错误有界且明确为Schema失败。
+- documents/route_extraction/tools.py / Skill scripts/main.py：返回调用模板、校验target_ref与输入文件相同；review_consistency.py按JSON Pointer/期望值/原始证据检查空修正、反向要求、撤回及未解决要求。contracts.py新增ConsistentReview，旧Review保留兼容历史包。
+- gateway/affinity.py / base.py / openai_compat.py：传输身份、GPT自动/关闭策略、实际请求身份及cached_tokens读取；task_router.py排除亲和开关对业务缓存身份的影响。
+- agent/runtime.py / skills/bootstrap.py / skills/runtime.py：按用户/会话/线程派生并传播传输身份，恢复保留，Skill按任务分线程；累计可观测用量与每次调用记录，不改数据权限。
+- tests/unit/test_request_affinity.py：真实SDK HTTP序列化、GPT/非GPT、回退、并发身份隔离及业务缓存身份兼容。
+
+
+`documents/route_extraction/views.py`读取最新绑定工作文件/最终产物，返回indexed结构预览和progress；`context_projection.py`为回填提供当前节点投影、全图队列及按需读取指针，既有85000字符限制保留。单路线/多路线复用同一Skill状态机。
+
+
+2026-12-13：single_route_extract 0.2.7统一结构/完成阶段的not_required成员策略；已编号系列仍须完整展开。相同动作/参数/错误连续三次明确停止。molecule_assemble 2.0.1增加满足单端口价态的通用卤代甲基缩合式规则，支持既有O/S前缀组合。第三页区域1已真实完成11节点及15编号成员回填，V26最终Artifact completed，格式检查通过，尚无第二阶段独立化学审查。[真实运行与最终JSON](validation/scheme1-backfill-completed-2026-12-13.md)。

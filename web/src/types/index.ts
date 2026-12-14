@@ -6,6 +6,66 @@ export type IndexStatus = "none" | "indexing" | "indexed" | "failed";
 export type MessageStatus = "pending" | "complete" | "error" | "cancelled";
 export type StopReason = "answered" | "budget_exhausted" | "error" | "validation_failed";
 
+// single_route_extraction 2.0/2.1; graph facts are read only from persisted route.
+export interface RouteAssemblyNote { issue: string; reason: string; evidence_refs: string[] }
+export type RouteValue = { kind: "text"; text: string } | { kind: "molecule"; smiles: string | null; esmiles?: string; molecule_index?: number | null; catalog_ref?: string | null }
+  | { kind: "unresolved"; reason: string };
+export interface RouteMember {
+  assembly_note?: RouteAssemblyNote;
+  variant_id: string;
+  reference: string;
+  scaffold: { smiles: string | null; esmiles?: string; molecule_index?: number | null };
+  indexed?: boolean;
+  substituents: Record<string, RouteValue>;
+  positions: Record<string, string>;
+  complete_smiles: string | null;
+  assembly_status: string;
+  assembly_result_ref: string | null;
+  assembly_diagnostics: { code: string; message: string }[];
+}
+export interface RouteNode {
+  assembly_note?: RouteAssemblyNote;
+  kind: "concrete" | "generic" | "reference_only" | "unresolved";
+  references: string[];
+  description: string;
+  smiles: string | null;
+  esmiles?: string;
+  molecule_index?: number | null;
+  indexed?: boolean;
+  groups?: RouteMember[];
+}
+export interface RouteStep {
+  reactants: string[];
+  products: string[];
+  label: string | null;
+  display_order: number;
+  relation_kind: "reaction" | "optimization" | "unspecified";
+  direction?: "forward" | "reversible" | "unknown";
+  conditions_status: "reported" | "not_reported" | "unreadable";
+  conditions: { label: string | null; text: string }[];
+}
+export interface FinalRoute { nodes: Record<string, RouteNode>; steps: Record<string, RouteStep> }
+export interface RouteResultPage {
+  status: "ready" | "not_found" | "not_ready" | "stale" | "structure_only" | "needs_review" | "unsupported" | "working" | "invalid_structure";
+  source: { document_id: string; block_ref: string; layout_blob_ref: string; source_image_blob_ref: string; parse_generation: number };
+  artifact_id: string | null;
+  payload_sha256?: string;
+  historical?: boolean;
+  preview?: { representation: "indexed"; schema_version: string; file_id: string; file_version: number; file_sha256: string; route: unknown } | null;
+  progress?: { phase: string; status: string; structure_approved: boolean; structure_reviews: number; format_checks: number; error: string | null; hydration_members: Record<string, number> };
+  created_at?: string;
+  result: null | {
+    schema_version: string;
+    representation: "inline_smiles";
+    status: string;
+    file_id: string;
+    file_version: number;
+    file_sha256: string;
+    chemical_content_reviewed: boolean;
+    route: FinalRoute;
+  };
+}
+
 export interface ErrorBody {
   code: string;
   message: string;
@@ -305,11 +365,14 @@ export type RunChildStep = RunChildToolStep | RunChildModelStep | RunChildValida
 
 /** ExploreFindings.findings[] 项（documents/explorer.py ExploreFinding）。 */
 export interface ExploreFindingItem {
-  kind: string; // "text" | "figure" | "page" | "molecule"
-  ref: string; // seg_* | blk:{p}:{i} | page:{n} | blob_ref
+  kind: string; // "text" | "figure" | "page" | "molecule" | "route"
+  ref: string; // seg_* | blk:{p}:{i} | page:{n} | blob_ref | artifact_id
   page_idx: number | null;
   quote: string | null;
   relevance: string;
+  source_object_id?: string | null;
+  source_pointer?: string | null;
+  source_payload_sha256?: string | null;
 }
 
 /** explorer 子 agent 的结构化结论（documents/explorer.py ExploreFindings）。 */

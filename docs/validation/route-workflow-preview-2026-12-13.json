@@ -1,0 +1,47 @@
+{
+  "skill_id": "single_route_extract@0.2.5#989d334132cc",
+  "content_hash": "989d334132ccd06b3b73571511dcfbaa0cc5fa80d6db8aeea8a580798f2c38ef",
+  "readonly_services_check": {
+    "working_file_version": 17,
+    "nodes": 11,
+    "steps": 5,
+    "progress": {
+      "phase": "hydration",
+      "status": "interrupted",
+      "structure_approved": true,
+      "structure_reviews": 1,
+      "format_checks": 0,
+      "run_id": "run_01M9QB1FXG8MYB4639QAZR4PHG",
+      "error": "ValueError: MODEL_INPUT_BUDGET_EXHAUSTED",
+      "hydration_members": {
+        "pending": 4,
+        "needs_input": 7,
+        "unsupported": 4
+      }
+    },
+    "rendered_chars": 82081,
+    "projected_chars_at_80000_limit": 49465,
+    "focus_node": "n10",
+    "queue_nodes": 11,
+    "work_head_unchanged": true,
+    "figure2_final_ready": true,
+    "model_calls": 0
+  },
+  "browser_check": {
+    "frontend": "http://127.0.0.1:5174",
+    "region": "page3/region1",
+    "nodes": 11,
+    "steps": 5,
+    "working_version": 17,
+    "interruption_and_approval_visible": true,
+    "indexed_node_details": true,
+    "source_unchanged_after_drag": true,
+    "runtime_errors": 0
+  },
+  "backend_tests": {
+    "passed": 533,
+    "skipped": 4,
+    "skip_reason": "TEST_DATABASE_URL未设置"
+  },
+  "original_snapshot_sha256": "f5e9ec68f9497c408d2a1e5d85e01bb8ce127c53c662d551c1c9748112fce17c"
+}

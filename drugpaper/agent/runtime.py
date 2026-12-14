@@ -46,6 +46,7 @@ from drugpaper.agent.state import (
     initial_state,
     user_input_text,
 )
+from drugpaper.gateway.affinity import affinity_ids
 from drugpaper.gateway.base import (
     ChatRequest,
     ChatResponse,
@@ -187,6 +188,15 @@ class AgentRuntime:
         使同一线程内的所有 run 共享累积的历史消息；此时每轮 ``run_id`` 必须不同。
         """
         tid = thread_id or ctx.run_id
+        model_session, model_thread = affinity_ids(
+            ctx.user_id, "session:" + ctx.session_id if ctx.session_id else "thread:" + tid, tid
+        )
+        ctx = ctx.model_copy(
+            update={
+                "model_session_id": ctx.model_session_id or model_session,
+                "model_thread_id": ctx.model_thread_id or model_thread,
+            }
+        )
         cfg = self._graph_config(tid)
         snap = await self._graph.aget_state(cfg)
         # 防御：thread 有未完成的 pending 节点时，新 run 会从断点续跑旧流程，
@@ -217,6 +227,15 @@ class AgentRuntime:
         会话级 ``thread_id``。已经结束的运行直接返回结果；耗时预算从恢复时刻重新计算。
         """
         tid = thread_id or ctx.run_id
+        model_session, model_thread = affinity_ids(
+            ctx.user_id, "session:" + ctx.session_id if ctx.session_id else "thread:" + tid, tid
+        )
+        ctx = ctx.model_copy(
+            update={
+                "model_session_id": ctx.model_session_id or model_session,
+                "model_thread_id": ctx.model_thread_id or model_thread,
+            }
+        )
         cfg = self._graph_config(tid)
         snap = await self._graph.aget_state(cfg)
         values = snap.values
@@ -225,7 +244,12 @@ class AgentRuntime:
         state = cast(AgentState, values)
         if not snap.next:  # 已经结束
             return self._to_result(state, 0)
-        await self._graph.aupdate_state(cfg, {"started_at": time.time()})
+        state["ctx"] = {
+            **state["ctx"],
+            "model_session_id": ctx.model_session_id,
+            "model_thread_id": ctx.model_thread_id,
+        }
+        await self._graph.aupdate_state(cfg, {"started_at": time.time(), "ctx": state["ctx"]})
         return await self._execute(state, ctx, resumed=True, thread_id=tid)
 
     async def _execute(
@@ -745,6 +769,13 @@ class AgentRuntime:
         tracer 事件读取同一组字段）。结构化请求（convert 阶段）不走流式，
         避免 SchemaViolation 修复重试造成 token 重复。
         """
+        req = req.model_copy(
+            update={
+                "session_id": state["ctx"].get("model_session_id"),
+                "thread_id": state["ctx"].get("model_thread_id"),
+                "prompt_cache_key": state["ctx"].get("model_session_id"),
+            }
+        )
         model_calls = updates.get("model_calls", state["model_calls"]) + 1
         updates["model_calls"] = model_calls
         started = time.perf_counter()
@@ -793,6 +824,9 @@ class AgentRuntime:
                 "ok": True,
                 "input_tokens": resp.usage.input_tokens,
                 "output_tokens": resp.usage.output_tokens,
+                "cached_tokens": resp.usage.cached_tokens,
+                "cached_tokens_reported": resp.usage.cached_tokens_reported,
+                "request_identity": resp.request_identity,
                 "latency_ms": resp.latency_ms or int((time.perf_counter() - started) * 1000),
                 "tool_calls": [c.name for c in resp.tool_calls],
                 "structured": req.response_schema is not None,
