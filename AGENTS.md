@@ -185,6 +185,9 @@ tests/cases/*.json
 - 流程解析0.2.4已实现目标文件一致性前置校验，以及expected_value/历轮要求/带新证据显式撤回的审查一致性检查；历史0.2.2的Scheme1草稿和错绑产物不原地修改。语义正确性仍需验证，单次模型调用整体硬时限尚未新增。GPT限定传输亲和与实际缓存观测见docs/design/model-request-affinity.md；其他模型不自动发送GPT专用字段。
 - 0.2.4的Scheme1复测目标绑定正确、1轮结构审查通过，回填阶段因MODEL_INPUT_BUDGET_EXHAUSTED（material JSON超过85000字符）中断并保留V17；0.2.5增加回填材料按节点的只读投影、全图工作队列及按需读取；图表弹窗按最新工作头显示index结构预览与阶段/审查/中断状态。历史主Agent失败回复仍可能误报准备版本；0.2.7随后已真实完成第三页区域1的11节点/15编号成员回填，最终V26及Artifact completed，1轮内容审查/2轮格式检查；尚无第二阶段独立化学审查。molecule_assemble 2.0.1提供通用卤代甲基缩合式规则；同owner人工续跑与兼容版本迁移不代表通用接管API已实现，见docs/validation/scheme1-backfill-completed-2026-12-13.md。见docs/validation/scheme1-route-contract-affinity-retest-2026-12-13.md。
 - 2026-12-14源码single_route_extract 0.3.1已接入最后兜底及assembly_note三字段，独立FallbackHydration/Schema2.1保留2.0兼容。控制器依据全图常规处理、真实失败和后续补证授权，方案必须由真实工具执行，采用结果仍needs_review并可只读展示。新包auto_activate=false，未自动替换共享服务0.2.7；宿主更新依赖后显式激活。无新增独立化学审查/人工复核接口，见docs/validation/route-vlm-fallback-2026-12-14.md。
+- 2026-12-15源码single_route_extract 0.3.2已按节点主动精简回填资料，允许最终Patch同时显式申请独立审查，并在常规回填全部通过既有门槛后自动执行确定性格式检查。沿用Schema2.1、原始证据与兜底待复核语义。新包保持staged，见docs/validation/route-extraction-cost-2026-12-15.md。
+- single_route_extract 0.3.3源码在同一Skill执行内顺序处理拓扑、独立审查和按节点回填。使用稳定提示/图像前缀与当前节点材料，支持来源绑定的原子映射准备和文字成员批量回填。源码默认staged。[使用指南](docs/route-extraction-guide.md#033-单次执行与按节点回填)。
+- single_route_extract 0.3.5源码的独立结构审查上限调整为五次，并同步交付Schema的计数上限。单任务保留已用次数与审查账本。新包默认等待显式激活。
 - Python Skill 的进程或容器沙箱隔离。
 - 公网鉴权和完整 PostgreSQL RLS。
 

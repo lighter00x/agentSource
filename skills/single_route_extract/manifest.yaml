@@ -1,5 +1,5 @@
 name: single_route_extract
-version: 0.3.1
+version: 0.3.5
 auto_activate: false
 kind: python
 entry: scripts/main.py:run

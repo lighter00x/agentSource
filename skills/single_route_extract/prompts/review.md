@@ -15,3 +15,5 @@ pass必须无issues，revise必须列具体问题。关键源缺失无法判断�
 
 一致性契约：每项issue必须包含expected_value（精确JSON，不是说明文字），需要删除已有子项时expected_exists=false且expected_value=null。当前值已经等于期望值时不得报错；这种无效回执不扣正式次数。不要用模糊“再核对”充当可执行修正。
 prior_review_requirements是宿主记录的历轮有效审查要求，不是解析者聊天。已纠正要求不能在后续轮次无故推翻；不能无理由放弃未解决要求后给pass。确实发现早先判断错误时，先在顶层retractions明确声明[{"review_round":原轮次,"issue_id":"原问题ID","reason":"撤回依据","evidence":["新原始证据ID"]}]，须有相对该轮新增的原始来源或图像区域证据；相同来源的改名/改写不算。然后再提出新的expected_value或pass。未撤回且与先前要求矛盾的回执会被拒绝且不扣正式次数。不要为了保持一致而掩盖新发现的错误，按此显式撤回流程处理。
+
+必须区分变量取值清单与逐项报告的成员。仅给出通式变量域且没有独立成员来源时，应使用variable_definitions与not_required；若groups将可选值当成实际成员，明确要求删掉这些虚构成员，保留原文变量域。

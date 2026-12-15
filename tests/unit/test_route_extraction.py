@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
+import hashlib
 import json
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -276,37 +278,32 @@ async def test_many_autonomous_edits_then_explicit_review(env: Any) -> None:
     assert material["last_structure_review"]["result"]["issues"][0]["issue_id"] == "i1"
 
 
-async def test_separate_format_count_and_content_not_reviewed(env: Any) -> None:
+async def test_patch_and_review_can_complete_with_two_model_calls(env: Any) -> None:
     result = await execute(
         env,
         [
-            action("request_structure_review"),
-            ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            patch(
-                *[
-                    {
-                        "op": "add",
-                        "path": f"/hydration/nodes/{key}/normalized_structure",
-                        "value": {"format": "smiles", "value": "CONTENT_NOT_CHECKED"},
-                    }
-                    for key in ["n0", "n1"]
-                ]
+            action(
+                "patch",
+                operations=[{"op": "replace", "path": "/route/nodes/n0/description", "value": "review me"}],
+                submit_for_review=True,
             ),
-            action("request_format_check"),
+            ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
         ],
         mode="with_hydration",
         format_check_limit=2,
+        max_actions=1,
     )
-    p = result.artifacts[0].payload
-    assert (p["structure_reviews"], p["format_checks"]) == (1, 1)
-    assert p["status"] == "completed" and p["chemical_content_reviewed"] is False
-    assert p["reports"][-1]["content_reviewed"] is False
-    document = json.loads(await env[1].blobs.get(p["file_sha256"]))
-    assert document["hydration"]["nodes"]["n0"]["normalized_structure"]["value"] == "CONTENT_NOT_CHECKED"
-    assert document["hydration"]["nodes"]["n0"]["raw_structure"]["value"] == "C"
-    assert p["representation"] == "inline_smiles"
-    assert p["route"]["nodes"]["n0"]["smiles"] == "CONTENT_NOT_CHECKED"
-    assert "molecule_index" not in p["route"]["nodes"]["n0"]
+    payload = result.artifacts[0].payload
+    assert (payload["structure_reviews"], payload["format_checks"]) == (1, 1)
+    assert payload["status"] == "completed" and payload["chemical_content_reviewed"] is False
+    assert payload["reports"][-1]["content_reviewed"] is False
+    assert payload["route"]["nodes"]["n0"]["smiles"] == "C"
+    assert "molecule_index" not in payload["route"]["nodes"]["n0"]
+    model_calls = env[1].model.requests
+    assert [task for task, _ in model_calls] == ["route_extract", "route_review"]
+    reviewed = json.loads(model_calls[1][1].messages[-1].content[0].text)
+    assert reviewed["document"]["route"]["nodes"]["n0"]["description"] == "review me"
+    assert reviewed["working_file"]["version"] == payload["reports"][0]["file_version"]
 
 
 def generic_member_patch() -> tuple[str, dict[str, Any]]:
@@ -391,48 +388,58 @@ async def test_bound_worker_autofills_members_and_recovers_without_reexecution(e
             "operations": [{"kind": "attach", "target": {"atom_map": 1}, "fragment": {"definition": "R"}}],
         },
     }
-    result = await execute(
-        env,
-        [
-            generic_member_patch(),
-            action("request_structure_review"),
-            ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            action(
-                "tool",
-                name="assemble_route_molecules",
-                arguments={
-                    "file_id": receipt["file_id"],
-                    "node_id": "n0",
-                    "member_ids": ["variant-A"],
-                    "request": request,
-                },
-            ),
-            patch({"op": "replace", "path": "/hydration/members/variant-A/status", "value": "pending"}),
-            action("report_blocked"),
-        ],
-        mode="with_hydration",
-        format_check_limit=3,
+    original_patch = ctx.tools.impls["patch_json"]
+    interrupted = False
+
+    async def interrupt_after_worker_patch(**kwargs: Any) -> Any:
+        nonlocal interrupted
+        if not interrupted and "-worker-" in kwargs["request_id"]:
+            interrupted = True
+            await original_patch(**kwargs)
+            raise asyncio.CancelledError
+        return await original_patch(**kwargs)
+
+    ctx.tools.impls["patch_json"] = interrupt_after_worker_patch
+    batch = generic_member_patch()
+    first_member = batch[1]["arguments"]["operations"][1]["value"][0]
+    other = copy.deepcopy(first_member)
+    other.update(
+        variant_id="variant-B",
+        reference="B",
+        substituents={"R": {"kind": "text", "text": "Cl"}},
+        source_row={"R": "Cl"},
     )
-    saved = await ctx.tools.call("route_execution_state", file_id=receipt["file_id"])
-    saved["state"]["status"] = "interrupted"
-    await ctx.tools.call(
-        "route_execution_state",
-        file_id=receipt["file_id"],
-        expected_revision=saved["revision"],
-        state=saved["state"],
-    )
-    result = await execute(env, [action("request_format_check")], mode="with_hydration", format_check_limit=3)
+    batch[1]["arguments"]["operations"][1]["value"].append(other)
+    with pytest.raises(asyncio.CancelledError):
+        await execute(
+            env,
+            [
+                batch,
+                action("request_structure_review"),
+                ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
+                action(
+                    "tool",
+                    name="assemble_route_molecules",
+                    arguments={
+                        "file_id": receipt["file_id"],
+                        "node_id": "n0",
+                        "request": request,
+                    },
+                ),
+            ],
+            mode="with_hydration",
+            format_check_limit=3,
+        )
+    result = await execute(env, [], mode="with_hydration", format_check_limit=3)
     payload = result.artifacts[0].payload
     assert payload["status"] == "completed" and calls == 1
     doc = json.loads(await ctx.blobs.get(payload["file_sha256"]))
     member = doc["hydration"]["members"]["variant-A"]
     assert member["normalized_structure"] == {"format": "smiles", "value": "CC"}
     assert member["source_route_sha256"] == payload["approved_route_digest"]
-    projection = json.loads(ctx.model.requests[-1][1].messages[-1].content[0].text)
-    assert "normalized_structure" not in projection["document"]["hydration"]["members"]["variant-A"]
-    assert "/hydration/members/variant-A" in projection["resolved_details_omitted"]["pointers"]
     group = payload["route"]["nodes"]["n0"]["groups"][0]
     assert group["complete_smiles"] == "CC" and group["assembly_status"] == "resolved"
+    assert payload["route"]["nodes"]["n0"]["groups"][1]["complete_smiles"] == "CCl"
     replay = await execute(env, [], mode="with_hydration", format_check_limit=3)
     assert replay.artifacts[0].payload == payload and calls == 1
 
@@ -446,7 +453,6 @@ async def test_graph_reads_frozen_node_by_reference_with_scope_checks(env: Any) 
         [
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            action("report_blocked"),
         ],
         mode="with_hydration",
         format_check_limit=3,
@@ -500,6 +506,7 @@ async def test_repeated_report_pages_stop_without_rerunning_worker(env: Any) -> 
     result = await execute(
         env,
         [
+            generic_member_patch(),
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
             read,
@@ -629,10 +636,9 @@ async def test_resolved_member_must_copy_real_worker_report(env: Any, defect: st
                 "value": {"format": "smiles", "value": "C=N" if defect == "wrong_candidate" else "CC"},
             },
         ),
-        action("request_format_check"),
     ]
     if defect is not None:
-        responses.append(action("report_blocked"))
+        responses.extend([action("request_format_check"), action("report_blocked")])
     result = await execute(env, responses, mode="with_hydration", format_check_limit=3)
     assert result.artifacts[0].payload["format_checks"] == (0 if defect else 1)
     assert result.artifacts[0].payload["status"] == ("needs_review" if defect else "completed")
@@ -659,10 +665,16 @@ async def test_exploration_returns_to_original_parser_without_review(env: Any) -
     assert result.artifacts[0].payload["file_version"] == 2
 
 
-async def test_three_formal_rejections_preserve_last_version(env: Any) -> None:
+async def test_five_formal_rejections_preserve_last_version(env: Any) -> None:
     responses: list[Any] = []
-    targets = ["/route/nodes/n0/description", "/route/nodes/n1/description", "/route/steps/s0/label"]
-    for i in range(3):
+    targets = [
+        ("/route/nodes/n0/description", "synthetic", "revision 0"),
+        ("/route/nodes/n1/description", "synthetic", "revision 1"),
+        ("/route/steps/s0/label", None, "revision 2"),
+        ("/route/nodes/n0/molecule_index", 0, None),
+        ("/route/nodes/n1/molecule_index", 0, None),
+    ]
+    for i, (target, current_value, expected_value) in enumerate(targets):
         responses.extend(
             [
                 action("request_structure_review"),
@@ -670,24 +682,59 @@ async def test_three_formal_rejections_preserve_last_version(env: Any) -> None:
                     "route_review",
                     {
                         "verdict": "revise",
-                        "issues": [
-                            review_issue(
-                                targets[i], "synthetic" if i < 2 else None, expected_value=f"revision {i}"
-                            )
-                        ],
+                        "issues": [review_issue(target, current_value, expected_value=expected_value)],
                         "coverage": ["s0"],
                     },
                 ),
             ]
         )
-        if i < 2:
-            responses.append(patch({"op": "replace", "path": targets[i], "value": f"revision {i}"}))
+        if i < len(targets) - 1:
+            responses.append(patch({"op": "replace", "path": target, "value": expected_value}))
             responses.append(issue_response(round=i + 1))
     result = await execute(env, responses)
     p = result.artifacts[0].payload
-    assert p["status"] == "needs_review" and p["structure_reviews"] == 3 and p["file_version"] == 3
+    assert p["status"] == "needs_review" and p["structure_reviews"] == 5 and p["file_version"] == 5
     replay = await execute(env, [])
-    assert replay.artifacts[0].payload["structure_reviews"] == 3
+    assert replay.artifacts[0].payload["structure_reviews"] == 5
+
+
+def test_review_rebinding_requires_a_move_within_the_same_substituent_map() -> None:
+    from drugpaper.documents.route_extraction.review_consistency import (
+        consistency_errors,
+        renamed_substituent_pointer,
+        review_ledger,
+    )
+
+    pointer = "/route/nodes/reactant/groups/0/substituents/old"
+    original = {"kind": "text", "text": "old"}
+    corrected = {"kind": "text", "text": "new"}
+    reviewed = {
+        "route": {
+            "nodes": {"reactant": {"groups": [{"variant_id": "m", "substituents": {"old": original}}]}},
+            "evidence": {},
+        }
+    }
+    revised = copy.deepcopy(reviewed)
+    member = revised["route"]["nodes"]["reactant"]["groups"][0]
+    member["substituents"] = {"new": corrected}
+    issue = review_issue(pointer, original, expected_value=corrected)
+    expected_pointer = pointer.rsplit("/", 1)[0] + "/new"
+    assert renamed_substituent_pointer(reviewed, revised, issue) == expected_pointer
+    wrong_member = copy.deepcopy(revised)
+    wrong_member["route"]["nodes"]["reactant"]["groups"][0]["variant_id"] = "different"
+    assert renamed_substituent_pointer(reviewed, wrong_member, issue) is None
+    already_present = copy.deepcopy(reviewed)
+    already_present["route"]["nodes"]["reactant"]["groups"][0]["substituents"]["new"] = corrected
+    assert renamed_substituent_pointer(already_present, revised, issue) is None
+    reports = [
+        {"kind": "structure_review", "round": 1, "result": {"issues": [issue]}},
+        {"kind": "issue_pointer_rebinding", "issue_key": "1:i1", "replacement_pointer": expected_pointer},
+    ]
+    ledger = review_ledger(reports)
+    assert ledger[0]["pointer"] == expected_pointer and ledger[0]["removed_pointer"] == pointer
+    assert not consistency_errors(revised, {"verdict": "pass", "issues": []}, reports)
+    member["substituents"]["old"] = original
+    assert consistency_errors(revised, {"verdict": "pass", "issues": []}, reports)
 
 
 @pytest.mark.parametrize("no_op", [False, True])
@@ -1196,20 +1243,21 @@ async def test_hydration_fact_revision_reuses_structure_budget(env: Any) -> None
     result = await execute(
         env,
         [
+            generic_member_patch(),
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            patch({"op": "add", "path": "/hydration/members/obsolete", "value": {"status": "pending"}}),
             action("request_structure_revision"),
             patch(
                 {
                     "op": "replace",
                     "path": "/route/nodes/n0/description",
                     "value": "fact corrected after supplementation",
-                }
+                },
+                {"op": "replace", "path": "/route/nodes/n0/kind", "value": "concrete"},
+                {"op": "remove", "path": "/route/nodes/n0/groups/0"},
             ),
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            action("request_format_check"),
         ],
         mode="with_hydration",
         format_check_limit=2,
@@ -1353,7 +1401,6 @@ async def test_newly_detected_catalog_can_be_used_for_structure_and_hydration(en
             ),
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["s0"]}),
-            action("request_format_check"),
         ],
         mode="with_hydration",
         format_check_limit=1,
@@ -1771,12 +1818,22 @@ def test_hydration_context_projection_keeps_all_topologies_and_authority(count: 
         document["route"]["nodes"][key] = {
             "groups": [{"variant_id": key, "source_row": {"big": "x" * 12000}}]
         }
-        document["route"]["steps"][key] = {"reactants": [key], "products": [key]}
         document["hydration"]["members"][key] = {
             "node_id": key,
             "status": "pending",
             "candidates": ["x" * 12000],
         }
+    if count == 1:
+        document["route"]["steps"]["single"] = {"reactants": ["component_0"], "products": ["component_0"]}
+    else:
+        document["route"]["steps"].update(
+            {
+                "fork": {"reactants": ["component_0"], "products": ["component_1", "component_2"]},
+                "merge": {"reactants": ["component_1", "component_2"], "products": ["component_3"]},
+                "cycle": {"reactants": ["component_3"], "products": ["component_0"]},
+                "separate": {"reactants": ["component_4"], "products": ["component_5"]},
+            }
+        )
     material = {
         "phase": "hydration",
         "document": document,
@@ -1793,6 +1850,127 @@ def test_hydration_context_projection_keeps_all_topologies_and_authority(count: 
     assert len(view["context_projection"]["node_work_queue"]) == count
     assert view["tool_materials"][0]["result_ref"] == "real-ref"
     assert view["context_projection"]["omitted_pointers"] or count == 1
+
+
+def test_focused_projection_preserves_graph_evidence_and_latest_tool_data_under_limit() -> None:
+    from drugpaper.documents.route_extraction.context_projection import project_route_context
+
+    graph = {
+        "tool": "prepare_molecule_graph",
+        "result_ref": "focused-graph",
+        "data": {"source_binding": {"node_id": "b"}, "atoms": [7]},
+    }
+    latest = {"tool": "read_route_material", "result_ref": "latest", "data": {"excerpt": "source"}}
+    material = {
+        "phase": "hydration",
+        "document": {
+            "route": {
+                "nodes": {"a": {"groups": [{"variant_id": "a1"}]}, "b": {"groups": [{"variant_id": "b1"}]}},
+                "steps": {"s": {"reactants": ["a"], "products": ["b"]}},
+                "evidence": {"e1": {"text": "source"}},
+            },
+            "molecule_catalog": {"molecules": []},
+            "hydration": {
+                "nodes": {},
+                "members": {
+                    "a1": {"node_id": "a", "status": "resolved", "normalized_structure": "saved"},
+                    "b1": {"node_id": "b", "status": "pending"},
+                },
+            },
+        },
+        "tool_materials": [
+            graph,
+            {"tool": "search_document", "result_ref": "old", "data": {"text": "x" * 10000}},
+            {"tool": "read_json", "result_ref": "read", "data": {"ok": True}},
+            latest,
+        ],
+        "feedback": {"tool_result": latest["data"]},
+    }
+    before = copy.deepcopy(material)
+    view = project_route_context(material, compact=True, focus_node_id="b")
+    assert material == before
+    route = view["document"]["route"]
+    assert route["evidence"] == before["document"]["route"]["evidence"]
+    assert route["steps"] == before["document"]["route"]["steps"]
+    assert route["nodes"]["b"] == before["document"]["route"]["nodes"]["b"]
+    assert "groups" not in route["nodes"]["a"]
+    assert len(view["context_projection"]["node_work_queue"]) == 2
+    assert view["tool_materials"][0] == graph
+    assert view["tool_materials"][1]["discovery_only"] and "data" not in view["tool_materials"][1]
+    assert view["tool_materials"][-1] == latest
+    assert view["feedback"] == before["feedback"]
+
+
+async def test_projection_prioritizes_pending_branch_and_preserves_its_shared_scaffold_graph(
+    env: Any,
+) -> None:
+    _, ctx, loaded, receipt, _, original = env
+    document = copy.deepcopy(original)
+    structure = {"format": "smiles", "value": "C"}
+    document["hydration"] = {
+        "nodes": {key: {"raw_structure": structure, "status": "resolved"} for key in ("n0", "n1")},
+        "members": {
+            "needs-later-review": {"node_id": "n0", "status": "unsupported"},
+            "unattempted-member": {"node_id": "n1", "status": "pending"},
+        },
+        "unresolved": [],
+    }
+    source = document["source"]["source_image_blob_ref"]
+    image = await ctx.blobs.get(source)
+    graph_results = []
+    for label, binding in (("n1", {"node_id": "n1"}), ("n0", {"node_id": "n0"}), ("unbound", None)):
+        ref = await ctx.blobs.put(image + label.encode(), "image/png")
+        graph_results.append(
+            {
+                "tool": "prepare_molecule_graph",
+                "result_ref": label + "-report",
+                "data": {
+                    "source_esmiles_sha256": hashlib.sha256(b"C").hexdigest(),
+                    "source_binding": binding,
+                    "image": {"blob_ref": ref},
+                },
+            }
+        )
+    request = ExtractionInput(file_id=receipt["file_id"])
+    controller = await invoke_entry(loaded, "scripts/main.py:Controller", request, ctx)
+    controller.document = document
+    controller.receipt = receipt
+    controller.state = {
+        "phase": "hydration",
+        "actions": 0,
+        "structure_reviews": 1,
+        "format_checks": 0,
+        "history": [action("tool", name="prepare_molecule_graph", arguments={"node_id": "n0"})[1]],
+        "feedback": {"result_ref": "unbound-report"},
+        "reports": [],
+        "tool_materials": graph_results,
+        "image_refs": [result["data"]["image"]["blob_ref"] for result in graph_results],
+    }
+    messages = await controller.visual_messages()
+    parts = messages[-1].content
+    projection = json.loads(parts[0].text)
+    assert projection["context_projection"]["focus_node_id"] == "n1"
+    assert projection["tool_materials"][0]["data"]["source_binding"]["node_id"] == "n1"
+    assert {
+        part.text
+        for message in messages[1:]
+        for part in message.content
+        if part.type == "text" and part.text.startswith("image_blob_ref=")
+    } == {
+        f"image_blob_ref={ref}"
+        for ref in (
+            source,
+            graph_results[0]["data"]["image"]["blob_ref"],
+            graph_results[2]["data"]["image"]["blob_ref"],
+        )
+    }
+    assert set(projection["document"]["route"]["nodes"]) == {"n1"}
+    assert set(projection["document"]["hydration"]["members"]) == {"unattempted-member"}
+    assert set(json.loads(messages[1].content[0].text)["nodes"]) == {"n0", "n1"}
+    controller.state["actions"] += 1
+    later = await controller.visual_messages()
+    assert later[:2] == messages[:2]
+    assert later[-1] != messages[-1]
 
 
 async def test_unenumerated_approved_generic_does_not_force_partial_delivery(env: Any) -> None:
@@ -1814,7 +1992,6 @@ async def test_unenumerated_approved_generic_does_not_force_partial_delivery(env
             ),
             action("request_structure_review"),
             ("route_review", {"verdict": "pass", "issues": [], "coverage": ["n0", "n1", "s0"]}),
-            action("request_format_check"),
         ],
         mode="with_hydration",
         format_check_limit=3,

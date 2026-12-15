@@ -418,7 +418,7 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 
 ## 单路线提取首版（2026-12-12）
 
-共享服务仍使用旧冻结 `single_route_extract 0.2.7`；源码新包为0.3.1（默认staged），拼接工具为 `molecule_assemble 2.0.1`，同时支持单图单路线/多路线。[全流程及前阶段改进汇总](design/route-extraction-workflow-and-vlm-fallback.md)区分已实现链路、新兜底实现及启用边界；下文保留各阶段模块映射。
+2026-12-14记录的共享服务冻结版本为 `single_route_extract 0.2.7`；当前源码为0.3.5（默认staged），拼接工具为 `molecule_assemble 2.0.1`，同时支持单图单路线/多路线。[全流程及前阶段改进汇总](design/route-extraction-workflow-and-vlm-fallback.md)区分已实现链路、新兜底实现及启用边界；下文保留各阶段模块映射。
 
 - `documents/route_extraction/contracts.py`：通用route/hydration、取代基/骨架位点拆分门槛、绑定当前值与证据的审查问题及逐项答复契约。
 - `documents/route_extraction/presentation.py`：最终节点内SMILES回填、嵌套跨图分子链接转换和groups成员complete_smiles输出；保留通式注释与失败诊断，不修改已批准工作结构。
@@ -435,6 +435,16 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 - `tests/unit/test_route_results.py`：最终JSON读取、最新非成功不回退旧结果、版本/来源过期、用户/区域隔离、损坏/缺失与重解析错误；前端 `RouteVisualization/RouteGraph`读取该接口展示可拖拽节点图，事实仅来自最终route。
 
 迁移链新增0008；原20张应用表基础上增加route_extractions。详见[使用指南](route-extraction-guide.md)。上传自动详细解析、前端进度与通用并发调度仍未实现。
+
+### 单次 Skill 执行与按节点回填（0.3.3）
+
+- `context_projection.py::scope_hydration_turn` 分离稳定的批准拓扑与当前节点材料，完整数据从原工作文件读取。
+- `scripts/main.py` 同一控制器先识别并独立审查拓扑，再按节点补证和回填。可预备节点的真实映射图并按批准版本复用，自动组批时只使用批准成员和原工具校验。
+
+### 模型材料与调用精简（0.3.2）
+
+- `context_projection.py`：回填时主动给出当前节点的详细视图，保留全图步骤、证据、成员工作队列、近期工具数据和当前节点最新原子映射。旧材料通过原引用按需读取。
+- `skills/single_route_extract/scripts/main.py`：压紧模型材料JSON并消除同轮重复工具结果。结构Patch可携带显式送审意图；常规回填满足原校验门槛后自动执行格式检查。变更限于流程图宿主模块和Skill，见[验收记录](validation/route-extraction-cost-2026-12-15.md)。
 
 ### VLM 最后兜底与分子备注（0.3.1 已实现）
 

@@ -43,7 +43,7 @@
     "structure_reviews": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 3
+      "maximum": 5
     },
     "format_checks": {
       "type": "integer",

@@ -2,7 +2,7 @@
 
 > 2026-12-14：0.3.1 已实现[最后兜底与三字段备注](design/route-extraction-workflow-and-vlm-fallback.md)，输出 Schema 2.1；读取兼容2.0。新包默认staged，宿主更新依赖并显式激活后使用，本次未替换共享服务的旧激活版本。
 
-源码提供 `route_extractor` Agent 和 `single_route_extract` 0.3.1 Python Skill；新包默认不自动激活，已运行服务的0.2.7不变。运行入口为现有Agent API、Skill工具、Agent CLI及宿主SkillRuntime；/skills API仅提供目录/管理，不提供独立运行端点；前端支持最终结果只读节点图，但不自动解析上传图表，未增加解析启动按钮、上传处理进度条或并发调度。完整业务设计见[统一Schema与检查规则](design/route-schema-and-review.md)。
+源码提供 `route_extractor` Agent 和 `single_route_extract` 0.3.5 Python Skill。新包注册回放通过后为staged，由宿主显式激活；2026-12-14记录的共享服务版本是0.2.7。运行入口为现有Agent API、Skill工具、Agent CLI及宿主SkillRuntime；/skills API仅提供目录/管理，不提供独立运行端点；前端支持最终结果只读节点图，但不自动解析上传图表，未增加解析启动按钮、上传处理进度条或并发调度。完整业务设计见[统一Schema与检查规则](design/route-schema-and-review.md)。
 
 分子结构的阶段规则：回填前节点、通式骨架、图像型取代基和变量候选均以molecule_index占位，跨图或新目录带catalog_ref；node_id及论文编号不等于分子index。仅指代且无检测条目时引用为null；已有检测但结构识别失败仍保留真实index，缺失结构留空并记录缺口，文字基团按原文保留。结构审查通过后，宿主按冻结目录与index读取已存smi/esmi并复制到只读原始回填字段；解析模型不重新生成、不手抄已有结构。通式完整成员只采用真实拼接worker结果，规范化结构只采用可核对的工具结果，缺失/失败保留明确状态。最终节点内结构由宿主转换，内部批准route保持索引，来源与历史可追溯。0.2.1已将规则同步写入Agent系统提示、Skill说明、解析/拼接及审查提示；历史冻结版本不原地改写，已运行服务需重新加载新版本后使用新指导。
 
@@ -34,7 +34,8 @@
 解析者每次返回严格动作：工具读取/探索、局部Patch、主动申请结构审查、主动申请格式检查或保留受阻草稿。修改成功不会自动发起检查。
 
 - 第一阶段自主看图、查全文、看其他图表、补充成员映射；节点内groups逐成员展开，沿用Figure 2字段，不凭变量域推断组合。
-- 独立结构审查仅在显式申请且提交门槛满足后调用，批准前禁止执行拼接。最多三次有效pass/revise结论，格式无效/服务异常不是有效审查，所有尝试仍受动作/模型/时间预算限制。
+- 独立结构审查仅在显式申请且提交门槛满足后调用，批准前禁止执行拼接。最多五次有效pass/revise结论，格式无效/服务异常不是有效审查，所有尝试仍受动作/模型/时间预算限制。
+- 取代基键因审查修订而改名时，控制器核对审查快照，确认是同一成员、旧键已删除、新键此前不存在且当前值严格满足原意见，才记录指针迁移。原审查和明确的逐项答复继续保留，下一轮仍由独立审查核实。
 - 正式审查有独立提示和上下文，读取指定版本JSON、原图/标注图及补证材料，不读取解析者聊天历史。问题持续留在原解析上下文，不因下一次Patch回执覆盖而丢失；解析者自主修订后再主动提交。
 - 审查报告每项必须提供可解析的`/route/...` Pointer、该固定版本的`current_value`、修正后的精确`expected_value`（删除时expected_exists=false）、问题类型、修正要求及已读取的`route.evidence` ID；宿主核对当前值和证据引用，不合法报告单独保存为`invalid_structure_review`，不扣正式次数。新的审查会收到确定性契约错误反馈，但不会读取解析者聊天。
 - 解析者在修改/补证后调用`address_review_issues`，逐项保存`corrected/disputed/blocked`、原因及证据。修正必须改变被指出的字段；异议必须新增原始来源/区域证据，重命名证据或改写说明不算补证；受阻项不得送审。补丁本身不等于已答复，漏项或修正后又恢复原值时拒绝再次送审。
@@ -76,11 +77,11 @@ JSON修改始终经过既有patch_json，提交前校验候选副本和阶段写
 
 待提交Patch参数先保存，提交后中断可按原request_id/版本/hash幂等核对，避免数组重复追加。同一父run的再次执行可以读取检查点和累计次数；跨run占用或冻结Skill变化明确拒绝，需要宿主显式恢复/交接或版本迁移，首版没有通用接管接口。异常/取消尽力标记interrupted并保留已提交文件；不声称能在任意外部模型调用内部精确续跑。
 
-Artifact类型为single_route_extraction，输出Schema为2.0。payload包含业务status、file_id/version/hash、审查与格式检查次数、报告、批准digest、缺口反馈及可直接使用的route。structure_only时representation=indexed，route保留第一阶段索引；with_hydration时representation=inline_smiles，节点、scaffold、分子型取代基及变量域的molecule_index/catalog_ref在各自位置替换为smiles。通式保留esmiles注释，每个groups成员增加complete_smiles、assembly_status、assembly_result_ref及assembly_diagnostics；完整SMILES只来自实际成功且来源匹配的拼接候选，未成功为null，多个候选不任意选一个。具体节点优先采用已有normalized_structure，否则采用目录识别结构；仅指代/未识别节点的smiles可为null。节点ID、原文编号、位置、证据和步骤保留。
+Artifact类型为single_route_extraction，当前输出Schema为2.1，读取兼容2.0。payload包含业务status、file_id/version/hash、审查与格式检查次数、报告、批准digest、缺口反馈及可直接使用的route。structure_only时representation=indexed，route保留第一阶段索引；with_hydration时representation=inline_smiles，节点、scaffold、分子型取代基及变量域的molecule_index/catalog_ref在各自位置替换为smiles。通式保留esmiles注释，每个groups成员增加complete_smiles、assembly_status、assembly_result_ref及assembly_diagnostics；完整SMILES只来自实际成功且来源匹配的拼接候选，未成功为null，多个候选不任意选一个。具体节点优先采用已有normalized_structure，否则采用目录识别结构；仅指代/未识别节点的smiles可为null。节点ID、原文编号、位置、证据和步骤保留。
 
 内部工作文件仍保留冻结的索引route和独立hydration，用于JSON Patch、自主修订、恢复与来源校验；最终route由它们确定性生成，不反写批准route，也不额外消耗审查/格式次数。file_id/version/hash及approved_route_digest指向内部权威工作文件，不是最终展示route的hash。跨图来源通过该文件及目录快照追溯。必须读取业务status与Artifact.status，不能把SkillOutcome.completed当作内容提取成功：structure_completed只代表第一阶段完成；partial/needs_review保留部分结果；失败则通过Runtime失败回执表达。化学内容未经第二阶段独立审查。
 
-原文档基础流水线、自动分类设置和前端行为不因本Skill启用改变。类别到所有Skill的自动派发、跨图完整路线任务拆分、跨run接管、上传进度/SSE与多图并发仍待后续；遇到需要修改已批准route时显式request_structure_revision回到第一阶段，旧批准失效且三次额度不重置；重新通过后清理过期回填并重新准备，历史仍在JSON版本中。
+原文档基础流水线、自动分类设置和前端行为不因本Skill启用改变。类别到所有Skill的自动派发、跨图完整路线任务拆分、跨run接管、上传进度/SSE与多图并发仍待后续；遇到需要修改已批准route时显式request_structure_revision回到第一阶段，旧批准失效且五次额度不重置；重新通过后清理过期回填并重新准备，历史仍在JSON版本中。
 
 ## 最终JSON的前端节点图
 
@@ -114,6 +115,30 @@ Agent可调用`show_route_graph(artifact_id="实际产物ID")`取得`/graphs/rou
 
 历史0.2.2测试见[Scheme1记录](validation/scheme1-multi-route-2026-12-13.md)，V7仍以needs_review保留。0.2.4已增加target_ref=file_id=inputs.file_id前置校验与历轮审查要求账本；历史错绑Artifact不原地改写。
 
+## 0.3.3 单次执行与按节点回填
+
+- Agent 对新工作文件调用一次 Skill。控制器完成拓扑识别、独立审查和回填；补证通过同一执行的已声明工具进入，工作文件、报告和检查点保持可读。
+- 提示和图像按阶段组装。回填的稳定前缀有工具契约、批准的全图拓扑和原图，当前消息展开节点、相关步骤、未解决成员和相关补证。其它细节按 JSON Pointer 或工具结果引用读取。GPT 接口仍发送显式消息和稳定缓存前缀，宿主不依赖服务端对话存储。
+- 有明确位点且原始骨架已冻结时，控制器按批准版本和节点预备一次确定性原子映射。映射图只提供原子编号，原文位点对应仍须证据支持。已有结果供模型复用，原图资料不足时再查图文。
+- 调用 `assemble_route_molecules` 时绑定工作文件与节点。省略显式成员列表时，宿主从批准内容选择最多 32 个待处理文字成员，同一有证据的方案批量执行。不同映射可显式拆分，图像片段走原有显式绑定。工具失败会保留真实诊断，继续按常规补证和待复核规则处理。
+- 拓扑审查区分未编号通式的变量域和有独立来源的实际成员。工作文件、产物Schema和独立审查门槛沿用现有契约。
+
+## 0.3.2 模型调用与材料精简
+
+- 第一阶段自查完成时，解析模型可在最后一批局部Patch的 `arguments` 同时给出 `submit_for_review: true`。先原子保存，再调用既有提交门槛和独立审查；已有草稿仍可单独申请，修订与逐项答复规则继续适用。
+- 第二阶段按当前节点构建模型视图，保留所有节点ID、步骤、证据及成员状态。保留近期读取结果和当前节点的最新原子映射资料，历史结果用来源引用按需读。报告、权威JSON、图像证据与Schema 2.1继续沿用原有协议。
+- 多条路线共享相同原始骨架时，带节点绑定的原子映射按节点和源结构区分。仍有未尝试成员时优先展开这些成员所在节点，已有失败诊断仍可按需读取。
+- 全图回填常规成功、没有缺口且满足提交门槛时，控制器自动调用格式和来源校验。已说明的缺口或兜底结果仍走显式格式检查，采用兜底结果仍是 `needs_review`。格式检查保持独立计数。
+- 合成流程图真实模型A/B与历史多路线材料字数对照见[验收记录](validation/route-extraction-cost-2026-12-15.md)。
+
+### JSON 字段评估
+
+目前继续保存完整工作 JSON 和 Schema 2.1 产物。拓扑及步骤原文、编号成员的原文与规范化字段、每项事实的证据引用、采用结果的来源报告、缺口和兜底备注用于审查或追溯。
+
+可优先精简的是成功回填的重复结构。两个验收工作文件里，40 个已解决成员的唯一 `candidates` 条目都重复了 `normalized_structure`，且候选的 `operation_trace_ref` 等于 `assembly_result_ref`。按紧凑 JSON 统计，仅去掉这类等价候选，Figure 2 和第三页区域 1 的工作文件分别可减约 5,256 和 2,991 字符。如以后调整工作 Schema，可让成功记录保留采用结构和报告引用，歧义条目继续保留候选。成员重复的批准路线 hash 可以集中保存一次，并继续以 JSON Pointer 定位成员。共享图像或文本来源也可以在证据表中登记一次，各证据仍保留区域或 Pointer。当前版本保留现行字段和读取契约。
+
+控制状态还有一处独立的存储重复。工具结果已写入 BlobStore，检查点仍同时保存 `result_ref` 和完整 `data`。第三页区域 1 的 V26 记录中，`tool_materials` 约 9.6 万字符，工作 JSON 约 2.9 万字符。若要缩小检查点，可按工具保留恢复和来源校验必需的元数据，其余通过原 `result_ref` 读取。调整时应覆盖中断重放、证据读取和兜底授权。
+
 ## 0.2.4 调用与审查一致性
 
 准备结果新增skill_call模板：保留其target_ref和inputs.file_id，再填mode/预算。目标错绑在任何业务工具/模型调用前拒绝，不能生成错位Artifact。通用SkillTool在Schema中披露必填字段或artifact_inputs供值的选择，并在构造执行上下文前校验；错误保持有界Schema错误，不输出整份输入。
@@ -129,7 +154,7 @@ GPT请求身份及实际缓存观测见[机制说明](design/model-request-affin
 
 ## 单图多路线与按需回填（0.2.5）
 
-单路线、多路线共用同一状态机：冻结来源→提取全图节点/步骤→全文补证及局部JSON Patch→独立结构审查（累计最多三轮有效审查）→按目录/index读取已存结构→逐节点、逐成员拼接与回填→格式检查→提交最终Artifact。多个独立分支共享一次全图审查，不要求图连通，也不分别丢弃或串接路线。
+单路线、多路线共用同一状态机：冻结来源→提取全图节点/步骤→全文补证及局部JSON Patch→独立结构审查（0.2.5 时累计最多三轮有效审查）→按目录/index读取已存结构→逐节点、逐成员拼接与回填→格式检查→提交最终Artifact。多个独立分支共享一次全图审查，不要求图连通，也不分别丢弃或串接路线。
 
 回填应维护覆盖所有节点、成员的工作队列，不能只处理第一条路线或首个通式。大材料自动按当前节点投影，保留所有节点ID和步骤端点以及node_work_queue；omitted_pointers表示暂未注入，不表示原始字段缺失。通过read_json(file_id, pointer, offset, limit)读取工作文件的权威片段；历史工具目录卡必须通过read_route_material(file_id, result_ref, pointer, offset, limit)取原结果后再引用，目录卡本身不是证据。当前节点完成后继续处理队列中其余节点，不因投影而省略其他路线。投影不修改文件、审批摘要或历史结果，仍超限明确失败。
 

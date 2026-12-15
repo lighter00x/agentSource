@@ -397,7 +397,7 @@ async def test_new_skill_registers_staged_and_requires_explicit_activation(env: 
     assert any(case["name"] == "fallback-too-early" for case in version.test_report["cases"])
     await registry.activate(version.id)
     loaded = await registry.resolve("single_route_extract")
-    assert loaded.version == "0.3.1" and loaded.content_hash == version.content_hash
+    assert loaded.version == "0.3.5" and loaded.content_hash == version.content_hash
 
 
 async def test_report_reads_during_fallback_never_import_results_or_bypass_notes(env: Any) -> None:

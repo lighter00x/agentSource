@@ -12,7 +12,11 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from drugpaper.documents.route_extraction.context_projection import hydration_focus, project_route_context
+from drugpaper.documents.route_extraction.context_projection import (
+    hydration_focus,
+    project_route_context,
+    scope_hydration_turn,
+)
 from drugpaper.documents.route_extraction.contracts import (
     ConsistentReview as Review,
 )
@@ -35,10 +39,12 @@ from drugpaper.documents.route_extraction.fallback import FallbackAction as Acti
 from drugpaper.documents.route_extraction.fallback import FallbackHydration as Hydration
 from drugpaper.documents.route_extraction.presentation_v21 import inline_route
 from drugpaper.documents.route_extraction.review_consistency import (
+    active_requirements,
     consistency_errors,
     digest,
     evidence_binding,
     matches,
+    renamed_substituent_pointer,
     review_ledger,
 )
 from drugpaper.gateway.base import ChatRequest, ContentPart, ImagePart, Message, SchemaViolation, TextPart
@@ -47,6 +53,7 @@ from drugpaper.skills.protocol import ArtifactDraft, SkillContext, SkillQuality,
 from drugpaper.storage.base import sniff_content_type
 
 ROOT = Path(__file__).resolve().parents[1]
+STRUCTURE_REVIEW_LIMIT = 5
 VISIBLE_TOOLS = {
     "read_json",
     "search_document",
@@ -111,6 +118,9 @@ class Controller:
         self.revision = 0
         self.document: dict[str, Any] = {}
         self.receipt: dict[str, Any] = {}
+        self.prompts = {
+            name: (ROOT / "prompts" / f"{name}.md").read_text() for name in ("parser", "assembly", "review")
+        }
 
     async def checkpoint(self) -> None:
         self.state["model_observations"] = list(self.ctx.budget.observations)
@@ -175,14 +185,33 @@ class Controller:
                 result[ref] = snapshot["catalog"]
         return result
 
-    async def visual_messages(self, *, review: bool = False) -> list[Message]:
-        focus = (
-            hydration_focus(self.document, self.state["history"])
-            if self.state["phase"] == "hydration"
-            else None
+    def focused_node(self) -> str | None:
+        if self.state["phase"] != "hydration":
+            return None
+        focus = hydration_focus(self.document, self.state["history"], prioritize_pending=True)
+        return focus or next(
+            (
+                key
+                for key, node in self.document["hydration"]["nodes"].items()
+                if node["status"] != "resolved"
+            ),
+            None,
         )
+
+    async def visual_messages(self, *, review: bool = False) -> list[Message]:
+        focus = self.focused_node()
+
+        def graph_scope(material: dict[str, Any]) -> tuple[str | None, str | None]:
+            data = material["data"]
+            return (data.get("source_binding") or {}).get("node_id"), data.get("source_esmiles_sha256")
+
         graph_materials = [m for m in self.state["tool_materials"] if m["tool"] == "prepare_molecule_graph"]
-        latest_graphs = {m["data"].get("source_esmiles_sha256"): m["result_ref"] for m in graph_materials}
+        latest_graphs = {graph_scope(m): m["result_ref"] for m in graph_materials}
+        recent_ref = self.state["feedback"].get("result_ref")
+        focused_source = self.document["hydration"]["nodes"].get(focus, {}).get("raw_structure")
+        focused_hash = (
+            hashlib.sha256(focused_source["value"].encode()).hexdigest() if focused_source else None
+        )
         all_graph_images = {m["data"]["image"]["blob_ref"] for m in graph_materials if m["data"].get("image")}
         current_graph_images = {
             m["data"]["image"]["blob_ref"]
@@ -190,19 +219,45 @@ class Controller:
             if m["data"].get("image")
             and (
                 self.state["phase"] != "hydration"
-                or m["data"].get("source_binding", {}).get("node_id") == focus
+                or m["result_ref"] == recent_ref
+                or (focus is not None and graph_scope(m)[0] == focus)
+                or (focused_hash is not None and graph_scope(m) == (None, focused_hash))
             )
-            and latest_graphs[m["data"].get("source_esmiles_sha256")] == m["result_ref"]
+            and latest_graphs[graph_scope(m)] == m["result_ref"]
         }
+        original_ref = self.document["source"]["source_image_blob_ref"]
+        annotated_ref = self.document["source"]["annotated_image"]["blob_ref"]
+        focused = not review and focus is not None and focus in self.document["route"]["nodes"]
+        focused_evidence_images: set[str] = set()
+        if focused:
+            node = self.document["route"]["nodes"][focus]
+            evidence_ids = {
+                key for item in [node, *node.get("groups", [])] for key in item.get("evidence", [])
+            }
+            for key in evidence_ids:
+                evidence = self.document["route"]["evidence"].get(key, {})
+                if (
+                    evidence.get("kind") == "image_region"
+                    and evidence["source_image_blob_ref"] != annotated_ref
+                ):
+                    focused_evidence_images.add(evidence["source_image_blob_ref"])
+            for record in self.state["tool_materials"]:
+                if record.get("focus_node_id") == focus or record["result_ref"] == recent_ref:
+                    data = record["data"]
+                    for ref in (data.get("source_blob_ref"), (data.get("image") or {}).get("blob_ref")):
+                        if isinstance(ref, str):
+                            focused_evidence_images.add(ref)
         refs = [
-            self.document["source"]["source_image_blob_ref"],
-            self.document["source"]["annotated_image"]["blob_ref"],
+            original_ref,
+            *([] if focused else [annotated_ref]),
             *[
                 ref
                 for ref in self.state["image_refs"]
-                if ref not in all_graph_images or (not review and ref in current_graph_images)
+                if (ref not in all_graph_images and (not focused or ref in focused_evidence_images))
+                or (not review and ref in current_graph_images)
             ],
         ]
+        prefix: list[ContentPart] = []
         parts: list[ContentPart] = []
         assert self.ctx.blobs is not None
         image_bytes = 0
@@ -214,7 +269,8 @@ class Controller:
             mime = sniff_content_type(raw)
             if not mime.startswith("image/"):
                 raise ValueError("INVALID_IMAGE_MATERIAL")
-            parts.extend(
+            target = prefix if ref == original_ref else parts
+            target.extend(
                 [
                     TextPart(text=f"image_blob_ref={ref}"),
                     ImagePart(data_b64=base64.b64encode(raw).decode(), mime=mime),
@@ -237,7 +293,7 @@ class Controller:
             seen_materials.add(material_key)
             if (
                 item["tool"] == "prepare_molecule_graph"
-                and latest_graphs.get(item["data"].get("source_esmiles_sha256")) != item["result_ref"]
+                and latest_graphs[graph_scope(item)] != item["result_ref"]
             ):
                 tool_materials.append(
                     {
@@ -323,6 +379,18 @@ class Controller:
                 material["review_validation_errors"] = invalid["errors"]
         if not review:
             route = Route.model_validate(self.document["route"])
+            feedback = self.state["feedback"]
+            ref = feedback.get("result_ref")
+            if (
+                ref
+                and "tool_result" in feedback
+                and any(
+                    item["result_ref"] == ref and item.get("data") == feedback["tool_result"]
+                    for item in tool_materials[-2:]
+                )
+            ):
+                feedback = {key: value for key, value in feedback.items() if key != "tool_result"}
+                feedback["result_in_tool_materials"] = ref
             indices = {m["index"] for m in self.document["molecule_catalog"]["molecules"]}
             catalog_indices = {
                 ref: {m["index"] for m in catalog["molecules"]}
@@ -338,7 +406,7 @@ class Controller:
                             if node.kind == "generic"
                         ],
                     },
-                    "feedback": self.state["feedback"],
+                    "feedback": feedback,
                     "last_structure_review": next(
                         (
                             report
@@ -371,6 +439,12 @@ class Controller:
                         )
                     },
                     "structure_reviews_used": self.state["structure_reviews"],
+                    "structure_review_limit": STRUCTURE_REVIEW_LIMIT,
+                    "review_pointer_rebindings": [
+                        report
+                        for report in self.state["reports"]
+                        if report["kind"] == "issue_pointer_rebinding"
+                    ],
                     "format_checks_used": self.state["format_checks"],
                     "hydration_submission_gaps": self.hydration_submission_errors()
                     if self.state["phase"] == "hydration"
@@ -380,23 +454,28 @@ class Controller:
                     "issue_response_schema": schema_wire(IssueResponses.model_json_schema()),
                 }
             )
-        material = project_route_context(material, focus_node_id=focus)
-        text = json.dumps(material, ensure_ascii=False)
+        material = project_route_context(material, focus_node_id=focus if not review else None, compact=True)
+        if focused and focus is not None:
+            topology, material = scope_hydration_turn(material, focus)
+            prefix.insert(0, TextPart(text=json.dumps(topology, ensure_ascii=False, separators=(",", ":"))))
+        schemas = material.pop("tool_schemas", None)
+        text = json.dumps(material, ensure_ascii=False, separators=(",", ":"))
         parts.insert(0, TextPart(text=text))
-        prompt = (ROOT / "prompts" / ("review.md" if review else "parser.md")).read_text()
+        prompt = self.prompts["review" if review else "parser"]
         if not review:
             if self.state["phase"] == "structure":
-                prompt = prompt.split("\n第二阶段读取", 1)[0]
                 prompt += "\n当前正在执行第一阶段流程结构识别。route为空是正常初始输入；你的职责是依据实际图像创建节点、步骤、证据和成员草稿，然后自主补证修订。不要以缺少已批准route为由停止，不执行第二阶段。"
             else:
-                prompt = (
-                    prompt.split("\n第一阶段输出", 1)[0]
-                    + "\n第二阶段读取"
-                    + prompt.split("\n第二阶段读取", 1)[1]
-                )
-                prompt += "\n当前是第二阶段，route已审查通过且只读；自主准备与回填hydration后申请格式检查。"
-                prompt += "\n" + (ROOT / "prompts" / "assembly.md").read_text()
-        return [Message(role="system", content=prompt), Message(role="user", content=parts)]
+                prompt = prompt.split("\n第一阶段输出", 1)[0]
+                prompt += "\n当前是第二阶段，route已审查通过且只读；自主准备与回填hydration。"
+                prompt += "\n" + self.prompts["assembly"]
+        if schemas:
+            prompt += "\n工具参数契约：" + json.dumps(schemas, ensure_ascii=False, separators=(",", ":"))
+        return [
+            Message(role="system", content=prompt),
+            Message(role="user", content=prefix),
+            Message(role="user", content=parts),
+        ]
 
     async def patch(
         self, operations: list[dict[str, Any]], *, suffix: str = "", internal: bool = False
@@ -633,7 +712,33 @@ class Controller:
                 return
         else:
             self.state.pop("last_report_read", None)
-        result = await self.ctx.tools.call(name, **args.get("arguments", {}))
+        values = dict(args.get("arguments", {}))
+        if (
+            name == "assemble_route_molecules"
+            and inference is None
+            and not values.get("report_blob_ref")
+            and values.get("file_id") == self.request.file_id
+            and isinstance(node_id := values.get("node_id"), str)
+            and (node := self.document["route"]["nodes"].get(node_id))
+            and node.get("groups")
+        ):
+            values.setdefault("request", {})
+            request = values["request"]
+            if isinstance(request, dict) and "members" not in request and "member_ids" not in values:
+                unfinished = self.document["hydration"]["members"]
+                compatible = [
+                    member["variant_id"]
+                    for member in node["groups"]
+                    if unfinished.get(member["variant_id"], {}).get("status") != "resolved"
+                    and all(value["kind"] == "text" for value in member["substituents"].values())
+                ]
+                if compatible:
+                    values["member_ids"] = compatible[:32]
+                else:
+                    raise ValueError(
+                        "NO_AUTOMATIC_MEMBERS: identify an unresolved target with explicit fragment bindings"
+                    )
+        result = await self.ctx.tools.call(name, **values)
         if name == "assemble_route_molecules":
             self.state["last_report_data"] = result
         if self.ctx.blobs is None:
@@ -643,8 +748,14 @@ class Controller:
             raise ValueError("TOOL_MATERIAL_TOO_LARGE: narrow or paginate the request")
         ref = await self.ctx.blobs.put(raw, "application/json")
         material = {"tool": name, "result_ref": ref, "data": result}
+        if self.state["phase"] == "hydration" and name in {
+            "inspect_layout_block",
+            "load_image",
+            "prepare_route_image",
+            "render_pages",
+        }:
+            material["focus_node_id"] = self.focused_node()
         if name == "assemble_route_molecules":
-            values = args.get("arguments", {})
             material["binding"] = {"file_id": values.get("file_id"), "node_id": values.get("node_id")}
         if inference is not None:
             material["inference"] = inference.model_dump()
@@ -670,6 +781,38 @@ class Controller:
         # A loaded image or prepared material is explicitly added; no string-only vision.
         if name == "load_image" and isinstance(result.get("image"), dict):
             self.state["image_refs"].append(result["image"]["blob_ref"])
+
+    async def prepare_active_graph(self) -> None:
+        if self.state["phase"] != "hydration" or "prepare_molecule_graph" not in self.ctx.extras.get(
+            "tool_schemas", {}
+        ):
+            return
+        focus = hydration_focus(self.document, self.state["history"], prioritize_pending=True)
+        if focus is None or not self.document["hydration"]["nodes"].get(focus, {}).get("raw_structure"):
+            return
+        members = self.document["route"]["nodes"][focus].get("groups", [])
+        if not any(member["positions"] for member in members):
+            return
+        attempts = self.state.setdefault("automatic_graph_attempts", {})
+        key = digest([self.state["approved_route_digest"], focus])
+        if key in attempts:
+            return
+        feedback = self.state["feedback"]
+        try:
+            await self.tool(
+                {
+                    "name": "prepare_molecule_graph",
+                    "arguments": {"file_id": self.request.file_id, "node_id": focus},
+                }
+            )
+        except (ValueError, RuntimeError) as exc:
+            attempts[key] = {"error": str(exc)[:1500]}
+            self.state["feedback"] = {**feedback, "automatic_graph_error": attempts[key]}
+        else:
+            ref = self.state["feedback"]["result_ref"]
+            attempts[key] = {"result_ref": ref}
+            self.state["feedback"] = {**feedback, "automatic_graph_ref": ref}
+        await self.checkpoint()
 
     async def saved_reports(self) -> dict[str, dict[str, Any]]:
         assert self.ctx.blobs is not None
@@ -825,7 +968,7 @@ class Controller:
             if errors:
                 self.state["feedback"] = {"submission_rejected": errors}
                 return
-        if self.state["structure_reviews"] >= 3:
+        if self.state["structure_reviews"] >= STRUCTURE_REVIEW_LIMIT:
             self.state["status"] = "needs_review"
             return
         record: dict[str, Any] = {
@@ -901,11 +1044,46 @@ class Controller:
                 self.state["phase"] = "hydration"
                 await self.checkpoint()
                 await self.initial_hydration()
-        elif self.state["structure_reviews"] == 3:
+        elif self.state["structure_reviews"] >= STRUCTURE_REVIEW_LIMIT:
             self.state["status"] = "needs_review"
 
     def last_review(self) -> dict[str, Any] | None:
         return next((r for r in reversed(self.state["reports"]) if r["kind"] == "structure_review"), None)
+
+    def effective_issues(self, review: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        active = active_requirements(self.state["reports"])
+        return {
+            issue["issue_id"]: active.get(f"{review['round']}:{issue['issue_id']}", (review, issue))[1]
+            for issue in review["result"]["issues"]
+        }
+
+    async def rebind_review_pointer(self) -> None:
+        review = self.last_review()
+        if self.state["phase"] != "structure" or not review or review["result"]["verdict"] != "revise":
+            return
+        issues = [
+            issue
+            for issue in self.effective_issues(review).values()
+            if not issue.get("removed_pointer") and "/substituents/" in issue["pointer"]
+        ]
+        if not issues or self.receipt["blob_ref"] == review["file_sha256"]:
+            return
+        assert self.ctx.blobs is not None
+        raw = await self.ctx.blobs.get(review["file_sha256"])
+        if hashlib.sha256(raw).hexdigest() != review["file_sha256"]:
+            raise ValueError("REVIEWED_SNAPSHOT_HASH_MISMATCH")
+        original = json.loads(raw)
+        for issue in issues:
+            if replacement := renamed_substituent_pointer(original, self.document, issue):
+                self.state["reports"].append(
+                    {
+                        "kind": "issue_pointer_rebinding",
+                        "issue_key": f"{review['round']}:{issue['issue_id']}",
+                        "original_pointer": issue["pointer"],
+                        "replacement_pointer": replacement,
+                        "file_version": self.receipt["version"],
+                    }
+                )
 
     def response_errors(
         self, issue: dict[str, Any], response: dict[str, Any], review: dict[str, Any]
@@ -940,7 +1118,7 @@ class Controller:
         saved = self.state.get("issue_responses", {})
         responses = saved.get("responses", {}) if saved.get("review_round") == review["round"] else {}
         errors: list[str] = []
-        for issue in review["result"]["issues"]:
+        for issue in self.effective_issues(review).values():
             if issue["issue_id"] not in responses:
                 errors.append(f"{issue['issue_id']}: explicit address_review_issues response required")
             else:
@@ -954,7 +1132,7 @@ class Controller:
         review = self.last_review()
         if not review or review["round"] != args.review_round or review["result"]["verdict"] != "revise":
             raise ValueError("ISSUE_RESPONSE_REVIEW_MISMATCH")
-        issues = {i["issue_id"]: i for i in review["result"]["issues"]}
+        issues = self.effective_issues(review)
         for response in args.responses:
             if response.issue_id not in issues:
                 raise ValueError("ISSUE_RESPONSE_UNKNOWN_ID")
@@ -1160,6 +1338,24 @@ class Controller:
         elif self.state["format_checks"] >= self.request.format_check_limit:
             self.state["status"] = "needs_review"
 
+    async def finalize_resolved_hydration(self) -> None:
+        hydration = self.document["hydration"]
+        if (
+            self.state["phase"] == "hydration"
+            and not self.state.get("assembly_fallback")
+            and self.state.get("auto_format_sha256") != self.receipt["blob_ref"]
+            and not hydration["unresolved"]
+            and all(
+                entry["status"] == "resolved"
+                for section in ("nodes", "members")
+                for entry in hydration[section].values()
+            )
+            and not self.hydration_submission_errors()
+        ):
+            self.state["auto_format_sha256"] = self.receipt["blob_ref"]
+            await self.format_check()
+            await self.checkpoint()
+
     async def execute(self) -> SkillResult:
         await self.read()
         await self.check_source()
@@ -1196,10 +1392,15 @@ class Controller:
         await self.checkpoint()
         if self.state["phase"] == "hydration" and self.state["status"] == "running":
             await self.initial_hydration()
-        while self.state["status"] == "running" and self.state["actions"] < self.request.max_actions:
+        while self.state["status"] == "running":
+            await self.rebind_review_pointer()
+            await self.finalize_resolved_hydration()
+            if self.state["status"] != "running" or self.state["actions"] >= self.request.max_actions:
+                break
             self.state["actions"] += 1
             await self.checkpoint()
             await self.check_source()
+            await self.prepare_active_graph()
             try:
                 response = await self.ctx.model.chat(
                     ChatRequest(
@@ -1227,7 +1428,15 @@ class Controller:
                 )
                 self.state["history"].append(action.model_dump())
                 if action.action == "patch":
+                    submit_for_review = action.arguments.get("submit_for_review", False)
+                    if not isinstance(submit_for_review, bool):
+                        raise ValueError("SUBMIT_FOR_REVIEW_MUST_BE_BOOLEAN")
+                    if submit_for_review and self.state["phase"] != "structure":
+                        raise ValueError("STRUCTURE_REVIEW_WRONG_PHASE")
                     await self.patch(action.arguments["operations"])
+                    if submit_for_review:
+                        await self.checkpoint()
+                        await self.structure_review()
                 elif action.action == "tool":
                     await self.tool(action.arguments)
                 elif action.action == "begin_assembly_fallback":
@@ -1252,7 +1461,7 @@ class Controller:
                             material["inference_invalidated"] = True
                     self.state["phase"] = "structure"
                     self.state["feedback"] = {"structure_revision_required": action.reason}
-                    if self.state["structure_reviews"] >= 3:
+                    if self.state["structure_reviews"] >= STRUCTURE_REVIEW_LIMIT:
                         self.state["status"] = "needs_review"
                 else:
                     self.state["status"] = "needs_review"

@@ -247,7 +247,7 @@ class IssueResponse(Strict):
 
 
 class IssueResponses(Strict):
-    review_round: int = Field(ge=1, le=3)
+    review_round: int = Field(ge=1, le=5)
     responses: list[IssueResponse] = Field(min_length=1, max_length=64)
 
     @model_validator(mode="after")
@@ -265,7 +265,7 @@ class ReviewRequirement(ReviewIssue):
 
 
 class ReviewRetraction(Strict):
-    review_round: int = Field(ge=1, le=3)
+    review_round: int = Field(ge=1, le=5)
     issue_id: str = Field(min_length=1, max_length=100)
     reason: str = Field(min_length=1, max_length=3000)
     evidence: list[str] = Field(min_length=1, max_length=24)

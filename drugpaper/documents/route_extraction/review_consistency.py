@@ -21,6 +21,13 @@ def evidence_binding(value: dict[str, Any]) -> str:
 
 
 def matches(document: Any, issue: dict[str, Any]) -> bool:
+    if issue.get("removed_pointer"):
+        try:
+            resolve(document, issue["removed_pointer"])
+        except (ValueError, JsonFileError):
+            pass
+        else:
+            return False
     try:
         value = resolve(document, issue["pointer"])
     except (ValueError, JsonFileError):
@@ -28,9 +35,66 @@ def matches(document: Any, issue: dict[str, Any]) -> bool:
     return bool(issue.get("expected_exists", True)) and digest(value) == digest(issue["expected_value"])
 
 
+def renamed_substituent_pointer(
+    reviewed: dict[str, Any], current: dict[str, Any], issue: dict[str, Any]
+) -> str | None:
+    """Recognize a key named after its text value moving within the same member map."""
+    pointer = issue["pointer"]
+    if not isinstance(pointer, str):
+        return None
+    parts = tokens(pointer)
+    if (
+        len(parts) != 7
+        or parts[:2] != ["route", "nodes"]
+        or parts[3] != "groups"
+        or parts[5] != "substituents"
+        or not issue.get("expected_exists", True)
+    ):
+        return None
+    old = issue["current_value"]
+    expected = issue.get("expected_value")
+    if (
+        old != {"kind": "text", "text": parts[-1]}
+        or not isinstance(expected, dict)
+        or expected.get("kind") != "text"
+        or not isinstance(name := expected.get("text"), str)
+        or name == parts[-1]
+    ):
+        return None
+    parent_pointer = pointer.rsplit("/", 1)[0]
+    try:
+        prior = resolve(reviewed, parent_pointer)
+        after = resolve(current, parent_pointer)
+        old_member = resolve(reviewed, parent_pointer.rsplit("/", 1)[0])
+        new_member = resolve(current, parent_pointer.rsplit("/", 1)[0])
+    except (ValueError, JsonFileError):
+        return None
+    if (
+        not isinstance(prior, dict)
+        or not isinstance(after, dict)
+        or not isinstance(old_member, dict)
+        or not isinstance(new_member, dict)
+        or not old_member.get("variant_id")
+        or old_member.get("variant_id") != new_member.get("variant_id")
+        or prior.get(parts[-1]) != old
+        or name in prior
+        or after != {**{key: value for key, value in prior.items() if key != parts[-1]}, name: expected}
+    ):
+        return None
+    return parent_pointer + "/" + name.replace("~", "~0").replace("/", "~1")
+
+
 def active_requirements(reports: list[dict[str, Any]]) -> dict[str, tuple[dict[str, Any], dict[str, Any]]]:
     active: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
     for report in reports:
+        if report["kind"] == "issue_pointer_rebinding":
+            key = report["issue_key"]
+            if key in active:
+                original, issue = active[key]
+                active[key] = (
+                    original,
+                    {**issue, "removed_pointer": issue["pointer"], "pointer": report["replacement_pointer"]},
+                )
         if report["kind"] != "structure_review":
             continue
         for item in report["result"].get("retractions", []):
@@ -91,8 +155,13 @@ def consistency_errors(
             continue
         new_path = tokens(issue["pointer"])
         for key, (_, previous) in active.items():
-            old_path = tokens(previous["pointer"])
-            overlaps = new_path[: len(old_path)] == old_path or old_path[: len(new_path)] == new_path
+            old_paths = [tokens(previous["pointer"])]
+            if previous.get("removed_pointer"):
+                old_paths.append(tokens(previous["removed_pointer"]))
+            overlaps = any(
+                new_path[: len(old_path)] == old_path or old_path[: len(new_path)] == new_path
+                for old_path in old_paths
+            )
             if overlaps and not matches(proposed, previous):
                 errors.append(
                     f"CONTRADICTORY_REVIEW: {issue['issue_id']} reverses {key}; explicitly retract it with new source evidence"
