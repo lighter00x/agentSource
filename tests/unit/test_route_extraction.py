@@ -1417,7 +1417,10 @@ async def test_newly_detected_catalog_can_be_used_for_structure_and_hydration(en
     assert doc["hydration"]["nodes"]["n0"]["source_molecule"]["catalog_ref"] == ref
 
 
-async def test_agent_registry_skill_runtime_and_task_submission_are_connected(env: Any) -> None:
+@pytest.mark.parametrize("category", ["Synthetic_Scheme_Single", "Synthetic_Scheme_Multi"])
+async def test_agent_registry_skill_runtime_and_task_submission_are_connected(
+    env: Any, tmp_path: Path, category: str
+) -> None:
     from test_figure_classification import seed
 
     from drugpaper.documents.figure_classification.schemas import InspectClassification
@@ -1425,6 +1428,7 @@ async def test_agent_registry_skill_runtime_and_task_submission_are_connected(en
     from drugpaper.tools.protocol import ToolResult, tool
 
     sv, _, _, original, _, _ = env
+    sv.settings.documents_root = tmp_path / "documents"
     store = sv.store_for("default")
     layout, image, *_ = await seed(sv.db, store)
     async with sv.db.session("default") as sql:
@@ -1451,7 +1455,7 @@ async def test_agent_registry_skill_runtime_and_task_submission_are_connected(en
             data={
                 "is_current": True,
                 "review_required": False,
-                "output": {"decision": "classified", "primary_category": "Synthetic_Scheme_Single"},
+                "output": {"decision": "classified", "primary_category": category},
                 "source": {"block_ref": "blk:0:7", "source_image_blob_ref": image, "layout_blob_ref": layout},
             },
         )
@@ -1572,6 +1576,18 @@ async def test_agent_registry_skill_runtime_and_task_submission_are_connected(en
             ).all()
         )
     assert len(artifacts) == 1 and artifacts[0].payload["status"] == "structure_completed"
+    path = (
+        tmp_path
+        / "documents"
+        / "default"
+        / "doc"
+        / "figure_results"
+        / "page-1-region-7"
+        / artifacts[0].id
+        / "route_result.json"
+    )
+    saved = json.loads(await asyncio.to_thread(path.read_bytes))
+    assert saved["result"] == artifacts[0].payload
 
 
 async def test_gateway_schema_error_returns_to_parser_without_formal_count(env: Any) -> None:

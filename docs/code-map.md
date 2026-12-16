@@ -386,6 +386,13 @@ web ConversationView.onPdfPicked → store.uploadAndUpgrade
 
 ## 合并图表分类（2026-12-11）
 
+
+- `documents/sar_table_results.py` 与 `api/figure_classifications.py` 提供当前 SAR 区域的初步 Markdown 预览导入和读取。预览按分类、区域与原图版本绑定，使用已有 Artifact 版本存储。见 [导入方式](figure-classification-guide.md#sar-表解析预览)。
+- `documents/sar_molecule_matching.py` 按原图尺寸和框重叠度建立 OXR 结构块与 PDF 分子编号的一对一映射。归一后的 `content_list` 中，化学结构块使用 PDF 分子编号及 bbox，其余块在最大分子编号后续编。
+- `storage.documents.write_figure_result` 向已配置的本地和 MinIO 文档存储写入相同的 `figure_results/page-<页码>-region-<区域编号>/<artifact_id>/`。SAR 表预览导入通过此入口写出 Markdown 与统一编号的 JSON。
+- `documents/route_extraction/export.py` 使用同一目录规则写出 `route_result.json`。Skill 产物提交后触发导出，CLI `export-figure-results` 可补写已有的表格与流程图版本。
+
+
 - `documents/figure_classification/targets.py`：只枚举indexed_blocks的有效顶层image_body/table_body，成图及图注快照，子元素不参与分类。
 - `schemas.py` / `prompts/classify.md`：十类、uncertain/mixed及严格输出交叉约束；提示词受版本控制。
 - `service.py` / `worker.py`：单图VLM、源/策略签名缓存、不可变结果、数据库CAS领取/240秒租约/最多3次领取、重试/取消/恢复及分页。

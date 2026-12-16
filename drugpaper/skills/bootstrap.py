@@ -191,6 +191,7 @@ async def bootstrap(services: Services) -> SkillServices:
                 timeout_s=s.molparser_timeout_s,
             )
         )
+    from drugpaper.documents.route_extraction.export import ROUTE_ARTIFACT_TYPE, export_route_artifact
     from drugpaper.documents.route_extraction.graph import graph_preparation_tool
     from drugpaper.documents.route_extraction.reading import route_reading_tools
     from drugpaper.documents.route_extraction.tools import (
@@ -233,7 +234,21 @@ async def bootstrap(services: Services) -> SkillServices:
         known_tools=set(tools.names()),
         known_tasks=router.tasks(),
     )
-    runtime = SkillRuntime(registry, services.db)
+    export_configured = services.uses_s3 or services.settings.documents_root is not None
+
+    async def export_saved_route(event: str, payload: dict[str, Any]) -> None:
+        if event != "artifact.updated" or payload["artifact_type"] != ROUTE_ARTIFACT_TYPE:
+            return
+        user_id: str = payload["user_id"]
+        documents = services.document_stores_for(user_id)
+        for artifact_id in payload["artifact_ids"]:
+            await export_route_artifact(
+                services.db, services.store_for, documents, artifact_id, user_id=user_id
+            )
+
+    runtime = SkillRuntime(
+        registry, services.db, event_sink=export_saved_route if export_configured else None
+    )
     index = CapabilityIndex(registry, tools)
     # 元工具面向 agent 循环的渐进式 Skill 披露；注册后由 DisclosureToolset 显式开放。
     for meta in make_meta_tools(index):

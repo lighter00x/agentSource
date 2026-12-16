@@ -171,6 +171,19 @@ export function getRouteArtifact(artifactId: string, signal?: AbortSignal): Prom
   return request(`/route-graphs/${encodeURIComponent(artifactId)}`, { signal });
 }
 
+export function getSarTablePreview(
+  documentId: string,
+  classificationId: string,
+  source: { job_id: string; block_ref: string },
+  signal: AbortSignal,
+): Promise<{ artifact_id: string; markdown: string } | null> {
+  const query = new URLSearchParams({ job_id: source.job_id, block_ref: source.block_ref });
+  return request(
+    `/documents/${encodeURIComponent(documentId)}/figure-classifications/results/${encodeURIComponent(classificationId)}/table-preview?${query}`,
+    { signal },
+  );
+}
+
 
 // ---------------- 合并图表分类（只读，不触发模型调用）
 export function getFigureClassification(documentId: string, blockRef: string, signal?: AbortSignal): Promise<FigureClassificationPage> {

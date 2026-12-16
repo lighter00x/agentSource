@@ -447,7 +447,11 @@ Agent 用 `inspect_layout_block` 选择区域，取得带分子 bbox 和框号�
 
 探索Agent可通过 `lookup_route_result` / `inspect_route_result` 按图表位置发现并按JSON Pointer分页读取已保存的单路线最终解析（节点、步骤、条件、成员及回填结构），不足再查全文；来源ID、路径、hash随findings返回。见[探索设计](docs/design/explorer-subagent.md)与[解析指南](docs/route-extraction-guide.md)。
 
+已确认的构效关系表可在图表弹窗展开“解析结果”，阅读已导入的 OXR Markdown 初步预览。见 [SAR 表预览与导入](docs/figure-classification-guide.md#sar-表解析预览)。
+
 流程图提取Skill 0.2.2支持单张图中的单路线或多路线（含独立子图/分支），保留真实分类与既有审查/回填协议。见[调用指南](docs/route-extraction-guide.md)。
+
+表格和流程图产物按页码、区域和版本写入已配置的本地文档目录和 MinIO。已有结果可用 `export-figure-results` 补写。见 [图表结果文件](docs/route-extraction-guide.md#图表结果文件)。
 
 流程解析0.2.4增加目标文件前置绑定与跨轮审查一致性约束，历史快照不覆盖。GPT模型按上下文携带稳定的会话头/缓存键并记录真实缓存指标，其他模型默认不发送，支持显式关闭。见[请求亲和说明](docs/design/model-request-affinity.md)。
 

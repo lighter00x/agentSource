@@ -84,3 +84,27 @@ FIGURE_CLASSIFICATION_REVISION=1
 
 
 路线概览纠错及当前17图结果见[复测记录](validation/figure-classification-route-correction-2026-12-11.md)。提示词调整后无需重启；已打开的弹窗可点击“刷新分类”或关闭后重新打开，读取新策略的持久化结果。
+
+
+### SAR 表解析预览
+
+当前分类已确认为 `SAR_Table` 且无需分类复核时，图表弹窗可展开“解析结果”。页面按需读取已保存的 Markdown，支持 Markdown 表格和 OXR 输出中的内嵌 HTML 表格。没有结果时显示暂无记录。预览标注为初步解析、待复核。
+
+[OXR 调用脚本](../scripts/table_recognize.py) 产生的 `markdown.md` 可通过 API 导入。先取得该区域当前的 `job_id`、`block_ref` 和 `classification_id`，再计算实际提交给 OXR 的原图 SHA-256。以下命令以已填写的变量为例。
+
+```bash
+image_sha=$(sha256sum "$original_image" | cut -d' ' -f1)
+endpoint="${api_base}/api/v1/documents/${document_id}/figure-classifications/results/${classification_id}/table-preview?job_id=${job_id}&block_ref=${block_ref}"
+jq -n --arg ref "$image_sha" --rawfile markdown "$oxr_markdown_file" \
+  --slurpfile oxr "$oxr_content_json" \
+  '{source_image_blob_ref: $ref, markdown: $markdown, oxr: $oxr[0]}' |
+  curl -fsS -H 'Content-Type: application/json' --data-binary @- "$endpoint"
+```
+
+同一地址使用 GET 返回已保存的 Markdown 和产物 ID，无结果时返回 `null`。来源过期、分类或原图不匹配时返回错误。预览沿用已有 Artifact 版本存储，重复导入同一份当前内容返回同一产物 ID。
+
+`oxr_content_json` 指同一次调用生成的 `content.json`。只导入旧 Markdown 时可省略 `oxr`。若同时提供单图 OXR JSON，后端核对原图尺寸、按 IoU 匹配 `Chemical Structure` 块与 PDF 分子，然后把统一编号的结果保存并返回在 `content_list` 字段。匹配成功的结构块使用 PDF 分子的 `idx` 和 bbox。其他块按 OXR 顺序从该图的最大分子编号加一开始编号，保留原 bbox、内容和格式。统一结果中的块数组沿用原阅读顺序。
+
+只接受双向唯一匹配。无法匹配的结构块通过 `molecule_links` 报告状态。目录重跑造成框或编号变化时，旧映射标为 `stale`，统一结果需重新导入两份文件生成。
+
+图表解析结果写入已配置的本地文档目录和 MinIO。每份 PDF 下使用相同的 `figure_results/page-<页码>-region-<区域编号>/<artifact_id>/` 路径。页码从 1 开始，区域编号沿用界面上的编号。SAR 表导入会写出 `markdown.md`，有统一编号结果时同时写出 `content_list.json`。重复导入相同结果使用同一产物目录。任一存储写入失败时，重试同一导入可补齐文件。已有表格与流程图可用 `.venv/bin/drugpaper export-figure-results` 统一补写。

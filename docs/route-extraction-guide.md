@@ -83,6 +83,18 @@ Artifact类型为single_route_extraction，当前输出Schema为2.1，读取兼�
 
 原文档基础流水线、自动分类设置和前端行为不因本Skill启用改变。类别到所有Skill的自动派发、跨图完整路线任务拆分、跨run接管、上传进度/SSE与多图并发仍待后续；遇到需要修改已批准route时显式request_structure_revision回到第一阶段，旧批准失效且五次额度不重置；重新通过后清理过期回填并重新准备，历史仍在JSON版本中。
 
+## 图表结果文件
+
+单路线和多路线产物在提交后写入已配置的本地文档目录与 MinIO，均使用对应 PDF 的
+`figure_results/page-<页码>-region-<区域编号>/<artifact_id>/route_result.json`。
+页码从 1 开始，区域编号沿用冻结版面的编号。文件包含产物 ID、版本、冻结图表来源和完整保存结果，结果状态与原产物一致。
+
+已有版本或写入本地失败的产物可通过 CLI 补写。同一产物 ID 对应同一路径，可重复执行。
+
+```bash
+.venv/bin/drugpaper export-figure-results --document-id <document_id>
+```
+
 ## 最终JSON的前端节点图
 
 Agent可调用`show_route_graph(artifact_id="实际产物ID")`取得`/graphs/routes/{artifact_id}`展示链接。普通assistant由宿主开放该能力，doc_qa在文档scope下开放，route_extractor也可在Skill返回产物后调用。输入不接受节点JSON或用户/会话身份；工具按ToolContext核对权限，不调用模型、不重新解析，不把整份JSON复制进模型上下文，refs仅返回真实Artifact ID。将返回url作为Markdown链接给用户即可。

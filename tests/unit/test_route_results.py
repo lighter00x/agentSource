@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 from collections.abc import AsyncIterator
@@ -14,12 +15,15 @@ from sqlalchemy import delete, select
 
 from drugpaper.api.app import create_app
 from drugpaper.config.settings import Settings
+from drugpaper.documents.route_extraction.export import export_route_artifact
+from drugpaper.documents.route_extraction.results import RouteResultError
 from drugpaper.documents.route_extraction.visualization import show_route_graph_tool
 from drugpaper.domain.ids import new_id
 from drugpaper.gateway.base import ChatRequest, ChatResponse, ToolCall
 from drugpaper.json_files.schemas import CreateFile
 from drugpaper.persistence.models import ArtifactRow, DocumentRow, JsonFileRow, JsonFileVersionRow
 from drugpaper.services import Services
+from drugpaper.storage.documents import LocalDocumentStore
 from drugpaper.tools.protocol import ToolContext
 from drugpaper.tools.registry import ToolRegistry
 
@@ -160,6 +164,36 @@ async def test_reads_actual_final_json_without_changing_it(env: Any) -> None:
     async with sv.db.session("default") as sql:
         artifact = await sql.get(ArtifactRow, aid)
         assert artifact.payload["route"] == route
+
+
+async def test_exports_routes_by_frozen_region_and_artifact_version(env: Any, tmp_path: Path) -> None:
+    sv, _, _, _, single, deliver = env
+    multi = await deliver(source={"block_ref": "blk:4:3"}, schema_version="1.0", status="needs_review")
+    invalid = await deliver(file_sha256="b" * 64)
+    async with sv.db.session("default") as sql:
+        old = await sql.get(ArtifactRow, multi)
+        old.target_ref = "blk:4:3"  # Older delivery stored the region as target.
+        old.is_active = False
+        old.status = "superseded"
+        expected_payload = old.payload
+    documents = (LocalDocumentStore(tmp_path / "documents", "default"),)
+    base = tmp_path / "documents" / "default" / ("a" * 16) / "figure_results"
+    (current,) = await export_route_artifact(sv.db, sv.store_for, documents, single, user_id="default")
+    (historical,) = await export_route_artifact(sv.db, sv.store_for, documents, multi, user_id="default")
+    assert Path(current) == base / "page-1-region-0" / single / "route_result.json"
+    assert Path(historical) == base / "page-5-region-3" / multi / "route_result.json"
+    contents = await asyncio.to_thread(Path(historical).read_bytes)
+    saved = json.loads(contents)
+    assert saved["source"]["block_ref"] == "blk:4:3"
+    assert saved["result"] == expected_payload
+    assert await export_route_artifact(sv.db, sv.store_for, documents, multi, user_id="default") == (
+        historical,
+    )
+    assert await asyncio.to_thread(Path(historical).read_bytes) == contents
+    with pytest.raises(RouteResultError, match="工作版本不一致"):
+        await export_route_artifact(sv.db, sv.store_for, documents, invalid, user_id="default")
+    with pytest.raises(RouteResultError, match="找不到"):
+        await export_route_artifact(sv.db, sv.store_for, documents, single, user_id="other")
 
 
 @pytest.mark.parametrize(

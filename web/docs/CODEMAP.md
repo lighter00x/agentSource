@@ -401,6 +401,10 @@ api/sse.ts ─→ api/client.ts（ApiError）
 
 ## 合并图表分类展示（2026-12-11）
 
+
+图表弹窗的解析区由当前区域的图表分类决定。单路线、多路线合成图显示“流程解析”。已确认且无需分类复核的 `SAR_Table` 显示“解析结果”，展开后读取已保存的 Markdown。切换图表或关闭预览会取消进行中的读取。`lib/sarTableMarkdown.ts` 渲染 Markdown 表格并安全重建 OXR 内嵌表格。见 [导入方式](../../docs/figure-classification-guide.md#sar-表解析预览)。
+
+
 点击右侧查看器中的图像或表格，`BlockPopup.vue` 在图片上方挂载 `FigureClassification.vue`。显示中文类型、后端1～10编码、需复核标记；展开“查看分类依据”可读模型自评置信度、视觉/图注依据及歧义。Other显示“其他类型”，uncertain显示“暂无法确定类型”，不混淆。
 
 - `types/index.ts`：与后端同步Category、目录项与详情的前端消费字段。
@@ -436,7 +440,7 @@ api/sse.ts ─→ api/client.ts（ApiError）
 
 ## 最终解析结果节点图（2026-12-13）
 
-- `components/BlockPopup.vue` 挂载 `RouteVisualization.vue`，独立读取 `GET /documents/{id}/route-result?block_ref=...`，与分类、原图/分子叠加分开；不触发提取或模型调用。
+- `components/BlockPopup.vue` 通过 `FigureClassification.vue` 按当前区域的合成图分类挂载 `RouteVisualization.vue`，独立读取 `GET /documents/{id}/route-result?block_ref=...`。该 GET 只读取已有结果。
 - `types/index.ts` / `api/client.ts`：最终inline_smiles节点、成员、步骤与只读结果状态契约；请求携带AbortSignal。
 - `lib/routeGraph.ts`：只从最终route.nodes/steps构造图；每步一个连接点，保留多输入/输出、分支、循环/孤立节点、可逆及未知方向。校验缺失端点/非法字段与500节点/步骤、2000连接上限；布局不修改输入JSON。
 - `components/RouteGraph.vue`：原生SVG可拖拽节点、平移、缩放、展开及键盘方向键移动；悬浮/聚焦展示分子SMILES/eSMILES，成员选择展示取代基、位置、完整SMILES及诊断；步骤显示条件原文和方向。文字经Vue转义，不使用v-html。

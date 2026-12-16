@@ -3,6 +3,8 @@ import { computed, ref, watch } from "vue";
 import { ApiError, getFigureClassification, inspectFigureClassification } from "@/api/client";
 import { classificationLabel, currentClassificationDetail, matchingClassification } from "@/lib/figureClassification";
 import type { FigureClassificationDetail } from "@/types";
+import RouteVisualization from "./RouteVisualization.vue";
+import SarTablePreview from "./SarTablePreview.vue";
 
 const props = defineProps<{
   documentId: string | null;
@@ -17,6 +19,19 @@ const notice = ref("");
 const loading = ref(false);
 const refresh = ref(0);
 const label = computed(() => classificationLabel(result.value?.output.primary_category ?? null));
+const currentSource = computed(() => {
+  const detail = result.value;
+  if (props.stale || !detail || detail.output.decision !== "classified") return null;
+  return detail.current_sources.find((source) => source.block_ref === props.blockRef
+    && source.layout_blob_ref === props.layoutRef && source.source_image_blob_ref === props.imageRef) ?? null;
+});
+const sarSource = computed(() => !result.value?.review_required
+  && result.value?.output.primary_category === "SAR_Table" ? currentSource.value : null);
+const isRoute = computed(() => {
+  const category = result.value?.output.primary_category;
+  return currentSource.value !== null
+    && (category === "Synthetic_Scheme_Single" || category === "Synthetic_Scheme_Multi");
+});
 const reviewLabels: Record<string, string> = {
   uncertain: "类型尚不确定", mixed_content: "包含混合内容", image_quality: "图像清晰度有限",
   low_confidence: "模型自评置信度较低", ambiguities: "存在判定歧义",
@@ -102,6 +117,22 @@ watch(() => [props.documentId, props.layoutRef, props.blockRef, props.imageRef, 
           <ul><li v-for="(text, index) in result.output.ambiguities" :key="index">{{ text }}</li></ul>
         </template>
       </details>
+      <SarTablePreview
+        v-if="sarSource && documentId"
+        :key="`${documentId}:${sarSource.job_id}:${sarSource.block_ref}:${result.classification_id}`"
+        :document-id="documentId"
+        :classification-id="result.classification_id"
+        :job-id="sarSource.job_id"
+        :block-ref="sarSource.block_ref"
+      />
     </template>
   </section>
+  <RouteVisualization
+    v-if="isRoute"
+    :document-id="documentId"
+    :layout-ref="layoutRef"
+    :block-ref="blockRef"
+    :image-ref="imageRef"
+    :stale="stale"
+  />
 </template>

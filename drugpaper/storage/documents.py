@@ -14,6 +14,7 @@ import logging
 import os
 import shutil
 import tempfile
+from collections.abc import Mapping
 from io import BytesIO
 from pathlib import Path
 from typing import Any, Protocol
@@ -46,6 +47,33 @@ class DocumentStore(Protocol):
     async def delete_doc(self, doc_id: str) -> int:
         """删除该文档的整个目录视图；返回删除的对象/文件数。不存在时返回 0。"""
         ...
+
+
+async def write_figure_result(
+    targets: tuple[DocumentStore, ...],
+    doc_id: str,
+    *,
+    page_number: int,
+    region_number: int,
+    artifact_id: str,
+    files: Mapping[str, bytes],
+) -> tuple[str, ...]:
+    """Write the same version to each destination, reporting partial failures."""
+    folder = f"figure_results/page-{page_number}-region-{region_number}/{_validate_doc_id(artifact_id)}"
+    locations = []
+    failures = []
+    for target in targets:
+        location = f"{target.describe(doc_id).rstrip('/')}/{folder}"
+        try:
+            for name, data in files.items():
+                await target.write(doc_id, f"{folder}/{name}", data)
+        except Exception as exc:  # noqa: BLE001 - 继续写入其他目标，失败交给调用方记录和重试
+            failures.append(f"{location}: {exc}")
+        else:
+            locations.append(location)
+    if failures:
+        raise OSError("图表结果写入失败：" + "；".join(failures))
+    return tuple(locations)
 
 
 class TeeDocumentStore:

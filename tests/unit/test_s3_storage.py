@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
 from io import BytesIO
+from pathlib import Path
 from typing import Any
 
 import pytest
 from minio.error import S3Error
 
 from drugpaper.storage.base import BlobNotFound
-from drugpaper.storage.documents import S3DocumentStore, TeeDocumentStore
+from drugpaper.storage.documents import (
+    LocalDocumentStore,
+    S3DocumentStore,
+    TeeDocumentStore,
+    write_figure_result,
+)
 from drugpaper.storage.s3 import ObjectStoreError, S3BlobStore, make_client
 
 
@@ -182,6 +189,29 @@ async def test_document_store_write_error_is_wrapped(fake: FakeMinio) -> None:
     docs = S3DocumentStore(fake, "drugpaper", "default")
     with pytest.raises(ObjectStoreError):
         await docs.write("doc123", "x", b"x")
+
+
+async def test_figure_result_mirrors_files_and_reports_partial_failure(
+    fake: FakeMinio, tmp_path: Path
+) -> None:
+    targets = (S3DocumentStore(fake, "drugpaper", "default"), LocalDocumentStore(tmp_path, "default"))
+    files = {"markdown.md": b"table", "content_list.json": b"{}"}
+    relative = "figure_results/page-4-region-0/art_sample"
+    local = tmp_path / "default" / "doc123" / relative
+    fake.fail_put = S3Error(None, "AccessDenied", "denied", "k", None, None)
+    with pytest.raises(OSError, match=f"s3://drugpaper/documents/default/doc123/{relative}"):
+        await write_figure_result(
+            targets, "doc123", page_number=4, region_number=0, artifact_id="art_sample", files=files
+        )
+    assert await asyncio.to_thread((local / "markdown.md").read_bytes) == files["markdown.md"]
+    fake.fail_put = None
+    result = await write_figure_result(
+        targets, "doc123", page_number=4, region_number=0, artifact_id="art_sample", files=files
+    )
+    assert result == (f"s3://drugpaper/documents/default/doc123/{relative}", str(local))
+    for name, data in files.items():
+        assert fake.objects[f"documents/default/doc123/{relative}/{name}"][0] == data
+        assert await asyncio.to_thread((local / name).read_bytes) == data
 
 
 # ---------------------------------------------------------------- client

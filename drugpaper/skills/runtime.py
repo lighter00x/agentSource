@@ -350,11 +350,20 @@ class SkillRuntime:
                 try:
                     await self.event_sink(
                         "artifact.updated",
-                        {"run_id": run_id, "artifact_ids": [a.artifact_id for a in artifacts]},
+                        {
+                            "run_id": run_id,
+                            "user_id": ctx.user_id,
+                            "artifact_ids": [a.artifact_id for a in artifacts],
+                            "artifact_type": manifest.produces.artifact_type,
+                        },
                     )
                 except Exception:
                     # 提交已经成功；通知失败不能把可交付产物报告为执行失败。
-                    logging.getLogger(__name__).exception("Artifact notification failed for run %s", run_id)
+                    logging.getLogger(__name__).exception(
+                        "Artifact notification failed for run %s (artifacts: %s)",
+                        run_id,
+                        [a.artifact_id for a in artifacts],
+                    )
             return SkillOutcome("completed", run_id, artifacts)
 
     async def _commit(

@@ -357,6 +357,145 @@ async def test_api_closes_loop(env, tmp_path):
         await services._skills.models.aclose()
 
 
+async def test_sar_preview_api_uses_current_classification_and_image(env, tmp_path, monkeypatch):
+    db, blobs, model, _, _, image, *_ = env
+    monkeypatch.setitem(OUTPUT, "primary_category", "SAR_Table")
+    local_root = tmp_path / "documents"
+    settings = Settings(
+        _env_file=None, database_url=db.url, blob_root=tmp_path / "blobs", documents_root=local_root
+    )
+    services = Services(settings=settings, db=db, store=blobs, model_override=model)
+    base = "/api/v1/documents/doc/figure-classifications"
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=create_app(services)), base_url="http://test"
+    ) as client:
+        job = (await client.post(base, json={"request_id": "preview"})).json()
+        await drain(services.figure_classification(), job["job_id"])
+        context = {"job_id": job["job_id"], "block_ref": "blk:0:7"}
+        page = (await client.get(base, params={"block_ref": context["block_ref"]})).json()
+        path = f"{base}/results/{page['items'][0]['classification_id']}/table-preview"
+        assert (await client.get(path, params=context)).json() is None
+        payload = {"source_image_blob_ref": image, "markdown": "<table><tr><td>1</td></tr></table>"}
+        wrong_image = await client.post(
+            path, params=context, json={**payload, "source_image_blob_ref": "0" * 64}
+        )
+        assert wrong_image.json()["error"]["code"] == "SOURCE_MISMATCH"
+        local_root.touch()
+        failed_export = await client.post(path, params=context, json=payload)
+        assert failed_export.status_code == 503
+        assert failed_export.json()["error"]["code"] == "FIGURE_EXPORT_FAILED"
+        existing = (await client.get(path, params=context)).json()
+        local_root.unlink()
+        saved = await client.post(path, params=context, json=payload)
+        assert saved.status_code == 200
+        assert saved.json()["artifact_id"] == existing["artifact_id"]
+        assert saved.json()["markdown"] == payload["markdown"]
+        area_dir = local_root / "default" / "doc" / "figure_results" / "page-1-region-7"
+        markdown_only = area_dir / saved.json()["artifact_id"]
+        assert (markdown_only / "markdown.md").read_text() == payload["markdown"]
+        assert not (markdown_only / "content_list.json").exists()
+        assert (await client.post(path, params=context, json=payload)).json() == saved.json()
+        assert (await client.get(path, params=context)).json() == saved.json()
+        assert (await client.get(path, params={**context, "block_ref": "blk:0:9"})).status_code == 409
+        assert (await client.get(path.replace("/doc/", "/missing/"), params=context)).status_code == 404
+        figure = {
+            "img_path": "merged_images/a.png",
+            "blob_ref": image,
+            "width": 20,
+            "height": 20,
+            "molecules": [
+                {"index": 0, "bbox": [1, 1, 8, 8]},
+                {"index": 1, "bbox": [11, 11, 19, 19]},
+                {"index": 2, "bbox": [1, 11, 8, 19]},
+            ],
+        }
+        async with db.session() as sql:
+            await sql.execute(
+                update(DocumentRow)
+                .where(DocumentRow.id == "doc")
+                .values(molecular_result={"figures": [figure]})
+            )
+
+        oxr = {
+            "pages": [
+                {
+                    "page_size": {"w": 20, "h": 20},
+                    "blocks": [
+                        {
+                            "idx": 0,
+                            "type": "Text",
+                            "bbox": [0, 0, 20, 2],
+                            "content": "Table caption",
+                            "format": "text",
+                        },
+                        {
+                            "idx": 3,
+                            "type": "Chemical Structure",
+                            "bbox": [10, 11, 19, 19],
+                            "content": "OC",
+                            "format": "smiles",
+                        },
+                        {"idx": 8, "type": "Chemical Structure", "bbox": [1, 1, 8, 8]},
+                        {
+                            "idx": 9,
+                            "type": "Table",
+                            "bbox": [0, 0, 20, 20],
+                            "content": payload["markdown"],
+                            "format": "html",
+                        },
+                    ],
+                }
+            ]
+        }
+        enriched = await client.post(path, params=context, json={**payload, "oxr": oxr})
+        assert enriched.status_code == 200
+        assert enriched.json()["molecule_links"] == {
+            "status": "ready",
+            "links": [
+                {"oxr_block_idx": 3, "molecule_index": 1, "status": "matched"},
+                {"oxr_block_idx": 8, "molecule_index": 0, "status": "matched"},
+            ],
+        }
+        blocks = enriched.json()["content_list"]["pages"][0]["blocks"]
+        assert [(block["type"], block["idx"]) for block in blocks] == [
+            ("Text", 3),
+            ("Chemical Structure", 1),
+            ("Chemical Structure", 0),
+            ("Table", 4),
+        ]
+        assert blocks[1]["bbox"] == [11, 11, 19, 19]
+        assert blocks[1]["content"] == "OC"
+        assert blocks[3]["bbox"] == [0, 0, 20, 20]
+        assert blocks[3]["content"] == payload["markdown"]
+        assert blocks[3]["format"] == "html"
+        export = area_dir / enriched.json()["artifact_id"]
+        assert (export / "markdown.md").read_text() == payload["markdown"]
+        assert json.loads((export / "content_list.json").read_bytes()) == enriched.json()["content_list"]
+        assert (await client.post(path, params=context, json=payload)).json() == enriched.json()
+        assert (await client.get(path, params=context)).json() == enriched.json()
+        oxr["pages"][0]["blocks"].append({"idx": 12, "type": "Chemical Structure", "bbox": [1, 1, 8, 8]})
+        competing = await client.post(path, params=context, json={**payload, "oxr": oxr})
+        assert [link["status"] for link in competing.json()["molecule_links"]["links"]] == [
+            "matched",
+            "ambiguous",
+            "ambiguous",
+        ]
+        assert [block["idx"] for block in competing.json()["content_list"]["pages"][0]["blocks"]] == [3, 1, 4]
+        figure["molecules"][0]["bbox"] = [2, 2, 8, 8]
+        async with db.session() as sql:
+            await sql.execute(
+                update(DocumentRow)
+                .where(DocumentRow.id == "doc")
+                .values(molecular_result={"figures": [figure]})
+            )
+        reopened = await client.get(path, params=context)
+        assert reopened.json()["molecule_links"] == {"status": "stale", "links": []}
+        assert reopened.json()["content_list"] is None
+        async with db.session() as sql:
+            await sql.execute(update(DocumentRow).where(DocumentRow.id == "doc").values(parse_generation=1))
+        assert (await client.get(path, params=context)).status_code == 409
+
+
 async def test_commit_failure_does_not_publish_result(env):
     db, _, _, service, *_ = env
     job = await service.create("default", "doc", CreateJob(request_id="rollback"))

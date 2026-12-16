@@ -92,16 +92,18 @@ class Services:
             return base
         return LocalFsBlobStore(self.settings.blob_root, user_id=user_id)
 
-    def documents_for(self, user_id: str) -> DocumentStore | None:
-        """目录视图：有 S3 就写 MinIO；同时配了 documents_root 则本地也落一份（双写）。
-
-        MinIO 是后端存储，本地目录是给人看的视图；两者都没有时返回 None。
-        """
+    def document_stores_for(self, user_id: str) -> tuple[DocumentStore, ...]:
+        """Return each configured document directory destination."""
         targets: list[DocumentStore] = []
         if self.uses_s3:
             targets.append(S3DocumentStore(self._s3(), self.settings.s3_bucket, user_id))
         if self.settings.documents_root is not None:
             targets.append(LocalDocumentStore(Path(self.settings.documents_root), user_id))
+        return tuple(targets)
+
+    def documents_for(self, user_id: str) -> DocumentStore | None:
+        """目录视图：有 S3 就写 MinIO；同时配了 documents_root 则本地也落一份。"""
+        targets = self.document_stores_for(user_id)
         if not targets:
             return None
         return targets[0] if len(targets) == 1 else TeeDocumentStore(*targets)

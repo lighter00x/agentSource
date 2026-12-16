@@ -189,3 +189,77 @@ def classify_figures(
             await services.aclose()
 
     asyncio.run(execute())
+
+
+@app.command("export-route-results")
+def export_route_results(
+    document_id: Annotated[str | None, typer.Option(help="只补写指定 PDF")] = None,
+    user_id: Annotated[str, typer.Option(help="PDF 和产物所属用户")] = "default",
+) -> None:
+    """将已保存的流程图产物补写到 PDF 的 figure_results 目录。"""
+    _export_figure_results(document_id, user_id, routes_only=True)
+
+
+@app.command("export-figure-results")
+def export_figure_results(
+    document_id: Annotated[str | None, typer.Option(help="只补写指定 PDF")] = None,
+    user_id: Annotated[str, typer.Option(help="PDF 和产物所属用户")] = "default",
+) -> None:
+    """将已保存的表格和流程图产物补写到配置的文档存储。"""
+    _export_figure_results(document_id, user_id)
+
+
+def _export_figure_results(document_id: str | None, user_id: str, *, routes_only: bool = False) -> None:
+    from sqlalchemy import select
+
+    from drugpaper.documents.figure_classification.schemas import ClassificationError
+    from drugpaper.documents.route_extraction.export import ROUTE_ARTIFACT_TYPE, export_route_artifact
+    from drugpaper.documents.route_extraction.results import RouteResultError
+    from drugpaper.documents.sar_table_results import SAR_ARTIFACT_TYPE, export_sar_table_artifact
+    from drugpaper.persistence.models import ArtifactRow
+    from drugpaper.services import Services
+
+    settings = get_settings()
+    if settings.documents_root is None and not settings.s3_endpoint_url:
+        raise typer.BadParameter("请先配置 DOCUMENTS_ROOT 或 S3_ENDPOINT_URL")
+    if is_postgres_url(settings.database_url):
+        use_selector_loop_on_windows()
+    types = (ROUTE_ARTIFACT_TYPE,) if routes_only else (ROUTE_ARTIFACT_TYPE, SAR_ARTIFACT_TYPE)
+
+    async def execute() -> None:
+        services = Services.from_settings(settings)
+        try:
+            documents = services.document_stores_for(user_id)
+            stmt = (
+                select(ArtifactRow.id, ArtifactRow.artifact_type)
+                .where(ArtifactRow.user_id == user_id, ArtifactRow.artifact_type.in_(types))
+                .order_by(ArtifactRow.id)
+            )
+            if document_id is not None:
+                stmt = stmt.where(ArtifactRow.scope_id == document_id)
+            async with services.db.session(user_id) as sql:
+                artifacts = (await sql.execute(stmt)).all()
+            failed = 0
+            for artifact_id, artifact_type in artifacts:
+                try:
+                    if artifact_type == SAR_ARTIFACT_TYPE:
+                        paths = await export_sar_table_artifact(
+                            services.db, documents, artifact_id, user_id=user_id
+                        )
+                    else:
+                        paths = await export_route_artifact(
+                            services.db, services.store_for, documents, artifact_id, user_id=user_id
+                        )
+                except (ClassificationError, RouteResultError, OSError) as exc:
+                    failed += 1
+                    typer.echo(f"{artifact_id}  补写失败  {exc}", err=True)
+                else:
+                    for path in paths:
+                        typer.echo(path)
+            typer.echo(f"已补写 {len(artifacts) - failed} 份，失败 {failed} 份")
+            if failed:
+                raise typer.Exit(code=1)
+        finally:
+            await services.aclose()
+
+    asyncio.run(execute())

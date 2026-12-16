@@ -15,6 +15,7 @@ from drugpaper.documents.figure_classification.schemas import (
     ListClassifications,
     StrictInput,
 )
+from drugpaper.documents.sar_table_results import SarTablePreview, SaveSarTablePreview, sar_table_preview
 
 router = APIRouter(prefix="/documents/{document_id}/figure-classifications", tags=["figure-classifications"])
 
@@ -62,6 +63,53 @@ async def inspect(
     try:
         return await services.figure_classification().inspect(
             user_id, document_id, classification_id, job_id=job_id, block_ref=block_ref
+        )
+    except ClassificationError as exc:
+        raise ApiError(exc.status, exc.code, str(exc)) from exc
+
+
+@router.get("/results/{classification_id}/table-preview")
+async def read_table_preview(
+    document_id: str,
+    classification_id: str,
+    job_id: Annotated[str, Query(min_length=1, max_length=64)],
+    block_ref: Annotated[BlockRef, Query()],
+    services: ServicesDep,
+    user_id: UserIdDep,
+) -> SarTablePreview | None:
+    try:
+        return await sar_table_preview(
+            services.figure_classification(),
+            user=user_id,
+            document=document_id,
+            classification_id=classification_id,
+            job_id=job_id,
+            block_ref=block_ref,
+        )
+    except ClassificationError as exc:
+        raise ApiError(exc.status, exc.code, str(exc)) from exc
+
+
+@router.post("/results/{classification_id}/table-preview")
+async def save_table_preview(
+    document_id: str,
+    classification_id: str,
+    job_id: Annotated[str, Query(min_length=1, max_length=64)],
+    block_ref: Annotated[BlockRef, Query()],
+    body: SaveSarTablePreview,
+    services: ServicesDep,
+    user_id: UserIdDep,
+) -> SarTablePreview | None:
+    try:
+        return await sar_table_preview(
+            services.figure_classification(),
+            user=user_id,
+            document=document_id,
+            classification_id=classification_id,
+            job_id=job_id,
+            block_ref=block_ref,
+            save=body,
+            export_targets=services.document_stores_for(user_id),
         )
     except ClassificationError as exc:
         raise ApiError(exc.status, exc.code, str(exc)) from exc
